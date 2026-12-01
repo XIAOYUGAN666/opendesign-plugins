@@ -13,12 +13,16 @@ internal static class ModelDocumentFiles
     {
         var document = RequireRhino(context, parameters);
         var path = SavePath(parameters, document.Path, ".3dm");
+        var saveInPlace = SamePath(document.Path, path);
+        if (saveInPlace && document.IsReadOnly)
+            throw new NativeCommandException("documentReadOnly", "Rhino opened this document read-only. Save As to a different file.");
         using var options = new FileWriteOptions
         {
             SuppressDialogBoxes = true,
+            SuppressAllInput = true,
             UpdateDocumentPath = true,
         };
-        var saved = SamePath(document.Path, path) ? document.Save() : document.WriteFile(path, options);
+        var saved = saveInPlace ? document.Save() : document.WriteFile(path, options);
         if (!saved || !File.Exists(path) || !SamePath(document.Path, path))
             throw new NativeCommandException("documentSaveUnconfirmed", "Rhino did not confirm saving the requested document.");
         return RhinoDocument(document);
@@ -28,9 +32,11 @@ internal static class ModelDocumentFiles
     internal static object OpenRhino(RequestContext context, JsonElement parameters)
     {
         var current = RequireRhino(context, parameters);
+        var path = ExistingPath(parameters, ".3dm");
+        if (SamePath(current.Path, path))
+            return RhinoDocument(current, false);
         if (current.Modified)
             throw new NativeCommandException("unsavedDocumentChanges", "Save the current Rhino document before opening a different file.");
-        var path = ExistingPath(parameters, ".3dm");
         var document = RhinoDoc.Open(path, out var alreadyOpen);
         if (document is null || !SamePath(document.Path, path))
         {
