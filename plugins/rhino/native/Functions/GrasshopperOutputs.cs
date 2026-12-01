@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text.Json;
 using Grasshopper.Kernel;
 using Grasshopper.Kernel.Types;
@@ -29,11 +30,65 @@ internal static class GrasshopperOutputs
             .ToLookup(item => item.Id!, item => item.Object, StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var placements = new List<Placement>();
-        foreach (var output in NativeFunctions.Property(parameters, "outputs").EnumerateArray())
+        var hasRange = NativeFunctions.Has(parameters, "output_range");
+        if (hasRange == NativeFunctions.Has(parameters, "outputs"))
+            throw new NativeCommandException("invalidParameters", "Specify exactly one of outputs and output_range.");
+
+        if (hasRange)
+        {
+            var range = NativeFunctions.Property(parameters, "output_range");
+            var owner = RequireSolvedOwner(definition, range);
+            var geometryPort = GrasshopperOperations.ResolvePort(owner, range, "output", "geometry_output_index", "");
+            var idPort = GrasshopperOperations.ResolvePort(owner, range, "output", "component_id_output_index", "");
+            var geometry = RequireBranch(geometryPort, range);
+            var labels = RequireBranch(idPort, range);
+            if (geometry.Count != labels.Count)
+                throw new NativeCommandException("invalidGrasshopperOutputRange", "The geometry and component ID branches must contain the same number of items.");
+
+            var start = NativeFunctions.Integer(range, "start_index");
+            var count = NativeFunctions.Integer(range, "count");
+            if (start < 0 || count is < 1 or > 1024 || start > geometry.Count - count)
+                throw new NativeCommandException("invalidGrasshopperOutputRange", "The requested item range is outside the solved branch.");
+
+            var orderedLabels = new List<string>(labels.Count);
+            var uniqueLabels = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var label in labels)
+            {
+                context.CancellationToken.ThrowIfCancellationRequested();
+                var id = RequireComponentId(Unwrap(label) as string);
+                if (!uniqueLabels.Add(id))
+                    throw new NativeCommandException("ambiguousComponentId", "The selected Grasshopper branch contains duplicate component IDs.");
+                orderedLabels.Add(id);
+            }
+
+            for (var index = start; index < start + count; ++index)
+                AddPlacement(orderedLabels[index], geometry[index], range);
+        }
+        else
+        {
+            foreach (var output in NativeFunctions.Property(parameters, "outputs").EnumerateArray())
+            {
+                var owner = RequireSolvedOwner(definition, output);
+                var port = GrasshopperOperations.ResolvePort(owner, output, "output", "output_index", "output_name");
+                var branch = RequireBranch(port, output);
+                var index = NativeFunctions.Integer(output, "item_index");
+                if (index < 0 || index >= branch.Count)
+                    throw new NativeCommandException("grasshopperOutputNotFound", "The selected output item does not have data. Solve and read the output again.");
+                AddPlacement(RequireComponentId(NativeFunctions.Text(output, "component_id")), branch[index], output);
+            }
+        }
+
+        return NativeFunctions.Mutate(context, "Apply Grasshopper outputs", () => new
+        {
+            rhino_document_id = rhino.RuntimeSerialNumber,
+            gh_document_id = definition.DocumentID,
+            objects = placements.Select(item => Place(context, item)).ToArray(),
+        });
+
+        void AddPlacement(string componentId, object? item, JsonElement output)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            var componentId = NativeFunctions.Text(output, "component_id")!.Trim();
-            if (componentId.Length == 0 || !ids.Add(componentId))
+            if (!ids.Add(componentId))
                 throw new NativeCommandException("invalidParameters", "Each output in a batch requires a distinct component ID.");
 
             var matches = objects[componentId].Take(2).ToArray();
@@ -43,35 +98,39 @@ internal static class GrasshopperOutputs
             var layerIndex = existing?.Attributes.LayerIndex ?? (NativeFunctions.Has(output, "layer")
                 ? NativeFunctions.RequireLayer(context, output, nameKey: "layer").Index
                 : rhino.Layers.CurrentLayerIndex);
-            placements.Add(new Placement(componentId, ReadGeometry(definition, output), existing, layerIndex));
+            placements.Add(new Placement(componentId, ReadGeometry(item), existing, layerIndex));
         }
-
-        return NativeFunctions.Mutate(context, "Apply Grasshopper outputs", () => new
-        {
-            rhino_document_id = rhino.RuntimeSerialNumber,
-            gh_document_id = definition.DocumentID,
-            objects = placements.Select(item => Place(context, item)).ToArray(),
-        });
     }
 
-    private static GeometryBase ReadGeometry(GH_Document definition, JsonElement output)
+    private static string RequireComponentId(string? value)
+    {
+        var id = value?.Trim();
+        return id is { Length: > 0 and <= 128 } ? id
+            : throw new NativeCommandException("invalidParameters", "Each component ID must be nonempty text of at most 128 characters.");
+    }
+
+    private static IGH_DocumentObject RequireSolvedOwner(GH_Document definition, JsonElement output)
     {
         var selector = NativeFunctions.Text(output, "instance_id")!;
         var owner = GrasshopperOperations.ResolveSelector(definition, selector);
         if (owner is IGH_ActiveObject active && (active.Locked || active.RuntimeMessageLevel == GH_RuntimeMessageLevel.Error))
             throw new NativeCommandException("unsolvedGrasshopperOutput", "The selected Grasshopper output cannot be used while its component is disabled or has errors.");
+        return owner;
+    }
 
-        var port = GrasshopperOperations.ResolvePort(owner, output, "output", "output_index", "output_name");
+    private static IList RequireBranch(IGH_Param port, JsonElement output)
+    {
         var indices = NativeFunctions.Property(output, "branch").EnumerateArray().Select(value => value.GetInt32()).ToArray();
         var path = port.VolatileData.Paths.FirstOrDefault(candidate => candidate.Indices.SequenceEqual(indices));
-        var branch = path is null ? null : port.VolatileData.get_Branch(path);
-        var itemIndex = NativeFunctions.Integer(output, "item_index");
-        if (branch is null || itemIndex < 0 || itemIndex >= branch.Count)
-            throw new NativeCommandException("grasshopperOutputNotFound", "The selected output branch or item does not have data. Solve and read the output again.");
+        return (path is null ? null : port.VolatileData.get_Branch(path))
+            ?? throw new NativeCommandException("grasshopperOutputNotFound", "The selected output branch does not have data. Solve and read the output again.");
+    }
 
-        var valueInBranch = branch[itemIndex];
-        var data = valueInBranch is IGH_Goo goo ? goo.ScriptVariable() : valueInBranch;
-        GeometryBase? geometry = data switch
+    private static object? Unwrap(object? item) => item is IGH_Goo goo ? goo.ScriptVariable() : item;
+
+    private static GeometryBase ReadGeometry(object? item)
+    {
+        GeometryBase? geometry = Unwrap(item) switch
         {
             GeometryBase value => value.Duplicate(),
             Point3d value => new Point(value),

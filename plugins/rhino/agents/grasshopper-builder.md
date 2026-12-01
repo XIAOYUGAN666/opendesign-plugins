@@ -17,6 +17,8 @@ Use the delegated basis, units, editable inputs, member IDs, placement or attach
 
 Return the actual definition or graph identity, named inputs and their values, output instance IDs, port indices, branch indices and item indices, the matching member IDs, types and measured or expected geometry. Include solver warnings. Use `gh_save_document` and `gh_open_document` when the task calls for saving or reopening. After reopening, reread the definition identity and solve before handing off its outputs. Report what changed, including requested structural references.
 
+For repeated geometry, hand off parallel outputs of solved geometry and stable component IDs whenever the definition provides them. Verify that both trees share branch paths and that their items align in order. Record the actual output ports and the count for each branch.
+
 ## Read, edit, solve, read
 
 Work in a loop and never skip the reads:

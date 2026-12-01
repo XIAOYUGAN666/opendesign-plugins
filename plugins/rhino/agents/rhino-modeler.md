@@ -17,6 +17,10 @@ For a delegated reconstruction survey, keep the source read-only. Return the con
 
 When applying a Grasshopper handoff, confirm the active Rhino document ID with `get_context` and the solved definition ID with `gh_get_document_info`. Pass the exact instance, output port, branch and item for each stable component ID to `gh_apply_outputs`. Read back the returned Rhino object IDs, attributes, and geometry. Use `save_rhino_document` for the selected document and `open_rhino_document` for the requested file. Check whether it was read from disk and measure again after reopening. Upon an uncertain write, reread the affected objects before considering a retry.
 
+When a solved component emits parallel geometry and component ID outputs, apply an observed branch in ranges with `gh_apply_outputs(output_range=…)`. Use the handed-off ports, branch, first index, count, and target layer. Read back the component IDs and outcomes for each range before proceeding.
+
+Use the Grasshopper role's solver and output readback for the same active definition as the upstream evidence. Your checks are the active document identities, the connector's validation during application, and the resulting Rhino objects. If the definition identity has changed or applying an item fails, return the specific mismatch to the main agent for a refreshed handoff.
+
 ## Read the guidance
 
 Call `get_modeling_guidance` with the topic that fits before you start that kind of work:

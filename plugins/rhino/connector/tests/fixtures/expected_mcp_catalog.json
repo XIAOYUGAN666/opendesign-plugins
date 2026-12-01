@@ -1334,8 +1334,49 @@
     },
     {
       "name": "gh_apply_outputs",
-      "description": "Write solved Grasshopper data-tree items as identifiable Rhino objects.\n\n    Use the active document identities from get_context and gh_get_document_info.\n    For each actual geometry result, specify the component instance_id, output\n    index, branch indices and item index observed in the solved definition.\n    Give each Rhino representation its own stable component_id. Reapplying\n    that ID updates the existing object's geometry while preserving attributes.\n    An optional existing layer applies to newly created objects. The result\n    reports which Rhino objects were created, updated, or already matched.\n    ",
+      "description": "Write solved Grasshopper data-tree items as identifiable Rhino objects.\n\n    Use the active document identities from get_context and gh_get_document_info.\n    Use outputs to select individual geometry items. Use output_range for a\n    contiguous slice of two solved output ports from the same component. Both\n    ports must have the requested branch, with equal lengths and unique text\n    component IDs aligned by index with the geometry. Specify exactly one of\n    outputs and output_range.\n    Give each Rhino representation its own stable component_id. Reapplying\n    that ID updates the existing object's geometry while preserving attributes.\n    An optional existing layer applies to newly created objects. The result\n    reports which Rhino objects were created, updated, or already matched.\n    ",
       "inputSchema": {
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "gh_document_id": {
+            "title": "Gh Document Id",
+            "type": "string"
+          },
+          "outputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/$defs/GrasshopperOutput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outputs"
+          },
+          "output_range": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GrasshopperOutputRange"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "rhino_document_id",
+          "gh_document_id"
+        ],
+        "type": "object",
         "$defs": {
           "GrasshopperOutput": {
             "additionalProperties": false,
@@ -1385,32 +1426,63 @@
             ],
             "title": "GrasshopperOutput",
             "type": "object"
-          }
-        },
-        "properties": {
-          "rhino_document_id": {
-            "title": "Rhino Document Id",
-            "type": "integer"
           },
-          "gh_document_id": {
-            "title": "Gh Document Id",
-            "type": "string"
-          },
-          "outputs": {
-            "items": {
-              "$ref": "#/$defs/GrasshopperOutput"
+          "GrasshopperOutputRange": {
+            "additionalProperties": false,
+            "properties": {
+              "instance_id": {
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "geometry_output_index": {
+                "title": "Geometry Output Index",
+                "type": "integer"
+              },
+              "component_id_output_index": {
+                "title": "Component Id Output Index",
+                "type": "integer"
+              },
+              "branch": {
+                "items": {
+                  "type": "integer"
+                },
+                "title": "Branch",
+                "type": "array"
+              },
+              "start_index": {
+                "title": "Start Index",
+                "type": "integer"
+              },
+              "count": {
+                "title": "Count",
+                "type": "integer"
+              },
+              "layer": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Layer"
+              }
             },
-            "title": "Outputs",
-            "type": "array"
+            "required": [
+              "instance_id",
+              "geometry_output_index",
+              "component_id_output_index",
+              "branch",
+              "start_index",
+              "count"
+            ],
+            "title": "GrasshopperOutputRange",
+            "type": "object"
           }
         },
-        "required": [
-          "rhino_document_id",
-          "gh_document_id",
-          "outputs"
-        ],
-        "title": "gh_apply_outputsArguments",
-        "type": "object"
+        "title": "gh_apply_outputsArguments"
       },
       "annotations": {
         "title": null,
