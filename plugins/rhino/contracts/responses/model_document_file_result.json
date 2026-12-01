@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model_document_file_result.json",
+  "title": "Native Rhino or Grasshopper document file",
+  "type": "object",
+  "properties": {
+    "rhino_document_id": { "type": "integer", "minimum": 1 },
+    "gh_document_id": { "$ref": "../common/definitions.json#/$defs/guid" },
+    "file_name": { "type": "string", "minLength": 1 },
+    "is_modified": { "type": "boolean" },
+    "opened_from_disk": { "type": ["boolean", "null"] }
+  },
+  "required": ["file_name", "is_modified", "opened_from_disk"],
+  "oneOf": [
+    { "required": ["rhino_document_id"] },
+    { "required": ["gh_document_id"] }
+  ],
+  "additionalProperties": false
+}

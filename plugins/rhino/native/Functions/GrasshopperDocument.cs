@@ -90,6 +90,7 @@ internal static class GrasshopperDocumentCommands
         return new Dictionary<string, object?>
         {
             ["has_document"] = true,
+            ["document_id"] = document.DocumentID.ToString("D"),
             ["file_path"] = DocumentFileName(document),
             ["is_modified"] = document.IsModified,
             ["object_count"] = document.ObjectCount,

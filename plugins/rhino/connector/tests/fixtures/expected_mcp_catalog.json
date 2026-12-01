@@ -1333,6 +1333,94 @@
       }
     },
     {
+      "name": "gh_apply_outputs",
+      "description": "Write solved Grasshopper data-tree items as identifiable Rhino objects.\n\n    Use the active document identities from get_context and gh_get_document_info.\n    For each actual geometry result, specify the component instance_id, output\n    index, branch indices and item index observed in the solved definition.\n    Give each Rhino representation its own stable component_id. Reapplying\n    that ID updates the existing object's geometry while preserving attributes.\n    An optional existing layer applies to newly created objects. The result\n    reports which Rhino objects were created, updated, or already matched.\n    ",
+      "inputSchema": {
+        "$defs": {
+          "GrasshopperOutput": {
+            "additionalProperties": false,
+            "properties": {
+              "component_id": {
+                "title": "Component Id",
+                "type": "string"
+              },
+              "instance_id": {
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "output_index": {
+                "title": "Output Index",
+                "type": "integer"
+              },
+              "branch": {
+                "items": {
+                  "type": "integer"
+                },
+                "title": "Branch",
+                "type": "array"
+              },
+              "item_index": {
+                "title": "Item Index",
+                "type": "integer"
+              },
+              "layer": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Layer"
+              }
+            },
+            "required": [
+              "component_id",
+              "instance_id",
+              "output_index",
+              "branch",
+              "item_index"
+            ],
+            "title": "GrasshopperOutput",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "gh_document_id": {
+            "title": "Gh Document Id",
+            "type": "string"
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/$defs/GrasshopperOutput"
+            },
+            "title": "Outputs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rhino_document_id",
+          "gh_document_id",
+          "outputs"
+        ],
+        "title": "gh_apply_outputsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "gh_batch_get_component_type_info",
       "description": "Inspect multiple Grasshopper component types and I/O maps in one call.\n\n    Each selector needs name/component_name or guid/component_guid. Prefer GUIDs\n    when search returns ambiguous names.\n    ",
       "inputSchema": {
@@ -2595,6 +2683,35 @@
       }
     },
     {
+      "name": "gh_open_document",
+      "description": "Read the exact user-selected .gh file and activate it in Grasshopper.\n\n    Use the active Rhino document ID from get_context. A loaded definition\n    of the same file with unsaved changes is preserved. Read the new\n    definition identity and solve before depending on its outputs.\n    ",
+      "inputSchema": {
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "file_path": {
+            "title": "File Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rhino_document_id",
+          "file_path"
+        ],
+        "title": "gh_open_documentArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "gh_run_solution",
       "description": "Run a Grasshopper solution and report runtime warnings/errors.",
       "inputSchema": {
@@ -2607,6 +2724,42 @@
         },
         "type": "object",
         "title": "gh_run_solutionArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "gh_save_document",
+      "description": "Save the active editable Grasshopper definition.\n\n    Use its ID from gh_get_document_info. Omit file_path to save its current\n    file or give the exact .gh path selected by the user for the first save\n    or Save As. An existing different file is preserved.\n    ",
+      "inputSchema": {
+        "properties": {
+          "gh_document_id": {
+            "title": "Gh Document Id",
+            "type": "string"
+          },
+          "file_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "File Path"
+          }
+        },
+        "required": [
+          "gh_document_id"
+        ],
+        "title": "gh_save_documentArguments",
+        "type": "object"
       },
       "annotations": {
         "title": null,
@@ -3248,6 +3401,35 @@
       }
     },
     {
+      "name": "open_rhino_document",
+      "description": "Activate the exact user-selected .3dm file in Rhino.\n\n    Pass the current document identity from get_context before switching.\n    Unsaved changes stop the switch. opened_from_disk indicates whether\n    there was a new read rather than activation of an already loaded file.\n    ",
+      "inputSchema": {
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "file_path": {
+            "title": "File Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rhino_document_id",
+          "file_path"
+        ],
+        "title": "open_rhino_documentArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "pipe",
       "description": "\n    Create a pipe (tube) along a curve.\n\n    Parameters:\n    - curve_id: The curve ID (GUID) to create pipe along\n    - radius: Radius of the pipe\n    - name: Optional name for the resulting object\n    - cap: If True, caps the ends of the pipe (default: True)\n    - fit_rail: If True, fits the pipe more closely to the rail curve\n\n    Returns:\n    - Dictionary with result_ids (list of created object IDs) and message\n\n    Example:\n        # Create a curved line and make it into a pipe\n        curve = create_object(type=\"ARC\", params={\"center\": [0,0,0], \"radius\": 10, \"start_angle\": 0, \"end_angle\": 90})\n        result = pipe(curve_id=curve_id, radius=0.5, name=\"pipe_tube\")\n    ",
       "inputSchema": {
@@ -3399,6 +3581,42 @@
         "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true
+      }
+    },
+    {
+      "name": "save_rhino_document",
+      "description": "Save the current Rhino document identified by get_context.\n\n    Omit file_path to save the current file. For an untitled document or Save\n    As, give the exact .3dm path selected by the user. An existing different\n    file is preserved. The response contains the file name, not its path.\n    ",
+      "inputSchema": {
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "file_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "File Path"
+          }
+        },
+        "required": [
+          "rhino_document_id"
+        ],
+        "title": "save_rhino_documentArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
       }
     },
     {

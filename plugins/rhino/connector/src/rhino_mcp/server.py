@@ -716,6 +716,7 @@ _TOOL_REGISTRATION_SOURCES: tuple[tuple[str, str], ...] = (
     ("get_rhinoscript_docs", "rhino_mcp.tools.rhinoscript_docs"),
     ("get_selected_objects_info", "rhino_mcp.tools.get_selected_objects_info"),
     ("gh_add_component", "rhino_mcp.tools.grasshopper_components"),
+    ("gh_apply_outputs", "rhino_mcp.tools.grasshopper_outputs"),
     ("gh_batch_get_component_type_info", "rhino_mcp.tools.grasshopper_catalog"),
     ("gh_batch_search_components", "rhino_mcp.tools.grasshopper_catalog"),
     ("gh_build_graph", "rhino_mcp.tools.grasshopper_build"),
@@ -738,7 +739,9 @@ _TOOL_REGISTRATION_SOURCES: tuple[tuple[str, str], ...] = (
     ("gh_list_component_categories", "rhino_mcp.tools.grasshopper_catalog"),
     ("gh_list_components", "rhino_mcp.tools.grasshopper_components"),
     ("gh_mutate_graph", "rhino_mcp.tools.grasshopper_mutation"),
+    ("gh_open_document", "rhino_mcp.tools.model_document_files"),
     ("gh_run_solution", "rhino_mcp.tools.grasshopper_solution"),
+    ("gh_save_document", "rhino_mcp.tools.model_document_files"),
     ("gh_search_components", "rhino_mcp.tools.grasshopper_catalog"),
     ("gh_set_parameter_value", "rhino_mcp.tools.grasshopper_parameters"),
     ("gh_update_component", "rhino_mcp.tools.grasshopper_components"),
@@ -749,10 +752,12 @@ _TOOL_REGISTRATION_SOURCES: tuple[tuple[str, str], ...] = (
     ("modify_object", "rhino_mcp.tools.modify_object"),
     ("modify_objects", "rhino_mcp.tools.modify_objects"),
     ("offset_curve", "rhino_mcp.tools.advanced_geometry"),
+    ("open_rhino_document", "rhino_mcp.tools.model_document_files"),
     ("pipe", "rhino_mcp.tools.advanced_geometry"),
     ("project_curve", "rhino_mcp.tools.curve_operations"),
     ("redo", "rhino_mcp.tools.undo"),
     ("run_command", "rhino_mcp.tools.run_command"),
+    ("save_rhino_document", "rhino_mcp.tools.model_document_files"),
     ("search_rhinoscript_functions", "rhino_mcp.tools.rhinoscript_docs"),
     ("section_profile", "rhino_mcp.tools.section_profile"),
     ("select_objects", "rhino_mcp.tools.select_objects"),
@@ -770,7 +775,7 @@ def _load_tool_registrations() -> tuple[ToolRegistration, ...]:
         (name, getattr(import_module(module_name), name))
         for name, module_name in _TOOL_REGISTRATION_SOURCES
     )
-    if len(registrations) != 75:
+    if len(registrations) != 80:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
     return registrations
 
@@ -913,7 +918,7 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
             raise RuntimeError("The explicit MCP tool registration table is invalid.")
         registered_names.add(name)
         server.add_tool(tool, name=name, annotations=_tool_annotations(name))
-    if len(registered_names) != 75:
+    if len(registered_names) != 80:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
 
     for uri, resource, mime_type in RESOURCE_REGISTRATIONS:

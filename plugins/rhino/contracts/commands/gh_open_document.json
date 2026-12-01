@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gh_open_document.json",
+  "title": "gh_open_document",
+  "type": "object",
+  "properties": {
+    "rhino_document_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "file_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "rhino_document_id",
+    "file_path"
+  ],
+  "additionalProperties": false
+}

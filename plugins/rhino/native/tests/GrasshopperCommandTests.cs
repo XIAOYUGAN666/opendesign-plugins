@@ -9,6 +9,7 @@ public sealed class GrasshopperCommandTests
     private static readonly string[] ExpectedCommands =
     {
         "gh_add_component",
+        "gh_apply_outputs",
         "gh_batch_get_component_type_info",
         "gh_batch_search_components",
         "gh_build_graph",
@@ -31,7 +32,9 @@ public sealed class GrasshopperCommandTests
         "gh_list_component_categories",
         "gh_list_components",
         "gh_mutate_graph",
+        "gh_open_document",
         "gh_run_solution",
+        "gh_save_document",
         "gh_search_components",
         "gh_set_parameter_value",
         "gh_update_component",

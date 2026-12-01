@@ -5,6 +5,7 @@
   "description": "Bounded grounding snapshot of the active document and active viewport. No layer hierarchy and no per-layer counts; use get_document_summary for those.",
   "type": "object",
   "properties": {
+    "rhino_document_id": { "type": "integer", "minimum": 1, "description": "Active Rhino document identity for this session" },
     "document_name": { "type": ["string", "null"], "description": "File name, null when the document is untitled" },
     "document_path": { "type": ["string", "null"], "description": "Path withheld by the managed Connector" },
     "units": { "type": "string", "description": "Model unit system, e.g. Millimeters" },

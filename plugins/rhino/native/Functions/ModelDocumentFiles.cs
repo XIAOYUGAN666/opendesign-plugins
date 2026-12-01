@@ -1,0 +1,140 @@
+using System.Text.Json;
+using Grasshopper;
+using Grasshopper.Kernel;
+using Rhino;
+
+namespace RhinoMcpBridge.Functions;
+
+internal static class ModelDocumentFiles
+{
+    [McpCommand("save_rhino_document", ReadOnly = false, SupportsDryRun = false)]
+    internal static object SaveRhino(RequestContext context, JsonElement parameters)
+    {
+        var document = RequireRhino(context, parameters);
+        var path = SavePath(parameters, document.Path, ".3dm");
+        var saved = SamePath(document.Path, path) ? document.Save() : document.SaveAs(path);
+        if (!saved || !File.Exists(path) || !SamePath(document.Path, path))
+            throw new NativeCommandException("documentSaveUnconfirmed", "Rhino did not confirm saving the requested document.");
+        return RhinoDocument(document);
+    }
+
+    [McpCommand("open_rhino_document", ReadOnly = false, SupportsDryRun = false)]
+    internal static object OpenRhino(RequestContext context, JsonElement parameters)
+    {
+        var current = RequireRhino(context, parameters);
+        if (current.Modified)
+            throw new NativeCommandException("unsavedDocumentChanges", "Save the current Rhino document before opening a different file.");
+        var path = ExistingPath(parameters, ".3dm");
+        var document = RhinoDoc.Open(path, out var alreadyOpen);
+        if (document is null || !SamePath(document.Path, path))
+        {
+            throw new NativeCommandException("documentOpenUnconfirmed", "Rhino did not confirm the requested file as the active document.");
+        }
+        return RhinoDocument(document, !alreadyOpen);
+    }
+
+    [McpCommand("gh_save_document", ReadOnly = false, SupportsDryRun = false)]
+    internal static object SaveGrasshopper(RequestContext context, JsonElement parameters)
+    {
+        var definition = context.RequireGrasshopperDocument();
+        if (definition.DocumentID != NativeFunctions.Id(parameters, "gh_document_id"))
+            throw new NativeCommandException("documentMismatch", "The active Grasshopper definition changed. Read its current identity again.");
+        var path = SavePath(parameters, definition.FilePath, ".gh");
+        if (!new GH_DocumentIO(definition).SaveQuiet(path) || !File.Exists(path))
+            throw new NativeCommandException("documentSaveUnconfirmed", "Grasshopper did not confirm saving the requested definition.");
+
+        definition.FilePath = path;
+        definition.IsModified = false;
+        return GrasshopperDocument(definition);
+    }
+
+    [McpCommand("gh_open_document", ReadOnly = false, SupportsDryRun = false)]
+    internal static object OpenGrasshopper(RequestContext context, JsonElement parameters)
+    {
+        RequireRhino(context, parameters);
+        var path = ExistingPath(parameters, ".gh");
+        var (_, canvas, _) = GrasshopperDocumentCommands.EnsureDocument(
+            context, openCanvas: true, makeActive: false, newIfMissing: false);
+        var server = Instances.DocumentServer;
+        if (canvas is null || server is null)
+            throw new NativeCommandException("documentOpenUnconfirmed", "The Grasshopper editor is not available.");
+
+        var existingIndex = server.IndexOf(path);
+        var existing = existingIndex < 0 ? null : server[existingIndex];
+        if (existing?.IsModified == true)
+            throw new NativeCommandException("unsavedDocumentChanges", "Save the currently loaded definition before reopening its file.");
+        var archive = new GH_DocumentIO();
+        if (!archive.Open(path) || archive.Document is not { } definition)
+            throw new NativeCommandException("documentOpenUnconfirmed", "Grasshopper could not read the requested definition.");
+
+        if (existing is not null)
+            server.RemoveDocument(existing);
+        server.AddDocument(definition);
+        if (!server.Contains(definition))
+        {
+            if (existing is not null)
+                server.AddDocument(existing);
+            throw new NativeCommandException("documentOpenUnconfirmed", "Grasshopper could not register the reopened definition.");
+        }
+        server.PromoteDocument(definition);
+        canvas.Document = definition;
+        Instances.InvalidateCanvas();
+        Instances.RedrawCanvas();
+        return GrasshopperDocument(definition, true);
+    }
+
+    private static RhinoDoc RequireRhino(RequestContext context, JsonElement parameters)
+    {
+        var document = context.RhinoDocument;
+        if (document.RuntimeSerialNumber != NativeFunctions.Property(parameters, "rhino_document_id").GetUInt32())
+            throw new NativeCommandException("documentMismatch", "The active Rhino document changed. Read its current identity again.");
+        return document;
+    }
+
+    private static string SavePath(JsonElement parameters, string? current, string extension)
+    {
+        var path = RequirePath(NativeFunctions.Text(parameters, "file_path") ?? current, extension);
+        if (File.Exists(path) && !SamePath(current, path))
+            throw new NativeCommandException("documentFileExists", "A different document already exists at the requested location.");
+        return path;
+    }
+
+    private static string ExistingPath(JsonElement parameters, string extension)
+    {
+        var path = RequirePath(NativeFunctions.Text(parameters, "file_path"), extension);
+        if (!File.Exists(path))
+            throw new NativeCommandException("documentFileNotFound", "The requested document file could not be found.");
+        return path;
+    }
+
+    private static string RequirePath(string? value, string extension)
+    {
+        if (string.IsNullOrWhiteSpace(value)
+            || !Uri.TryCreate(value, UriKind.Absolute, out var uri) || !uri.IsFile
+            || !Path.IsPathRooted(value)
+            || !string.Equals(Path.GetExtension(value), extension, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new NativeCommandException("invalidParameters", $"An absolute {extension} file path is required.");
+        }
+        return Path.GetFullPath(value);
+    }
+
+    private static bool SamePath(string? current, string target) =>
+        !string.IsNullOrEmpty(current) && string.Equals(Path.GetFullPath(current), target, StringComparison.OrdinalIgnoreCase);
+
+    private static object RhinoDocument(RhinoDoc document, bool? openedFromDisk = null) => new
+    {
+        rhino_document_id = document.RuntimeSerialNumber,
+        file_name = Path.GetFileName(document.Path),
+        is_modified = document.Modified,
+        opened_from_disk = openedFromDisk,
+    };
+
+    private static object GrasshopperDocument(GH_Document definition, bool? openedFromDisk = null) => new
+    {
+        gh_document_id = definition.DocumentID,
+        file_name = Path.GetFileName(definition.FilePath),
+        is_modified = definition.IsModified,
+        opened_from_disk = openedFromDisk,
+    };
+}

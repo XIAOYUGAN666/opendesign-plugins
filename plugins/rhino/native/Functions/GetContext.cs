@@ -34,6 +34,7 @@ internal static class GetContext
 
         return new Dictionary<string, object?>
         {
+            ["rhino_document_id"] = document.RuntimeSerialNumber,
             ["document_name"] = string.IsNullOrEmpty(document.Name) ? null : document.Name,
             ["document_path"] = null,
             ["units"] = context.ModelUnitSystem.ToString(),
