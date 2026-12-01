@@ -27,8 +27,11 @@ FORBIDDEN_NAMES = frozenset(
 
 SAFE_BUILTINS: dict = {
     "abs": abs,
+    "all": all,
+    "any": any,
     "max": max,
     "min": min,
+    "sum": sum,
     "print": print,
     "range": range,
     "len": len,

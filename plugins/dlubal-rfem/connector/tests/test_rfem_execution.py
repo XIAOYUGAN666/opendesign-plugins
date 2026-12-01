@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 
+from dlubal_mcp.core.sandbox import execute_script, script_builtins
 from dlubal_mcp.rfem.execution import (
     MAX_OUTPUT,
     Capture,
@@ -14,6 +15,24 @@ from dlubal_mcp.rfem.execution import (
     worker_lock,
 )
 from dlubal_mcp.rfem.model_binding import BoundApplication
+
+
+def test_rfem_script_can_validate_batch_values_after_a_mutation():
+    created = []
+    execute_script(
+        "app.create_object([1, 2, 3])\n"
+        "values = app.get_object_list()\n"
+        "assert all(value > 0 for value in values)\n"
+        "assert any(value == 3 for value in values)\n"
+        "assert sum(values) == 6\n",
+        {
+            "__builtins__": script_builtins(print),
+            "app": SimpleNamespace(
+                create_object=created.extend, get_object_list=created.copy
+            ),
+        },
+    )
+    assert created == [1, 2, 3]
 
 
 def test_timeout_keeps_worker_owned_connection_and_rejects_overlap(tmp_path):
