@@ -15,10 +15,12 @@ internal static class GrasshopperDocumentCommands
         var openCanvas = NativeFunctions.Boolean(parameters, "open_canvas", true);
         var makeActive = NativeFunctions.Boolean(parameters, "make_active", true);
         var newIfMissing = NativeFunctions.Boolean(parameters, "new_if_missing", true);
-        var (document, canvas, created) = EnsureDocument(context, openCanvas, makeActive, newIfMissing);
+        var createNew = NativeFunctions.Boolean(parameters, "create_new");
+        var (document, canvas, created) = EnsureDocument(context, openCanvas, makeActive, newIfMissing, createNew);
         return new Dictionary<string, object?>
         {
             ["has_document"] = document is not null,
+            ["document_id"] = document?.DocumentID.ToString("D"),
             ["created"] = created,
             ["made_active"] = document is not null && makeActive,
             ["canvas_open"] = canvas is not null,
@@ -31,7 +33,7 @@ internal static class GrasshopperDocumentCommands
     }
 
     internal static (GH_Document? Document, GH_Canvas? Canvas, bool Created) EnsureDocument(
-        RequestContext context, bool openCanvas, bool makeActive, bool newIfMissing)
+        RequestContext context, bool openCanvas, bool makeActive, bool newIfMissing, bool createNew = false)
     {
         var canvas = context.GrasshopperCanvas;
         if (openCanvas && canvas is null)
@@ -43,7 +45,7 @@ internal static class GrasshopperDocumentCommands
 
         var server = Instances.DocumentServer;
         var document = canvas?.Document ?? context.GrasshopperDocument;
-        if (document is null && server is { DocumentCount: > 0 })
+        if (!createNew && document is null && server is { DocumentCount: > 0 })
         {
             document = server.NextAvailableDocument();
             if (document is null && server.DocumentCount == 1)
@@ -53,7 +55,7 @@ internal static class GrasshopperDocumentCommands
         }
 
         var created = false;
-        if (document is null && newIfMissing)
+        if (createNew || (document is null && newIfMissing))
         {
             document = server?.AddNewDocument();
             created = document is not null;

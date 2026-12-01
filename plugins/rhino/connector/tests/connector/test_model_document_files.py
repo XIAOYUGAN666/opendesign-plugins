@@ -3,7 +3,19 @@ from unittest.mock import Mock
 import pytest
 
 from rhino_mcp.tools import model_document_files as tools
+from rhino_mcp.tools import grasshopper_document
 from rhino_mcp.validation import validate_command
+
+
+def test_create_new_definition_preserves_the_explicit_choice(monkeypatch):
+    send = Mock()
+    monkeypatch.setattr(grasshopper_document, "send_grasshopper_command", send)
+    grasshopper_document.gh_create_document(None, create_new=True)
+
+    _, command, parameters = send.call_args.args
+    assert command == "gh_create_document"
+    assert parameters["create_new"] is True
+    validate_command(command, parameters)
 
 
 @pytest.mark.parametrize("name,identity,key", [

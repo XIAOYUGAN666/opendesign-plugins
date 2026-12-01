@@ -6,6 +6,11 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "create_new": {
+      "type": "boolean",
+      "default": false,
+      "description": "Create a separate document even when another definition is already open."
+    },
     "new_if_missing": {
       "type": "boolean",
       "default": true,

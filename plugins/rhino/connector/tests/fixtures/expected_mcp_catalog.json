@@ -1917,7 +1917,7 @@
     },
     {
       "name": "gh_create_document",
-      "description": "Create or activate a Grasshopper document for subsequent canvas commands.",
+      "description": "Create or activate a Grasshopper document for subsequent canvas commands.\n\n    Set create_new to start a separate definition while keeping open definitions.\n    ",
       "inputSchema": {
         "properties": {
           "new_if_missing": {
@@ -1934,10 +1934,15 @@
             "default": true,
             "title": "Open Canvas",
             "type": "boolean"
+          },
+          "create_new": {
+            "default": false,
+            "title": "Create New",
+            "type": "boolean"
           }
         },
-        "type": "object",
-        "title": "gh_create_documentArguments"
+        "title": "gh_create_documentArguments",
+        "type": "object"
       },
       "annotations": {
         "title": null,

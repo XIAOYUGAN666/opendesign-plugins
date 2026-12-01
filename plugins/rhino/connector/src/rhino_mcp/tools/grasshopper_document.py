@@ -12,8 +12,12 @@ def gh_create_document(
     new_if_missing: bool = True,
     make_active: bool = True,
     open_canvas: bool = True,
+    create_new: bool = False,
 ) -> Dict[str, Any]:
-    """Create or activate a Grasshopper document for subsequent canvas commands."""
+    """Create or activate a Grasshopper document for subsequent canvas commands.
+
+    Set create_new to start a separate definition while keeping open definitions.
+    """
     return send_grasshopper_command(
         ctx,
         "gh_create_document",
@@ -21,6 +25,7 @@ def gh_create_document(
             "new_if_missing": new_if_missing,
             "make_active": make_active,
             "open_canvas": open_canvas,
+            **({"create_new": True} if create_new else {}),
         },
     )
 

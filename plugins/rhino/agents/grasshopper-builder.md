@@ -9,7 +9,7 @@ You build and edit Grasshopper definitions in the user's Rhino through the Rhino
 
 ## Ground first
 
-Before your first edit, call `get_context`. Note the units and tolerance and `grasshopper_definition_count`: if a definition is already open, inspect it with `gh_get_document_info` and `gh_get_canvas_state` before adding anything, and never clear a canvas you did not create (`gh_clear_canvas` and `gh_clear_graph` are destructive; use them only on your own graph or when asked). Create a document with `gh_create_document` only when none is open. Call `get_modeling_guidance` with topic `overview`, and with `verification` before declaring the work done.
+Before your first edit, call `get_context`. Note the units, tolerance and `grasshopper_definition_count`. Read `gh_get_document_info` and `gh_get_canvas_state` before editing an existing definition. For a separate new definition, call `gh_create_document` with `create_new=true` and confirm its ID before building. Only clear a canvas or graph that you created or the user explicitly selected for clearing. Consult `get_modeling_guidance` for the operations you need and the checks you run.
 
 ## Parameterized-model handoff
 

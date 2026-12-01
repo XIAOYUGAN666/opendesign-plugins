@@ -2,6 +2,7 @@ using System.Text.Json;
 using Grasshopper;
 using Grasshopper.Kernel;
 using Rhino;
+using Rhino.FileIO;
 
 namespace RhinoMcpBridge.Functions;
 
@@ -12,7 +13,12 @@ internal static class ModelDocumentFiles
     {
         var document = RequireRhino(context, parameters);
         var path = SavePath(parameters, document.Path, ".3dm");
-        var saved = SamePath(document.Path, path) ? document.Save() : document.SaveAs(path);
+        using var options = new FileWriteOptions
+        {
+            SuppressDialogBoxes = true,
+            UpdateDocumentPath = true,
+        };
+        var saved = SamePath(document.Path, path) ? document.Save() : document.WriteFile(path, options);
         if (!saved || !File.Exists(path) || !SamePath(document.Path, path))
             throw new NativeCommandException("documentSaveUnconfirmed", "Rhino did not confirm saving the requested document.");
         return RhinoDocument(document);
