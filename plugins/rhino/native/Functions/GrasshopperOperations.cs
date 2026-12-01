@@ -301,7 +301,10 @@ internal static class GrasshopperOperations
                 throw new NativeCommandException("invalidParameters", "A Panel value must be a string.");
             }
 
-            panel.SetUserText(value.GetString() ?? string.Empty);
+            // SetUserText also starts a solution. The caller owns when to solve.
+            panel.UserText = value.GetString() ?? string.Empty;
+            panel.Attributes?.ExpireLayout();
+            panel.ExpireSolution(false);
             return panel.UserText;
         }
 
@@ -352,29 +355,42 @@ internal static class GrasshopperOperations
             throw new NativeCommandException("invalidParameters", "A Number Slider value must be a finite number.");
         }
 
-        if (NativeFunctions.Has(options, "min"))
+        // Grasshopper's slider value event synchronously starts a solution.
+        // Defer it to the calling command, including for batches of value updates.
+        var control = slider.Slider;
+        var raiseEvents = control.RaiseEvents;
+        control.RaiseEvents = false;
+        try
         {
-            slider.Slider.Minimum = DecimalOption(options, "min");
-        }
+            if (NativeFunctions.Has(options, "min"))
+            {
+                control.Minimum = DecimalOption(options, "min");
+            }
 
-        if (NativeFunctions.Has(options, "max"))
+            if (NativeFunctions.Has(options, "max"))
+            {
+                control.Maximum = DecimalOption(options, "max");
+            }
+
+            if (NativeFunctions.Has(options, "decimals"))
+            {
+                control.DecimalPlaces = Math.Max(0, Math.Min(12, NativeFunctions.Integer(options, "decimals")));
+            }
+
+            if (control.Minimum > control.Maximum)
+            {
+                throw new NativeCommandException("invalidParameters", "The Number Slider minimum cannot exceed its maximum.");
+            }
+
+            var clamped = Math.Max(control.Minimum, Math.Min(control.Maximum, number));
+            if (!slider.TrySetSliderValue(clamped))
+                slider.SetSliderValue(clamped);
+        }
+        finally
         {
-            slider.Slider.Maximum = DecimalOption(options, "max");
+            control.RaiseEvents = raiseEvents;
         }
-
-        if (NativeFunctions.Has(options, "decimals"))
-        {
-            slider.Slider.DecimalPlaces = Math.Max(0, Math.Min(12, NativeFunctions.Integer(options, "decimals")));
-        }
-
-        if (slider.Slider.Minimum > slider.Slider.Maximum)
-        {
-            throw new NativeCommandException("invalidParameters", "The Number Slider minimum cannot exceed its maximum.");
-        }
-
-        var clamped = Math.Max(slider.Slider.Minimum, Math.Min(slider.Slider.Maximum, number));
-        if (!slider.TrySetSliderValue(clamped))
-            slider.SetSliderValue(clamped);
+        slider.ExpireSolution(false);
     }
 
     private static decimal DecimalOption(JsonElement options, string key)
