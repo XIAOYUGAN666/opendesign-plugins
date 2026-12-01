@@ -22,12 +22,13 @@ internal static class GrasshopperParameters
         {
             var value = NativeFunctions.Property(parameters, "value");
             var currentValue = GrasshopperOperations.SetValue(item, value, parameters, document);
-            item.ExpireSolution(true);
+            // Invalidate all affected inputs before starting the new solution.
+            item.ExpireSolution(false);
             if (item is GH_NumberSlider slider)
             {
                 EnsureData(slider);
                 foreach (var recipient in slider.Recipients)
-                    (recipient.Attributes?.GetTopLevel.DocObject ?? recipient).ExpireSolution(true);
+                    (recipient.Attributes?.GetTopLevel.DocObject ?? recipient).ExpireSolution(false);
             }
             GrasshopperOperations.Recompute(document, expireAll: false);
             var result = new Dictionary<string, object?>
