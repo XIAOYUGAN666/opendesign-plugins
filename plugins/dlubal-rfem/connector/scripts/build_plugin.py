@@ -289,6 +289,8 @@ def stage(plugin_root: Path, output: Path, cache: Path) -> Path:
     shutil.copyfile(plugin_root / "mcp.json", staging / "mcp.json")
     if (plugin_root / "agents").is_dir():
         shutil.copytree(plugin_root / "agents", staging / "agents")
+    if (plugin_root / "skills").is_dir():
+        shutil.copytree(plugin_root / "skills", staging / "skills")
     if (plugin_root / "assets").exists():
         shutil.copytree(plugin_root / "assets", staging / "assets")
     shutil.copyfile(ROOT / "README.md", staging / "README.md")

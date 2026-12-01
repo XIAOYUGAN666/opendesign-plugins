@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from dlubal_mcp.core.catalog import canonical_json
+from scripts import build_plugin
 from scripts.build_plugin import extract_verified_zip, verify_download
 from scripts.sign_catalog import sign
 
@@ -23,6 +24,30 @@ def test_public_builder_accepts_explicit_plugin_root():
     )
     assert "--plugin-root" in result.stdout
     assert "--release-sequence" in result.stdout
+
+
+def test_stages_structural_modeling_skill_resources_and_role(tmp_path, monkeypatch):
+    root = build_plugin.ROOT.parent
+    lock = json.loads((build_plugin.ROOT / "packaging/runtime-lock.json").read_bytes())
+    monkeypatch.setattr(build_plugin, "create_lock", lambda: lock)
+    monkeypatch.setattr(
+        build_plugin, "download", lambda record, cache: cache / "fixture"
+    )
+    monkeypatch.setattr(
+        build_plugin, "extract_verified_zip", lambda *args, **kwargs: None
+    )
+
+    staged = build_plugin.stage(root, tmp_path / "out", tmp_path / "cache")
+
+    skill = Path("skills/structural-modeling")
+    paths = (
+        skill / "SKILL.md",
+        skill / "references/model-mapping.md",
+        skill / "references/model-changes.md",
+        Path("agents/rfem-analyst.md"),
+    )
+    for path in paths:
+        assert (staged / path).read_bytes() == (root / path).read_bytes()
 
 
 def test_public_provider_builder_preserves_safe_parent_error_without_traceback():
