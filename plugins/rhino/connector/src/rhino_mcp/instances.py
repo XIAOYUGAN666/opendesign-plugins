@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from time import sleep
 
 from rhino_mcp._connector_process import running_records, select_instance
 from rhino_mcp.build_identity import RELEASE_VERSION
@@ -32,9 +33,17 @@ def _local_app_data() -> Path:
 
 def _read_instance(pid: int, created: int) -> dict:
     try:
-        status_dir = _local_app_data() / "RhinoMcpBridge" / "instances"
-        with (status_dir / f"{pid}.json").open("rb") as stream:
-            raw = stream.read(65537)
+        path = _local_app_data() / "RhinoMcpBridge" / "instances" / f"{pid}.json"
+        for attempt in range(3):
+            try:
+                with path.open("rb") as stream:
+                    raw = stream.read(65537)
+                break
+            except (FileNotFoundError, PermissionError):
+                # Windows can briefly hide or lock the target during Rhino's File.Replace.
+                if attempt == 2:
+                    raise
+                sleep(0.025)
         if len(raw) > 65536:
             return {}
         value = json.loads(raw)

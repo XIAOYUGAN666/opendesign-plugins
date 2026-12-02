@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -42,6 +43,28 @@ def test_stale_status_and_reused_process_ids_cannot_resolve_a_listener(tmp_path,
     status["updatedAt"] = (now - timedelta(seconds=15)).isoformat()
     file.write_text(json.dumps(status), encoding="utf-8")
     assert instances._read_instance(11, 12345678) == {}
+
+
+def test_status_read_survives_a_concurrent_native_replacement(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    file = tmp_path / "RhinoMcpBridge" / "instances" / "11.json"
+    file.parent.mkdir(parents=True)
+    status = {
+        "pid": 11, "created": "12345678", "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "port": 24201, "managementProtocol": 2, "status": "listening",
+        "bridgeVersion": instances.release_version(),
+    }
+    file.write_text(json.dumps(status), encoding="utf-8")
+    native_replacement = iter((PermissionError, FileNotFoundError))
+    original_open = Path.open
+
+    def racing_open(path, *args, **kwargs):
+        if path == file and (failure := next(native_replacement, None)) is not None:
+            raise failure(path)
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", racing_open)
+    assert instances._read_instance(11, 12345678) == status
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows known folder")
