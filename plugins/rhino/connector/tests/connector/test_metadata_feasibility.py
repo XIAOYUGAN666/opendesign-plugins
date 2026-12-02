@@ -18,7 +18,7 @@ from rhino_mcp.managed_bootstrap import (
 )
 from rhino_mcp.server import ManagedTokenVerifier, create_mcp_server
 from tests.fixtures.bridge_contract import FakeBridge, bridge_config
-from tests.fixtures.mcp_client import connected_client
+from tests.fixtures.mcp_client import RHINO_TOOL_TARGET, connected_client
 from tests.connector.test_managed_bootstrap import _payload
 
 
@@ -76,7 +76,7 @@ async def test_tool_declarations_need_no_engineering_connection(monkeypatch):
     )["tools"]
     async with connected_client(create_mcp_server()) as client:
         tools = (await client.list_tools()).tools
-        assert len(tools) == 80
+        assert len(tools) == 86
         actual = sorted(
             [
                 {
@@ -129,7 +129,7 @@ async def test_missing_business_key_does_not_become_mcp_bearer(monkeypatch):
     dispatches = []
     monkeypatch.setattr(BridgeClient, "call", lambda *a, **k: dispatches.append(a))
     async with connected_client(create_mcp_server()) as client:
-        result = await client.call_tool("delete_object", {"all": True})
+        result = await client.call_tool("delete_object", {"all": True, "rhino_target": RHINO_TOOL_TARGET})
         assert result.is_error
     assert dispatches == []
     payload = _payload()
@@ -203,7 +203,7 @@ async def test_background_execution_is_busy_after_call_returns(monkeypatch):
 
         monkeypatch.setattr(bridge, "call", dispatch)
         async with connected_client(create_mcp_server(bridge)) as client:
-            task = asyncio.create_task(client.call_tool("delete_object", {"all": True}))
+            task = asyncio.create_task(client.call_tool("delete_object", {"all": True, "rhino_target": RHINO_TOOL_TARGET}))
             try:
                 assert await asyncio.to_thread(entered.wait, 1)
                 with pytest.raises(TimeoutError):

@@ -53,7 +53,7 @@ def test_invalid_post_dispatch_response_blocks_next_dispatch():
 @pytest.mark.asyncio
 async def test_mcp_unknown_write_is_error_and_stays_unknown_without_replay():
     from rhino_mcp.server import create_mcp_server
-    from tests.fixtures.mcp_client import connected_client
+    from tests.fixtures.mcp_client import RHINO_TOOL_TARGET, connected_client
 
     def respond(command):
         if command["type"] == "describe_capabilities":
@@ -83,12 +83,12 @@ async def test_mcp_unknown_write_is_error_and_stays_unknown_without_replay():
     with FakeBridge(response=respond) as fake:
         bridge = BridgeClient(bridge_config(fake.endpoint))
         async with connected_client(create_mcp_server(bridge)) as client:
-            first = await client.call_tool("delete_object", {"all": True})
+            first = await client.call_tool("delete_object", {"all": True, "rhino_target": RHINO_TOOL_TARGET})
             assert first.is_error
             assert "Do not retry automatically" in str(first.content)
             assert bridge.lifecycle_snapshot() == ("unknown", 0)
             bridge.disconnect()
-            second = await client.call_tool("get_document_summary", {})
+            second = await client.call_tool("get_document_summary", {"rhino_target": RHINO_TOOL_TARGET})
             assert second.is_error
             assert bridge.lifecycle_snapshot() == ("unknown", 0)
         assert [frame["type"] for frame in fake.command_frames] == [

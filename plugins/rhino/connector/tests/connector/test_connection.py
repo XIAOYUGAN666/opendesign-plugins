@@ -6,7 +6,7 @@ import pytest
 
 from rhino_mcp.bridge import BridgeClient, BridgeResultUnknown, BridgeUnavailable
 from tests.fixtures.bridge_contract import bridge_config
-from tests.fixtures.mcp_client import connected_client
+from tests.fixtures.mcp_client import RHINO_TOOL_TARGET, connected_client
 from tests.fixtures.mock_rhino_server import MockRhinoServer
 
 
@@ -36,7 +36,7 @@ async def test_server_lifespan_injects_one_authenticated_bridge_into_tool_calls(
     try:
         server = create_mcp_server(bridge)
         async with connected_client(server) as client:
-            result = await client.call_tool("get_document_summary", {})
+            result = await client.call_tool("get_document_summary", {"rhino_target": RHINO_TOOL_TARGET})
             assert result.is_error is not True
         assert mock.received_commands.count("get_document_summary") == 1
         assert mock.received_commands.count("describe_capabilities") == 1
@@ -58,7 +58,7 @@ async def test_agent_can_use_bridge_received_after_server_start() -> None:
     try:
         async with connected_client(server) as client:
             server.connector_bridge_slot.update(bridge)
-            result = await client.call_tool("get_document_summary", {})
+            result = await client.call_tool("get_document_summary", {"rhino_target": RHINO_TOOL_TARGET})
             assert result.is_error is not True
             assert "get_document_summary" in mock.received_commands
     finally:

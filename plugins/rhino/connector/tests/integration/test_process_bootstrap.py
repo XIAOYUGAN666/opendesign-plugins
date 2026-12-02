@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.fixtures.mcp_client import RHINO_TOOL_TARGET
+
 from rhino_mcp.build_identity import CONNECTOR_BUILD_ID
 from rhino_mcp.managed_bootstrap import MAX_STARTUP_BYTES
 from tests.fixtures.bridge_contract import FakeBridge
@@ -238,7 +240,7 @@ def test_connector_resource_generation_two_authenticates_bridge_lease_one():
             ) as (reader, writer):
                 async with ClientSession(reader, writer) as client:
                     await client.initialize()
-                    result = await client.call_tool("describe_capabilities", {})
+                    result = await client.call_tool("describe_capabilities", {"rhino_target": RHINO_TOOL_TARGET})
                     assert not result.is_error
 
     def respond(command):

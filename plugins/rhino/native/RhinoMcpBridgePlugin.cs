@@ -12,6 +12,7 @@ public sealed class RhinoMcpBridgePlugin : PlugIn
     private InstanceStatusFile? _statusFile;
     private InstanceManagementPipe? _management;
     internal BridgeController? Controller => _controller;
+    internal void RefreshStatus() => _statusFile?.Write();
 
     public RhinoMcpBridgePlugin()
     {
@@ -29,12 +30,10 @@ public sealed class RhinoMcpBridgePlugin : PlugIn
             var registration = BridgeIdentity.CreateRegistration((uint)RhinoApp.ExeVersion);
             _controller = new BridgeController(registration, BridgeIdentity.ComputeContractDigest(), InstanceStatusFile.ControlPipe);
             _statusFile = new InstanceStatusFile(_controller);
-            _statusFile.Start();
-            _controller.StartEndpoint(0, out var status);
-            RhinoApp.WriteLine(status);
             _controller.Start();
             _management = new InstanceManagementPipe();
             _management.Start();
+            _statusFile.Start();
             return LoadReturnCode.Success;
         }
         catch (Exception)

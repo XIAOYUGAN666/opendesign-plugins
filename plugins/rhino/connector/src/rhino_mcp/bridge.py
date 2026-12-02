@@ -10,6 +10,7 @@ import re
 import socket
 import threading
 import uuid
+from uuid import UUID
 from collections.abc import Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -17,6 +18,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import jsonschema
+from pydantic import BaseModel, ConfigDict, Field
 
 from rhino_mcp.validation import (
     CONTRACTS_DIR,
@@ -37,6 +39,19 @@ _AUTH_ACK_FIELDS = frozenset(
     {"type", "generation", "connectorBuildId", "contractDigest"}
 )
 logical_command_session: ContextVar[str | None] = ContextVar("logical_command_session", default=None)
+
+
+class EngineeringTarget(BaseModel):
+    """Identity of the Rhino instance and the documents observed for a tool call."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    instance_id: str = Field(pattern=r"^si_[0-9a-f]{64}$", description="Select this ID from list_rhino_instances.")
+    rhino_document_id: int | None = Field(default=None, strict=True, gt=0, le=4294967295)
+    gh_document_id: UUID | None = None
+
+
+engineering_target: ContextVar[EngineeringTarget | None] = ContextVar("engineering_target", default=None)
+
 _SAFE_ENVELOPE_FIELDS = frozenset({"include_delta", "include_health"})
 _RESULT_METADATA_FIELDS = frozenset({"_delta", "_health", "_undo_group"})
 _WINDOWS_PATH = re.compile(r"\b[A-Za-z]:\\[^\s\"'<>|]*")
@@ -91,6 +106,11 @@ class RhinoCommandError(BridgeError):
     """Rhino returned a well-formed, typed command error response."""
 
     category = "rhinoCommandError"
+
+    def __init__(self, message: str, *, category: str | None = None) -> None:
+        super().__init__(message)
+        if category is not None:
+            self.category = category
 
 
 @dataclass(frozen=True)
@@ -411,6 +431,8 @@ class BridgeClient:
             "params": command_params,
             "session": logical_command_session.get() or self._logical_session,
         }
+        if (target := engineering_target.get()) is not None:
+            command["target"] = target.model_dump(mode="json", exclude_none=True)
         if envelope_fields:
             if not set(envelope_fields).issubset(_SAFE_ENVELOPE_FIELDS) or any(
                 not isinstance(value, bool) for value in envelope_fields.values()
@@ -516,15 +538,16 @@ class BridgeClient:
 
     def _parse_command_response(self, response: dict[str, Any]) -> Any:
         if response.get("status") == "error":
-            if set(response) != {"status", "message"} or not isinstance(
-                response.get("message"), str
-            ):
+            category = response.get("category")
+            if (set(response) - {"status", "message", "category"}
+                    or not isinstance(response.get("message"), str)
+                    or ("category" in response and not isinstance(category, str))):
                 self._drop_socket_locked()
                 raise BridgeResultUnknown(
                     "Rhino may have executed the command, but returned an invalid error response. Do not retry automatically."
                 )
             raise RhinoCommandError(
-                _safe_rhino_message(response["message"], self._config.token)
+                _safe_rhino_message(response["message"], self._config.token), category=category
             )
         if response.get("status") != "success" or set(response) != {"status", "result"}:
             self._drop_socket_locked()

@@ -9,8 +9,11 @@ namespace RhinoMcpBridge.Commands
 {
     public class MCPTestCommand : Command
     {
-        public override string EnglishName => "mcptest";
+        public override string EnglishName => "odtest";
 
+#if NET8_0_OR_GREATER
+        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+#endif
         protected override Result RunCommand(RhinoDoc doc, RunMode mode)
         {
             // Parse options
@@ -28,17 +31,17 @@ namespace RhinoMcpBridge.Commands
             while (true)
             {
                 var result = go.Get();
-                if (result == GetResult.Nothing || result == GetResult.Cancel)
+                if (result == GetResult.Nothing)
                     break;
                 if (result != GetResult.Option)
-                    break;
+                    return Result.Cancel;
             }
 
-            return RunTests(doc, visualOption.CurrentValue, grasshopperOption.CurrentValue,
-                delayOption.CurrentValue, line => RhinoApp.WriteLine(line));
+            return BridgeOperations.Print(new(EnglishName, Visual: visualOption.CurrentValue,
+                Grasshopper: grasshopperOption.CurrentValue, Delay: delayOption.CurrentValue), doc);
         }
 
-        internal static Result RunTests(RhinoDoc doc, bool visualMode, bool includeGrasshopper, int delayMs,
+        internal static BridgeSelfTestSummary RunTests(RhinoDoc doc, bool visualMode, bool includeGrasshopper, int delayMs,
             Action<string> write)
         {
             if (visualMode)
@@ -92,16 +95,8 @@ namespace RhinoMcpBridge.Commands
             write("========================================");
             write($"Results: {passed} passed, {failed} failed, {passed + failed} total");
 
-            if (failed == 0)
-            {
-                write("All tests passed!");
-                return Result.Success;
-            }
-            else
-            {
-                write("Some tests failed. Check output above for details.");
-                return Result.Failure;
-            }
+            write(failed == 0 ? "All tests passed!" : "Some tests failed. Check output above for details.");
+            return new(passed, failed);
         }
     }
 }

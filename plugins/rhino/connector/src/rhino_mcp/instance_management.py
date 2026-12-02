@@ -1,14 +1,13 @@
 """Setup actions for the Rhino instance list and native commands."""
 
 import ctypes
-import msvcrt
 import os
 from ctypes import wintypes
+from time import monotonic, sleep
 
-from rhino_mcp.configuration import ConfigurationV1
-from rhino_mcp.instances import instances
+from rhino_mcp.instances import MANAGEMENT_PROTOCOL, instances, release_version
 
-COMMANDS = {"mcpstart", "mcpstop", "mcpversion", "mcptest"}
+COMMANDS = {"odstart", "odstop", "odstatus", "odversion", "odtest"}
 
 
 def _window(pid: int, status: dict) -> int | None:
@@ -33,11 +32,7 @@ def _window(pid: int, status: dict) -> int | None:
     return windows[0] if windows else None
 
 
-def _status() -> dict:
-    settings = ConfigurationV1.read()
-    records = instances()
-    listening = [state["port"] for _, _, state in records if type(state.get("port")) is int]
-    port = settings.targetPort or min(listening, default=None)
+def _status(records: list[tuple[str, int, dict]]) -> dict:
     items = []
     for identity, pid, state in records:
         active = state.get("clients") or []
@@ -55,13 +50,28 @@ def _status() -> dict:
             "lastCommand": latest.get("lastCommand"),
             "commandCount": latest.get("commandCount", 0),
             "bridgeLoaded": bool(state),
+            "bridgeStatus": state.get("status", "notLoaded"),
         }
         clients = [{key: client.get(key) for key in ("connectedAt", "lastCommandAt", "lastCommand", "commandCount")}
                    for client in active]
         items.append({"id": identity, "label": state.get("documentName") or "Rhino 8", "fields": fields,
-                      "primary": port is not None and port == state.get("port"),
+                      "primary": len(records) == 1,
                       "actionsAvailable": bool(state), "clients": clients})
     return {"type": "completed", "items": items}
+
+
+def public_instances() -> list[dict]:
+    return [
+        {
+            "instance_id": identity,
+            "document_name": status.get("documentName"),
+            "grasshopper_document_name": status.get("grasshopperDocumentName"),
+            "bridge_version": status.get("bridgeVersion"),
+            "status": status.get("status", "notLoaded"),
+            "port": status.get("port"),
+        }
+        for identity, _, status in instances()
+    ]
 
 
 def _failure(reason: str, message: str) -> dict:
@@ -69,6 +79,7 @@ def _failure(reason: str, message: str) -> dict:
 
 
 def _open_management(pid: int, created: str, expected):
+    import msvcrt
     import win32api
     import win32con
     import win32file
@@ -76,7 +87,7 @@ def _open_management(pid: int, created: str, expected):
 
     from rhino_mcp.stdio_bridge import _process_image
 
-    path = rf"\\.\pipe\rhino-mcp-management-v1-{pid}-{created}"
+    path = rf"\\.\pipe\rhino-mcp-management-v{MANAGEMENT_PROTOCOL}-{pid}-{created}"
     win32pipe.WaitNamedPipe(path, 2000)
     handle = win32file.CreateFile(path, win32con.GENERIC_READ | win32con.GENERIC_WRITE,
                                   0, None, win32con.OPEN_EXISTING, 0, None)
@@ -98,38 +109,76 @@ def _open_management(pid: int, created: str, expected):
         handle.Close()
 
 
-def run_action(action: str, arguments: dict, expected) -> dict:
+class _TimedPipeReader:
+    def __init__(self, pipe, timeout: float):
+        import msvcrt
+
+        self.pipe = pipe
+        self.handle = msvcrt.get_osfhandle(pipe.fileno())
+        self.deadline = monotonic() + timeout
+
+    def read(self, size: int) -> bytes:
+        import win32pipe
+
+        while monotonic() < self.deadline:
+            _, available, _ = win32pipe.PeekNamedPipe(self.handle, 0)
+            if available:
+                return self.pipe.read(min(available, size))
+            sleep(0.025)
+        raise TimeoutError("Rhino operation reply timed out.")
+
+
+def run_bridge_operation(action: str, instance_id: str, arguments: dict, expected) -> dict:
     import pywintypes
 
-    if action == "status":
-        return _status()
-    identity = arguments.get("instanceId")
-    selected = next(((pid, state) for key, pid, state in instances() if key == identity), None)
+    selected = next(((pid, state) for key, pid, state in instances() if key == instance_id), None)
     if selected is None:
-        return _failure("rhinoInstanceUnavailable", "目标 Rhino 实例已退出。")
+        return {"action": action, "success": False, "reason": "rhinoInstanceUnavailable",
+                "output": "目标 Rhino 实例已退出。"}
     pid, status = selected
+    if action not in COMMANDS or not status or expected is None:
+        return {"action": action, "success": False, "reason": "bridgeNotLoaded",
+                "output": "目标 Rhino 尚未加载新版 Bridge，请重新启动 Rhino。"}
+    from rhino_mcp.stdio_bridge import _frame, _send
+
+    dispatched = False
     try:
-        if action == "locate":
-            import win32con
-            import win32gui
-
-            hwnd = _window(pid, status)
-            if hwnd is None:
-                return _failure("rhinoWindowUnavailable", "找不到目标 Rhino 窗口。")
-            if win32gui.IsIconic(hwnd):
-                win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
-            win32gui.SetForegroundWindow(hwnd)
-            return {"type": "completed"}
-        if action not in COMMANDS or not status:
-            return _failure("bridgeNotLoaded", "目标 Rhino 实例的 Bridge 尚未加载。")
-        from rhino_mcp.stdio_bridge import _frame, _send
-
-        request = {"action": action, **{key: value for key, value in arguments.items() if key != "instanceId"}}
         with _open_management(pid, status["created"], expected) as pipe:
+            request = {**arguments, "action": action, "protocol": MANAGEMENT_PROTOCOL,
+                       "created": status["created"]}
+            dispatched = True
             _send(pipe, request)
-            reply = _frame(pipe)
-        if type(reply.get("success")) is not bool or not isinstance(reply.get("output"), str):
+            reply = _frame(_TimedPipeReader(pipe, 585 if action == "odtest" else 6))
+        if (type(reply.get("success")) is not bool or not isinstance(reply.get("output"), str)
+                or reply.get("action") != action or reply.get("bridgeVersion") != release_version()):
             raise ValueError("invalidRhinoManagementReply")
-        return {"type": "completed" if reply["success"] else "failed", "output": reply["output"]}
+        return reply
     except (pywintypes.error, OSError, ValueError, KeyError):
-        return _failure("rhinoActionUnconfirmed", "无法确认 Rhino 命令结果。")
+        return {
+            "action": action, "success": False,
+            "reason": "rhinoActionUnconfirmed" if dispatched else "rhinoManagementUnavailable",
+            "output": "无法确认 Rhino 命令结果，请先查询实例状态。" if dispatched else "无法连接目标 Rhino 的管理通道。",
+        }
+
+
+def run_action(action: str, arguments: dict, expected) -> dict:
+    if action == "status":
+        return _status(instances())
+    identity = arguments.get("instanceId")
+    if action == "locate":
+        import win32con
+        import win32gui
+
+        selected = next(((pid, state) for key, pid, state in instances() if key == identity), None)
+        hwnd = _window(*selected) if selected is not None else None
+        if hwnd is None:
+            return _failure("rhinoWindowUnavailable", "找不到目标 Rhino 窗口。")
+        if win32gui.IsIconic(hwnd):
+            win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+        win32gui.SetForegroundWindow(hwnd)
+        return {"type": "completed"}
+    reply = run_bridge_operation(action, identity,
+                                 {key: value for key, value in arguments.items() if key != "instanceId"}, expected)
+    if reply["success"]:
+        return {"type": "completed", "output": reply["output"]}
+    return {"type": "failed", "reason": reply["reason"], "output": reply["output"]}

@@ -1,8 +1,8 @@
 {
-  "mcpTools": 80,
+  "mcpTools": 86,
   "mcpResources": 4,
   "mcpPrompts": 2,
-  "pythonToolModuleCount": 43,
+  "pythonToolModuleCount": 44,
   "nativeRoutineCount": 74,
   "nativeCommandHandlerCount": 75,
   "commandSchemaCount": 75,
@@ -44,6 +44,7 @@
     "grasshopper_parameters.py",
     "grasshopper_preview.py",
     "grasshopper_solution.py",
+    "instance_tools.py",
     "measure_objects.py",
     "model_document_files.py",
     "modify_object.py",

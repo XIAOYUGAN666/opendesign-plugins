@@ -19,29 +19,21 @@ def diagnose_bridge(*, rhino_running: bool, bridge_ready: bool) -> dict:
 
 
 def diagnose_connection() -> dict:
-    import pywintypes
-
-    from rhino_mcp.bridge import BridgeResultUnknown, BridgeUnavailable
-    from rhino_mcp.configuration import ConfigurationV1
-    from rhino_mcp.instances import instances, resolve_target
-    from rhino_mcp.stdio_bridge import await_bridge
+    from rhino_mcp.instances import instances
 
     try:
-        if not instances():
-            return diagnose_bridge(rhino_running=False, bridge_ready=False)
-        settings = ConfigurationV1.read()
-        with await_bridge(resolve_target(settings.targetPort or None), timeout=settings.timeout):
-            return diagnose_bridge(rhino_running=True, bridge_ready=True)
-    except BridgeUnavailable:
-        return diagnose_bridge(rhino_running=True, bridge_ready=False)
-    except BridgeResultUnknown:
-        return {"type": "failed", "reason": "bridgeResultUnknown", "message": "上一次 Rhino 操作的结果尚未确认，请先核实 Rhino 状态。"}
-    except pywintypes.error as error:
-        if error.winerror in (5, 231):
-            return {"type": "failed", "reason": "bridgeBusy", "message": "Bridge 正在处理另一个连接，请稍后重试。"}
-        return {"type": "failed", "reason": "bridgeConnectionFailed", "message": "无法建立 Rhino Bridge 连接。"}
-    except (OSError, ValueError, KeyError, TypeError):
-        return {"type": "failed", "reason": "bridgeConnectionFailed", "message": "无法确认 Rhino Bridge 握手。请重新启动 Rhino 以加载当前版本的 Bridge。"}
+        records = instances()
+    except OSError:
+        return {"type": "failed", "reason": "rhinoInstanceUnavailable", "message": "无法读取 Rhino 实例状态。"}
+    if not records:
+        return diagnose_bridge(rhino_running=False, bridge_ready=False)
+    loaded = [state for _, _, state in records if state]
+    if not loaded:
+        return {"type": "failed", "reason": "bridgeNotLoaded", "message": "Rhino 尚未加载新版 Bridge，请重新启动 Rhino。"}
+    connected = sum(state["status"] == "connected" for state in loaded)
+    listening = sum(state["status"] == "listening" for state in loaded)
+    stopped = len(loaded) - connected - listening
+    return {"type": "completed", "message": f"新版 Bridge 已加载。已连接 {connected}，监听中 {listening}，待启动 {stopped}。"}
 
 
 def installed_rhino() -> Path | None:

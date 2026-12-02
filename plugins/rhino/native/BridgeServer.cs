@@ -25,13 +25,14 @@ internal sealed class BridgeServer : IDisposable
         "include_delta",
         "include_health",
         "session",
+        "target",
     };
 
     private readonly object _gate = new();
     private readonly SemaphoreSlim _commandGate = new(1, 1);
     private sealed record LeaseBinding(
         BridgeLease Lease,
-        Func<string, string, bool, bool, string, CancellationToken, Task<byte[]>> Execute,
+        Func<string, string, bool, bool, string, BridgeCommandTarget, CancellationToken, Task<byte[]>> Execute,
         Action<string>? Disconnected
     );
 
@@ -91,11 +92,12 @@ internal sealed class BridgeServer : IDisposable
         Action<string>? connectionClosed
     )
     {
-        BindLease(lease, executor, connectionClosed);
+        BindLease(lease, (type, parameters, delta, health, owner, _, token) =>
+            executor(type, parameters, delta, health, owner, token), connectionClosed);
     }
 
     internal void BindLease(
-        BridgeLease lease, Func<string, string, bool, bool, string, CancellationToken, Task<byte[]>> executor,
+        BridgeLease lease, Func<string, string, bool, bool, string, BridgeCommandTarget, CancellationToken, Task<byte[]>> executor,
         Action<string>? connectionClosed
     )
     {
@@ -313,7 +315,8 @@ internal sealed class BridgeServer : IDisposable
                         continue;
                     }
 
-                    if (!TryParseCommand(root, out var commandType, out var parametersJson, out var includeDelta, out var includeHealth, out var logicalSession))
+                    if (!TryParseCommand(root, out var commandType, out var parametersJson, out var includeDelta,
+                        out var includeHealth, out var logicalSession, out var target))
                     {
                         await BridgeWire.WriteJsonFrameAsync(
                             stream,
@@ -347,7 +350,7 @@ internal sealed class BridgeServer : IDisposable
                             }
                             result = await binding.Execute(
                                 commandType, parametersJson, includeDelta, includeHealth,
-                                logicalSession is null ? connectionOwner : "session:" + logicalSession,
+                                logicalSession is null ? connectionOwner : "session:" + logicalSession, target!,
                                 cancellationToken
                             ).ConfigureAwait(false);
                         }
@@ -367,7 +370,7 @@ internal sealed class BridgeServer : IDisposable
                     catch (NativeCommandException exception)
                     {
                         response = BridgeWire.Serialize(
-                            new { status = "error", message = exception.SafeMessage }
+                            new { status = "error", message = exception.SafeMessage, category = exception.Category }
                         );
                     }
                     catch (Exception)
@@ -464,7 +467,8 @@ internal sealed class BridgeServer : IDisposable
         out string parametersJson,
         out bool includeDelta,
         out bool includeHealth,
-        out string? logicalSession
+        out string? logicalSession,
+        out BridgeCommandTarget? target
     )
     {
         logicalSession = null;
@@ -472,6 +476,7 @@ internal sealed class BridgeServer : IDisposable
         parametersJson = string.Empty;
         includeDelta = false;
         includeHealth = false;
+        target = null;
 
         if (root.ValueKind != JsonValueKind.Object)
         {
@@ -495,6 +500,8 @@ internal sealed class BridgeServer : IDisposable
         {
             return false;
         }
+        if (!root.TryGetProperty("target", out var targetElement) || !TryParseTarget(targetElement, out target))
+            return false;
 
         foreach (var flagName in new[] { "include_delta", "include_health" })
         {
@@ -518,6 +525,36 @@ internal sealed class BridgeServer : IDisposable
         includeHealth = root.TryGetProperty("include_health", out var includeHealthElement)
             && includeHealthElement.GetBoolean();
         return !string.IsNullOrWhiteSpace(commandType);
+    }
+
+    private static bool TryParseTarget(JsonElement value, out BridgeCommandTarget? target)
+    {
+        target = null;
+        if (value.ValueKind != JsonValueKind.Object ||
+            value.EnumerateObject().Any(field => field.Name is not ("instance_id" or "rhino_document_id" or "gh_document_id")) ||
+            !value.TryGetProperty("instance_id", out var instance) || instance.ValueKind != JsonValueKind.String)
+            return false;
+        var identity = instance.GetString()!;
+        if (identity.Length != 67 || !identity.StartsWith("si_", StringComparison.Ordinal) ||
+            !identity.Skip(3).All(character => character is (>= '0' and <= '9') or (>= 'a' and <= 'f')))
+            return false;
+
+        uint? rhino = null;
+        if (value.TryGetProperty("rhino_document_id", out var rhinoValue))
+        {
+            if (rhinoValue.ValueKind != JsonValueKind.Number || !rhinoValue.TryGetUInt32(out var serial) || serial == 0)
+                return false;
+            rhino = serial;
+        }
+        Guid? gh = null;
+        if (value.TryGetProperty("gh_document_id", out var ghValue))
+        {
+            if (ghValue.ValueKind != JsonValueKind.String || !Guid.TryParseExact(ghValue.GetString(), "D", out var id))
+                return false;
+            gh = id;
+        }
+        target = new BridgeCommandTarget(identity, rhino, gh);
+        return true;
     }
 
     private static bool HasExactFields(JsonElement value, HashSet<string> expected)

@@ -48,9 +48,61 @@
             "default": false,
             "title": "Selected",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "analyze_objectsArguments"
       },
       "annotations": {
@@ -81,12 +133,62 @@
             ],
             "default": null,
             "title": "Idle Timeout Seconds"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "name"
+          "name",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "begin_undo_groupArguments"
       },
       "annotations": {
@@ -134,13 +236,63 @@
             "default": false,
             "title": "Dry Run",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "base_id",
-          "subtract_ids"
+          "subtract_ids",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "boolean_differenceArguments"
       },
       "annotations": {
@@ -184,12 +336,62 @@
             "default": false,
             "title": "Dry Run",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "object_ids"
+          "object_ids",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "boolean_intersectionArguments"
       },
       "annotations": {
@@ -233,12 +435,62 @@
             "default": false,
             "title": "Dry Run",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "object_ids"
+          "object_ids",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "boolean_unionArguments"
       },
       "annotations": {
@@ -384,9 +636,61 @@
             ],
             "default": null,
             "title": "Frame Bbox"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "capture_viewportArguments"
       },
       "annotations": {
@@ -419,9 +723,61 @@
             "default": null,
             "title": "Parent",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "create_layerArguments"
       },
       "annotations": {
@@ -526,9 +882,61 @@
             ],
             "default": null,
             "title": "Scale"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "create_objectArguments"
       },
       "annotations": {
@@ -551,12 +959,62 @@
             },
             "title": "Objects",
             "type": "array"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "objects"
+          "objects",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "create_objectsArguments"
       },
       "annotations": {
@@ -602,12 +1060,62 @@
             ],
             "default": null,
             "title": "Name"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "outer_curve_id"
+          "outer_curve_id",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "create_planar_regionArguments"
       },
       "annotations": {
@@ -632,9 +1140,61 @@
             "default": null,
             "title": "Name",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "delete_layerArguments"
       },
       "annotations": {
@@ -664,9 +1224,61 @@
             "default": null,
             "title": "All",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "delete_objectArguments"
       },
       "annotations": {
@@ -681,8 +1293,61 @@
       "name": "describe_capabilities",
       "description": "\n    Describe what this MCP server itself can do.\n\n    Unlike get_commands, which lists Rhino's own application commands (Box,\n    Circle, ...) for use with run_command, this lists the MCP command surface:\n    every command the server handles and whether it is read-only, so you can\n    discover what is callable here instead of guessing a name.\n\n    Returns:\n    - version: the plugin version\n    - command_count: how many commands the server handles\n    - commands: a list of {name, read_only, supports_dry_run}, sorted by name.\n      supports_dry_run is absent on plugins older than the flag; read that as no.\n    - perception: the opt-in envelope flags (include_delta, include_health) and\n      what each attaches to a mutating command's result\n    - server_version: this Python server's version\n    - plugin_matches_server: whether plugin and server versions agree (null when\n      either is unknown)\n    - update_advice: which side is older and how to update it, or null\n    ",
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "describe_capabilitiesArguments"
       },
       "annotations": {
@@ -702,9 +1367,61 @@
             "default": false,
             "title": "Force",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "end_undo_groupArguments"
       },
       "annotations": {
@@ -723,12 +1440,62 @@
           "code": {
             "title": "Code",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "code"
+          "code",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "execute_rhinocommon_csharp_codeArguments"
       },
       "annotations": {
@@ -747,12 +1514,62 @@
           "code": {
             "title": "Code",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "code"
+          "code",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "execute_rhinoscript_python_codeArguments"
       },
       "annotations": {
@@ -795,13 +1612,63 @@
             "default": true,
             "title": "Cap",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "curve_id",
-          "direction"
+          "direction",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "extrude_curveArguments"
       },
       "annotations": {
@@ -826,9 +1693,61 @@
             "default": true,
             "title": "Loaded Only",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_commandsArguments"
       },
       "annotations": {
@@ -843,8 +1762,61 @@
       "name": "get_context",
       "description": "\n    Get a bounded snapshot of where you stand in Rhino. Call this first.\n\n    Returns, for the active document and active viewport only:\n    - document_name (null when untitled) and document_path (withheld)\n    - units, absolute_tolerance, angle_tolerance (degrees)\n    - current_layer (full path) and layer_count\n    - object_count and objects_by_type (top 8 types by count, descending)\n    - selection_count and selected_ids (first 20)\n    - viewport: name (also as viewport_name), projection (\"perspective\" or\n      \"parallel\"), display_mode, camera_location and camera_target as\n      [x, y, z], camera_up and lens_length\n    - scene_bounding_box {min, max}, null when the document is empty\n    - grasshopper_definition_count (open Grasshopper definitions)\n\n    Reading the context changes nothing. For the layer hierarchy and\n    per-layer counts use get_document_summary; for objects use get_objects.\n    ",
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_contextArguments"
       },
       "annotations": {
@@ -859,8 +1831,61 @@
       "name": "get_document_summary",
       "description": "\n    Get a lightweight summary of the current Rhino document.\n\n    This returns aggregated statistics about the model without individual object details:\n    - Document metadata (name, units, tolerance, dates)\n    - Total object count\n    - Object counts grouped by type (e.g., 50 curves, 30 surfaces)\n    - Object counts grouped by layer\n    - Model-wide bounding box encompassing all objects\n    - Full layer hierarchy with parent-child relationships and per-layer object counts\n\n    Use this tool first to understand the model composition before querying specific objects.\n    For detailed object information, use get_objects with filters.\n    ",
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_document_summaryArguments"
       },
       "annotations": {
@@ -953,9 +1978,61 @@
             ],
             "default": null,
             "title": "Name"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_object_attributesArguments"
       },
       "annotations": {
@@ -980,9 +2057,61 @@
             "default": null,
             "title": "Name",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_object_infoArguments"
       },
       "annotations": {
@@ -1079,9 +2208,61 @@
             "default": true,
             "title": "Include Locked",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_objectsArguments"
       },
       "annotations": {
@@ -1106,9 +2287,61 @@
             "default": null,
             "title": "Name",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_or_set_current_layerArguments"
       },
       "annotations": {
@@ -1116,6 +2349,56 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_rhino_bridge_status",
+      "description": "Read the selected bridge status, actual port, and connection information.",
+      "inputSchema": {
+        "properties": {
+          "instance_id": {
+            "pattern": "^si_[0-9a-f]{64}$",
+            "title": "Instance Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance_id"
+        ],
+        "type": "object",
+        "title": "get_rhino_bridge_statusArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_rhino_bridge_version",
+      "description": "Read the loaded bridge version for the selected Rhino instance.",
+      "inputSchema": {
+        "properties": {
+          "instance_id": {
+            "pattern": "^si_[0-9a-f]{64}$",
+            "title": "Instance Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance_id"
+        ],
+        "type": "object",
+        "title": "get_rhino_bridge_versionArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false
       }
     },
@@ -1162,9 +2445,61 @@
             "default": false,
             "title": "Include Attributes",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "get_selected_objects_infoArguments"
       },
       "annotations": {
@@ -1319,9 +2654,61 @@
             ],
             "default": null,
             "title": "Text"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_add_componentArguments"
       },
       "annotations": {
@@ -1370,14 +2757,62 @@
               }
             ],
             "default": null
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "rhino_document_id",
-          "gh_document_id"
+          "gh_document_id",
+          "rhino_target"
         ],
         "type": "object",
         "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          },
           "GrasshopperOutput": {
             "additionalProperties": false,
             "properties": {
@@ -1506,12 +2941,62 @@
             },
             "title": "Components",
             "type": "array"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "components"
+          "components",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_batch_get_component_type_infoArguments"
       },
       "annotations": {
@@ -1538,12 +3023,62 @@
             "default": 5,
             "title": "Max Matches",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "queries"
+          "queries",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_batch_search_componentsArguments"
       },
       "annotations": {
@@ -1703,12 +3238,62 @@
             "default": true,
             "title": "Open Canvas",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "components"
+          "components",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_build_graphArguments"
       },
       "annotations": {
@@ -1800,9 +3385,61 @@
             "default": 1.15,
             "title": "Padding Factor",
             "type": "number"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_capture_previewArguments"
       },
       "annotations": {
@@ -1827,9 +3464,61 @@
             "default": false,
             "title": "Recompute",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_clear_canvasArguments"
       },
       "annotations": {
@@ -1858,12 +3547,62 @@
             "default": false,
             "title": "Recompute",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "graph_id"
+          "graph_id",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_clear_graphArguments"
       },
       "annotations": {
@@ -1974,9 +3713,61 @@
             ],
             "default": null,
             "title": "Target Input Name"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_connect_componentsArguments"
       },
       "annotations": {
@@ -2011,10 +3802,62 @@
             "default": false,
             "title": "Create New",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
-        "title": "gh_create_documentArguments",
-        "type": "object"
+        "required": [
+          "rhino_target"
+        ],
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "gh_create_documentArguments"
       },
       "annotations": {
         "title": null,
@@ -2052,9 +3895,61 @@
             ],
             "default": null,
             "title": "Nickname"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_delete_componentArguments"
       },
       "annotations": {
@@ -2170,9 +4065,61 @@
             "default": false,
             "title": "Disconnect All",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_disconnect_componentsArguments"
       },
       "annotations": {
@@ -2236,9 +4183,61 @@
             "default": false,
             "title": "Recompute",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_expire_solutionArguments"
       },
       "annotations": {
@@ -2275,9 +4274,61 @@
             "default": 500,
             "title": "Limit",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_available_componentsArguments"
       },
       "annotations": {
@@ -2307,9 +4358,61 @@
             "default": 20,
             "title": "Max Items",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_canvas_stateArguments"
       },
       "annotations": {
@@ -2348,9 +4451,61 @@
             ],
             "default": null,
             "title": "Nickname"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_component_infoArguments"
       },
       "annotations": {
@@ -2389,9 +4544,61 @@
             ],
             "default": null,
             "title": "Guid"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_component_type_infoArguments"
       },
       "annotations": {
@@ -2406,8 +4613,61 @@
       "name": "gh_get_document_info",
       "description": "Get information about the active Grasshopper document.",
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_document_infoArguments"
       },
       "annotations": {
@@ -2436,12 +4696,62 @@
             "default": 20,
             "title": "Max Items",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "graph_id"
+          "graph_id",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_graphArguments"
       },
       "annotations": {
@@ -2502,9 +4812,61 @@
             "default": 100,
             "title": "Max Items",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_get_parameter_valueArguments"
       },
       "annotations": {
@@ -2569,9 +4931,61 @@
             "default": false,
             "title": "Recompute",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_layout_componentsArguments"
       },
       "annotations": {
@@ -2586,8 +5000,61 @@
       "name": "gh_list_component_categories",
       "description": "List installed Grasshopper component categories and subcategories.",
       "inputSchema": {
-        "properties": {},
+        "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_list_component_categoriesArguments"
       },
       "annotations": {
@@ -2631,9 +5098,61 @@
             "default": 100,
             "title": "Limit",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_list_componentsArguments"
       },
       "annotations": {
@@ -2743,12 +5262,62 @@
             "default": true,
             "title": "Open Canvas",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "operations"
+          "operations",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_mutate_graphArguments"
       },
       "annotations": {
@@ -2771,14 +5340,64 @@
           "file_path": {
             "title": "File Path",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "rhino_document_id",
-          "file_path"
+          "file_path",
+          "rhino_target"
         ],
-        "title": "gh_open_documentArguments",
-        "type": "object"
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "gh_open_documentArguments"
       },
       "annotations": {
         "title": null,
@@ -2797,9 +5416,61 @@
             "default": false,
             "title": "Expire All",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_run_solutionArguments"
       },
       "annotations": {
@@ -2830,13 +5501,63 @@
             ],
             "default": null,
             "title": "File Path"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "gh_document_id"
+          "gh_document_id",
+          "rhino_target"
         ],
-        "title": "gh_save_documentArguments",
-        "type": "object"
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "gh_save_documentArguments"
       },
       "annotations": {
         "title": null,
@@ -2879,9 +5600,61 @@
             "default": 50,
             "title": "Limit",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_search_componentsArguments"
       },
       "annotations": {
@@ -2998,12 +5771,62 @@
             ],
             "default": null,
             "title": "Decimals"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "value"
+          "value",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_set_parameter_valueArguments"
       },
       "annotations": {
@@ -3093,9 +5916,61 @@
             ],
             "default": null,
             "title": "Preview"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "gh_update_componentArguments"
       },
       "annotations": {
@@ -3142,13 +6017,63 @@
             ],
             "default": null,
             "title": "Name"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "curve_id_a",
-          "curve_id_b"
+          "curve_id_b",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "intersect_curvesArguments"
       },
       "annotations": {
@@ -3156,6 +6081,22 @@
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_rhino_instances",
+      "description": "Choose a Rhino by document name before engineering calls. Lists stopped bridges; start the selected bridge when needed.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object",
+        "title": "list_rhino_instancesArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false
       }
     },
@@ -3208,12 +6149,62 @@
             "default": 0,
             "title": "Loft Type",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "curve_ids"
+          "curve_ids",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "loftArguments"
       },
       "annotations": {
@@ -3235,12 +6226,62 @@
             },
             "title": "Object Ids",
             "type": "array"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "object_ids"
+          "object_ids",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "measure_objectsArguments"
       },
       "annotations": {
@@ -3363,9 +6404,61 @@
             ],
             "default": null,
             "title": "Visible"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "modify_objectArguments"
       },
       "annotations": {
@@ -3400,12 +6493,62 @@
             ],
             "default": null,
             "title": "All"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "objects"
+          "objects",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "modify_objectsArguments"
       },
       "annotations": {
@@ -3460,13 +6603,63 @@
             "default": 1,
             "title": "Corner Style",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "curve_id",
-          "distance"
+          "distance",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "offset_curveArguments"
       },
       "annotations": {
@@ -3489,14 +6682,64 @@
           "file_path": {
             "title": "File Path",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "rhino_document_id",
-          "file_path"
+          "file_path",
+          "rhino_target"
         ],
-        "title": "open_rhino_documentArguments",
-        "type": "object"
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "open_rhino_documentArguments"
       },
       "annotations": {
         "title": null,
@@ -3540,13 +6783,63 @@
             "default": false,
             "title": "Fit Rail",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "curve_id",
-          "radius"
+          "radius",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "pipeArguments"
       },
       "annotations": {
@@ -3591,14 +6884,64 @@
             ],
             "default": null,
             "title": "Name"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "curve_id",
           "target_ids",
-          "direction"
+          "direction",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "project_curveArguments"
       },
       "annotations": {
@@ -3618,9 +6961,61 @@
             "default": 1,
             "title": "Steps",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "redoArguments"
       },
       "annotations": {
@@ -3644,12 +7039,62 @@
             "default": false,
             "title": "Echo",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "command"
+          "command",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "run_commandArguments"
       },
       "annotations": {
@@ -3680,13 +7125,63 @@
             ],
             "default": null,
             "title": "File Path"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "rhino_document_id"
+          "rhino_document_id",
+          "rhino_target"
         ],
-        "title": "save_rhino_documentArguments",
-        "type": "object"
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "save_rhino_documentArguments"
       },
       "annotations": {
         "title": null,
@@ -3799,9 +7294,61 @@
             ],
             "default": null,
             "title": "Profile"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "section_profileArguments"
       },
       "annotations": {
@@ -3834,9 +7381,61 @@
             "default": "and",
             "title": "Filters Type",
             "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "select_objectsArguments"
       },
       "annotations": {
@@ -3936,9 +7535,61 @@
             ],
             "default": null,
             "title": "Projection"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "set_cameraArguments"
       },
       "annotations": {
@@ -4004,18 +7655,125 @@
             ],
             "default": null,
             "title": "Name"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "curve_id"
+          "curve_id",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "split_curveArguments"
       },
       "annotations": {
         "title": null,
         "readOnlyHint": false,
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "start_rhino_bridge",
+      "description": "Start the selected bridge. Port 0 lets Windows assign a port, or keeps an active port.",
+      "inputSchema": {
+        "properties": {
+          "instance_id": {
+            "pattern": "^si_[0-9a-f]{64}$",
+            "title": "Instance Id",
+            "type": "string"
+          },
+          "port": {
+            "default": 0,
+            "maximum": 65535,
+            "minimum": 0,
+            "title": "Port",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "instance_id"
+        ],
+        "type": "object",
+        "title": "start_rhino_bridgeArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "stop_rhino_bridge",
+      "description": "Stop only the selected bridge and close its engineering connections.",
+      "inputSchema": {
+        "properties": {
+          "instance_id": {
+            "pattern": "^si_[0-9a-f]{64}$",
+            "title": "Instance Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance_id"
+        ],
+        "type": "object",
+        "title": "stop_rhino_bridgeArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": false
       }
@@ -4057,19 +7815,111 @@
             "default": false,
             "title": "Cap Planar Ends",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
           "rail_id",
-          "profile_ids"
+          "profile_ids",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "sweep1Arguments"
       },
       "annotations": {
         "title": null,
         "readOnlyHint": false,
         "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "test_rhino_bridge",
+      "description": "Run native self-tests that create and edit geometry. Use only an agreed test document.",
+      "inputSchema": {
+        "properties": {
+          "instance_id": {
+            "pattern": "^si_[0-9a-f]{64}$",
+            "title": "Instance Id",
+            "type": "string"
+          },
+          "visual": {
+            "default": false,
+            "title": "Visual",
+            "type": "boolean"
+          },
+          "grasshopper": {
+            "default": false,
+            "title": "Grasshopper",
+            "type": "boolean"
+          },
+          "delay": {
+            "default": 500,
+            "maximum": 5000,
+            "minimum": 0,
+            "title": "Delay",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "instance_id"
+        ],
+        "type": "object",
+        "title": "test_rhino_bridgeArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": false
       }
@@ -4083,9 +7933,61 @@
             "default": 1,
             "title": "Steps",
             "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "undoArguments"
       },
       "annotations": {
@@ -4250,9 +8152,61 @@
             "default": false,
             "title": "Clear User Strings",
             "type": "boolean"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
+        "required": [
+          "rhino_target"
+        ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "update_object_attributesArguments"
       },
       "annotations": {
@@ -4316,12 +8270,62 @@
             ],
             "default": null,
             "title": "Layer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
           }
         },
         "required": [
-          "target"
+          "target",
+          "rhino_target"
         ],
         "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
         "title": "zoom_toArguments"
       },
       "annotations": {

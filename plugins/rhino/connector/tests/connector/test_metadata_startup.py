@@ -8,6 +8,7 @@ import pytest
 from rhino_mcp.build_identity import CONNECTOR_BUILD_ID
 from rhino_mcp.managed_bootstrap import read_connector_envelope
 from tests.fixtures.bridge_contract import CONTRACT_DIGEST
+from tests.fixtures.mcp_client import RHINO_TOOL_TARGET
 
 
 def metadata_payload():
@@ -36,11 +37,11 @@ async def test_no_rhino_or_bridge_metadata_is_discoverable():
     from tests.fixtures.mcp_client import connected_client
 
     async with connected_client(create_mcp_server()) as client:
-        assert len((await client.list_tools()).tools) == 80
+        assert len((await client.list_tools()).tools) == 86
         assert len((await client.list_resources()).resources) == 1
         assert len((await client.list_resource_templates()).resource_templates) == 3
         assert len((await client.list_prompts()).prompts) == 2
-        result = await client.call_tool("delete_object", {"all": True})
+        result = await client.call_tool("delete_object", {"all": True, "rhino_target": RHINO_TOOL_TARGET})
         assert result.is_error
 
 
@@ -82,7 +83,7 @@ async def test_late_bridge_connection_preserves_frozen_contract():
         async with connected_client(create_mcp_server(bridge)) as client:
             before = [tool.model_dump() for tool in (await client.list_tools()).tools]
             assert fake.connection_count == 0
-            result = await client.call_tool("get_document_summary", {})
+            result = await client.call_tool("get_document_summary", {"rhino_target": RHINO_TOOL_TARGET})
             assert not result.is_error
             after = [tool.model_dump() for tool in (await client.list_tools()).tools]
             assert after == before
@@ -108,13 +109,13 @@ async def test_stdio_sessions_discover_independently_without_holding_the_bridge(
         yield
 
     monkeypatch.setattr(stdio_bridge, "await_bridge", unavailable)
-    monkeypatch.setattr(stdio_bridge, "resolve_target", lambda *_: stdio_bridge.Target("rhino-one", 1, 1999))
+    monkeypatch.setattr(stdio_bridge, "resolve_target", lambda *_: stdio_bridge.Target(RHINO_TOOL_TARGET["instance_id"], 1, 1999, "123"))
     first = create_mcp_server(stdio_bridge=stdio_bridge.StdioBridgeSlot())
     second = create_mcp_server(stdio_bridge=stdio_bridge.StdioBridgeSlot())
     async with connected_client(first) as one, connected_client(second) as two:
-        assert len((await one.list_tools()).tools) == len((await two.list_tools()).tools) == 80
+        assert len((await one.list_tools()).tools) == len((await two.list_tools()).tools) == 86
         assert not attempts
-        result = await two.call_tool("get_document_summary", {})
+        result = await two.call_tool("get_document_summary", {"rhino_target": RHINO_TOOL_TARGET})
         assert result.is_error
         assert "Start Rhino" in result.content[0].text
         assert attempts == ["acquired"]
@@ -138,12 +139,12 @@ async def test_perception_receipts_survive_a_tool_that_projects_its_bridge_respo
         bridge = BridgeClient(bridge_config(fake.endpoint))
         async with connected_client(server.create_mcp_server(bridge)) as client:
             monkeypatch.setattr(server, "RHINO_PERCEPTION", True)
-            result = await client.call_tool("create_object", args)
+            result = await client.call_tool("create_object", {**args, "rhino_target": RHINO_TOOL_TARGET})
             assert not result.is_error
             assert json.loads(result.content[-1].text) == {"_delta": delta, "_health": health}
             assert fake.command_frames[-1]["include_health"] is True
             monkeypatch.setattr(server, "RHINO_PERCEPTION", False)
-            without_receipt = await client.call_tool("create_object", args)
+            without_receipt = await client.call_tool("create_object", {**args, "rhino_target": RHINO_TOOL_TARGET})
             assert not without_receipt.is_error and len(without_receipt.content) == 1
 
 
@@ -160,8 +161,8 @@ async def test_managed_metadata_never_constructs_bridge(monkeypatch):
     server, bridge = managed_bootstrap.create_managed_server(envelope)
     assert bridge is None
     async with connected_client(server) as client:
-        assert len((await client.list_tools()).tools) == 80
-        assert (await client.call_tool("get_document_summary", {})).is_error
+        assert len((await client.list_tools()).tools) == 86
+        assert (await client.call_tool("get_document_summary", {"rhino_target": RHINO_TOOL_TARGET})).is_error
 
 
 @pytest.mark.asyncio
@@ -198,7 +199,7 @@ async def test_typed_execution_context_authenticates_actual_fixture():
         server, bridge = create_managed_server(envelope)
         async with connected_client(server) as client:
             assert fake.connection_count == 0
-            result = await client.call_tool("describe_capabilities", {})
+            result = await client.call_tool("describe_capabilities", {"rhino_target": RHINO_TOOL_TARGET})
             assert not result.is_error
             assert bridge.lifecycle_snapshot() == ("idle", 0)
         ready = {"schemaVersion":3,"kind":"ready","binding":envelope.binding,"connectorBuildId":envelope.connectorBuildId,"port":envelope.bind.port}
@@ -253,7 +254,7 @@ async def test_untrusted_bridge_lease_rejected_before_engineering_dispatch(
         envelope = parse(json.dumps(payload).encode())
         server, bridge = create_managed_server(envelope)
         async with connected_client(server) as client:
-            result = await client.call_tool("describe_capabilities", {})
+            result = await client.call_tool("describe_capabilities", {"rhino_target": RHINO_TOOL_TARGET})
             assert result.is_error
             assert "rejected" in str(result.content)
             assert bridge.lifecycle_snapshot() == ("idle", 0)
@@ -282,6 +283,6 @@ async def test_authenticated_mcp_sessions_use_distinct_stable_undo_owners():
         server = create_mcp_server(BridgeClient(bridge_config(fake.endpoint)))
         async with connected_client(server) as first, connected_client(server) as second:
             for client in (first, second, first):
-                assert not (await client.call_tool("describe_capabilities", {})).is_error
+                assert not (await client.call_tool("describe_capabilities", {"rhino_target": RHINO_TOOL_TARGET})).is_error
     assert len(owners) == 3
     assert owners[0] == owners[2] and owners[0] != owners[1]

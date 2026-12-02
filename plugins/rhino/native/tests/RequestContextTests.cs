@@ -8,6 +8,23 @@ namespace RhinoMcpBridge.Tests;
 public sealed class RequestContextTests
 {
     [Fact]
+    public void Target_rejects_changed_Rhino_and_Grasshopper_documents_before_dispatch()
+    {
+        using var native = NativeTestAssembly.Load();
+        var type = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.BridgeCommandTarget");
+        var definition = Guid.NewGuid();
+        var target = Activator.CreateInstance(type, "instance-a", 14u, definition);
+        var validate = type.GetMethod("Validate", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var wrongRhino = Assert.Throws<TargetInvocationException>(() =>
+            validate.Invoke(target, [15u, definition, "gh_mutate_graph", false, "instance-a"]));
+        Assert.Equal("rhinoDocumentChanged", BridgeTestSupport.Property(wrongRhino.InnerException!, "Category"));
+        var wrongDefinition = Assert.Throws<TargetInvocationException>(() =>
+            validate.Invoke(target, [14u, Guid.NewGuid(), "gh_mutate_graph", false, "instance-a"]));
+        Assert.Equal("grasshopperDocumentChanged", BridgeTestSupport.Property(wrongDefinition.InnerException!, "Category"));
+        validate.Invoke(target, [14u, definition, "gh_mutate_graph", false, "instance-a"]);
+    }
+
+    [Fact]
     public void RequestContextIsAnImmutableSnapshotOfRhinoAndGrasshopperState()
     {
         using var native = NativeTestAssembly.Load();

@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using Rhino;
 using Rhino.PlugIns;
 using Eto.Forms;
@@ -11,6 +13,9 @@ internal sealed class InstanceStatusFile : IDisposable
 {
     private static readonly int Pid = Process.GetCurrentProcess().Id;
     private static readonly long Creation = Process.GetCurrentProcess().StartTime.ToUniversalTime().ToFileTimeUtc();
+    internal const int ManagementProtocol = 2;
+    internal static string ProcessCreation => Creation.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    internal static readonly string Identity = CreateIdentity();
     private static readonly Guid GrasshopperId = new("b45a29b1-4343-4035-989e-044e8580d9cf");
     private static readonly string DirectoryPath = Path.Combine(
         System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "RhinoMcpBridge", "instances");
@@ -19,8 +24,16 @@ internal sealed class InstanceStatusFile : IDisposable
     private readonly UITimer _timer = new() { Interval = 1 };
 
     internal static string ControlPipe => $"{ControlPipeClient.PipeName}-{Pid}";
-    internal static string ManagementPipe => $"rhino-mcp-management-v1-{Pid}-{Creation}";
+    internal static string ManagementPipe => $"rhino-mcp-management-v{ManagementProtocol}-{Pid}-{ProcessCreation}";
     internal InstanceStatusFile(BridgeController controller) => _controller = controller;
+
+    private static string CreateIdentity()
+    {
+        using var sha256 = SHA256.Create();
+        var pid = Pid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var hash = sha256.ComputeHash(Encoding.ASCII.GetBytes($"rhino.exe:{pid}:{ProcessCreation}"));
+        return "si_" + string.Concat(hash.Select(value => value.ToString("x2")));
+    }
 
     internal void Start()
     {
@@ -41,7 +54,7 @@ internal sealed class InstanceStatusFile : IDisposable
 
     private void Update(object? sender, EventArgs args) => Write();
 
-    private void Write()
+    internal void Write()
     {
         try
         {
@@ -49,10 +62,12 @@ internal sealed class InstanceStatusFile : IDisposable
             var listener = _controller.ListenerStatus();
             PlugIn.PlugInExists(GrasshopperId, out var loaded, out _);
             var ghName = loaded ? RhinoActiveDocumentSource.LoadedGrasshopperName() : null;
+            var clients = _controller.ClientStatus();
             var payload = new
             {
+                managementProtocol = ManagementProtocol,
                 pid = Pid,
-                created = Creation.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                created = ProcessCreation,
                 updatedAt = DateTimeOffset.UtcNow,
                 softwareVersion = RhinoApp.Version.ToString(),
                 bridgeVersion = typeof(InstanceStatusFile).Assembly.GetName().Version?.ToString(3),
@@ -62,7 +77,8 @@ internal sealed class InstanceStatusFile : IDisposable
                 port = listener?.Port,
                 portSource = listener?.Source,
                 startedAt = listener?.StartedAt,
-                clients = _controller.ClientStatus(),
+                status = listener is null ? "stopped" : clients.Length == 0 ? "listening" : "connected",
+                clients,
                 activity = _controller.ListenerActivity(),
                 windowHandle = RhinoApp.MainWindowHandle().ToInt64(),
             };

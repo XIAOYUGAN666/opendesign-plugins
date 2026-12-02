@@ -1,20 +1,20 @@
 """Rhino-native control handshake owned by the Rhino package."""
 
 import json
-import logging
+import hashlib
 import secrets
 import struct
 import ctypes
 from contextlib import contextmanager
 from ctypes import wintypes
 from pathlib import Path
-from threading import Lock
 from time import monotonic, sleep
 
-from rhino_mcp.bridge import BridgeBusy, BridgeClient, BridgeConfig, BridgeResultUnknown, BridgeUnavailable
+from rhino_mcp.bridge import BridgeBusy, BridgeClient, BridgeConfig, BridgeResultUnknown, BridgeUnavailable, engineering_target
 from rhino_mcp.build_identity import CONNECTOR_BUILD_ID
-from rhino_mcp.instances import Target, resolve_target
+from rhino_mcp.instances import Target, release_version, resolve_target
 from rhino_mcp.setup import installed_rhino
+from rhino_mcp.validation import CONTRACTS_DIR
 
 
 def _process_image(process) -> Path:
@@ -69,7 +69,7 @@ def _release_bridge(pipe, handle, generation):
 
 
 @contextmanager
-def await_bridge(target: Target | None = None, *, timeout: float = 15, validation: str = "strict"):
+def await_bridge(target: Target, *, timeout: float = 15, validation: str = "strict"):
     import pywintypes
     import win32api
     import win32file
@@ -79,7 +79,6 @@ def await_bridge(target: Target | None = None, *, timeout: float = 15, validatio
     expected = installed_rhino()
     if expected is None:
         raise BridgeUnavailable("Rhino is missing or its selected installation is no longer available.")
-    target = target or resolve_target()
     pid, pipe_name = target.pid, target.pipe
     security = pywintypes.SECURITY_ATTRIBUTES()
     security.SECURITY_DESCRIPTOR = win32security.ConvertStringSecurityDescriptorToSecurityDescriptor(
@@ -121,6 +120,8 @@ def await_bridge(target: Target | None = None, *, timeout: float = 15, validatio
             process.Close()
         if image != expected:
             raise ValueError("rhinoBridgeUnexpectedProcess")
+        if resolve_target(target.identity) != target:
+            raise BridgeUnavailable("Rhino instance changed before connecting. Discover the instance again.")
         # Use a duplicate so Python's file wrapper and the original pipe have independent ownership.
         import msvcrt
         import os
@@ -130,15 +131,16 @@ def await_bridge(target: Target | None = None, *, timeout: float = 15, validatio
         fd = msvcrt.open_osfhandle(duplicate.Detach(), os.O_BINARY | os.O_RDWR)
         with os.fdopen(fd, "r+b", buffering=0) as pipe:
             registration = _frame(pipe)
+            contract = "sha256:" + hashlib.sha256((CONTRACTS_DIR / "protocol.json").read_bytes()).hexdigest()
             if any(registration.get(key) != value for key, value in {
                 "kind": "register", "protocol": "rhino-mcp-control-v1", "rhinoMajor": 8,
                 "pluginId": "74a1e8f4-1134-4686-a3e5-ee8bf393dec9",
                 "connectorBuildId": CONNECTOR_BUILD_ID,
+                "bridgeVersion": release_version(), "contractDigest": contract,
             }.items()):
-                raise ValueError("invalidRhinoBridgeRegistration")
+                raise BridgeUnavailable("Rhino has not loaded the Bridge for this release. Restart Rhino.")
             generation = secrets.randbelow(2**53 - 1) + 1
             token = secrets.token_hex(32)
-            contract = registration["contractDigest"]
             _send(pipe, {
                 "schemaVersion": 1, "kind": "lease", "generation": generation,
                 "token": token, "connectorBuildId": CONNECTOR_BUILD_ID, "contractDigest": contract,
@@ -176,28 +178,20 @@ def await_bridge(target: Target | None = None, *, timeout: float = 15, validatio
 class StdioBridgeSlot:
     """Acquire the exclusive Rhino Bridge only while dispatching a command."""
 
-    def __init__(self, port: int | None = None, timeout: float = 15, validation: str = "warn"):
-        self._port = port
+    def __init__(self, timeout: float = 15, validation: str = "warn"):
         self._timeout = timeout
         self._validation = validation
-        self._target: Target | None = None
-        self._selection = Lock()
-
-    def _resolve(self) -> Target:
-        with self._selection:
-            existing = self._target
-            if existing is None:
-                self._target = resolve_target(self._port)
-                return self._target
-            return resolve_target(existing.port, existing.identity)
 
     def send_command(self, command_type, params=None):
         import pywintypes
 
         from rhino_mcp.server import RhinoConnection
 
+        target = engineering_target.get()
+        if target is None:
+            raise BridgeUnavailable("Select a Rhino instance and pass its identity as target.")
         try:
-            with await_bridge(self._resolve(), timeout=self._timeout, validation=self._validation) as bridge:
+            with await_bridge(resolve_target(target.instance_id), timeout=self._timeout, validation=self._validation) as bridge:
                 result = RhinoConnection(bridge).send_command(command_type, params)
                 if bridge.lifecycle_snapshot()[0] == "unknown":
                     raise BridgeResultUnknown("The Rhino result is unknown. Do not retry automatically.")

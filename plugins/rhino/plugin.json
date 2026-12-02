@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rhino",
-  "version": "0.1.35",
+  "version": "0.1.36",
   "description": "Rhino 8 local engineering tools and workflow skills.",
   "author": {
     "name": "OpenDesign team"
@@ -53,6 +53,10 @@
               "label": "Bridge 已加载"
             },
             {
+              "id": "bridgeStatus",
+              "label": "桥接状态"
+            },
+            {
               "id": "bridgeVersion",
               "label": "Bridge 版本"
             },
@@ -83,8 +87,8 @@
           ],
           "commands": [
             {
-              "id": "mcpstart",
-              "label": "mcpstart",
+              "id": "odstart",
+              "label": "启动桥接",
               "arguments": [
                 {
                   "id": "port",
@@ -97,16 +101,20 @@
               ]
             },
             {
-              "id": "mcpstop",
-              "label": "mcpstop"
+              "id": "odstop",
+              "label": "停止桥接"
             },
             {
-              "id": "mcpversion",
-              "label": "mcpversion"
+              "id": "odstatus",
+              "label": "查询桥接状态"
             },
             {
-              "id": "mcptest",
-              "label": "mcptest",
+              "id": "odversion",
+              "label": "查询桥接版本"
+            },
+            {
+              "id": "odtest",
+              "label": "运行原生自检",
               "timeoutSeconds": 600,
               "arguments": [
                 {
@@ -149,11 +157,6 @@
               "id": "lastCommandAt",
               "label": "末次命令时间"
             }
-          ],
-          "toolSettings": [
-            "run_command",
-            "execute_rhinoscript_python_code",
-            "execute_rhinocommon_csharp_code"
           ]
         }
       }
@@ -209,13 +212,13 @@
       "secretSlots": [],
       "native": {
         "capabilityDigest": "sha256:41d6a092a8efdc69e20e6ce74c5ecdb8dff715765c3fc244d6314749f995b697",
-        "contractDigest": "sha256:7c426ddf73e84f42c3d86f5b62923ba2ce2926963ba509f2e5d2083a0fb28890",
+        "contractDigest": "sha256:f39d348503c9392844e270f1105ef0b6916f04d5ca60bb95783cc5dd5ee3c6b0",
         "contractVersion": 1,
         "packageId": "rhino-mcp-bridge",
         "pluginId": "74a1e8f4-1134-4686-a3e5-ee8bf393dec9",
-        "relativePath": "native/rhino-mcp-bridge-0.1.35-rh8-win.yak",
-        "sha256": "sha256:5cf4e82aed52a52f237ce85fee5e6632c36f097bd4758e906f5708a1f16b4884",
-        "version": "0.1.35"
+        "relativePath": "native/rhino-mcp-bridge-0.1.36-rh8-win.yak",
+        "sha256": "sha256:bbcd0536cf59af143f4b99695109faeb68857b44981e6d84f4850d7f0af16c11",
+        "version": "0.1.36"
       }
     },
     "com.openai": {

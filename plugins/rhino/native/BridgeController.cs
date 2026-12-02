@@ -168,56 +168,49 @@ internal sealed class BridgeController : IDisposable
                 ? (binding.Port, binding.Source, started) : null;
     }
 
-    // Called on Rhino's UI thread by the plug-in and the native management commands.
-    internal bool StartEndpoint(int port, out string message)
+    internal (string Outcome, string? Reason, string Output) StartEndpoint(int port)
     {
         lock (_gate)
         {
             if (_portBinding is { } current)
             {
-                message = $"RhinoMCP server is already running on 127.0.0.1:{current.Port}. Run mcpstop first to change port.";
-                return true;
+                if (port != 0 && port != current.Port)
+                    return ("unchanged", "portChangeRequiresStop", $"Bridge is listening on port {current.Port}. Run odstop before changing ports.");
+                return ("alreadyListening", null, $"Bridge is already listening on port {current.Port}.");
             }
 
             if (_stopped != 0)
                 throw new ObjectDisposedException(nameof(BridgeController));
             BridgePortBinding binding;
-            var configured = System.Environment.GetEnvironmentVariable(BridgePortSelection.EnvironmentVariable);
             try
             {
-                binding = BridgePortSelection.Open(port, configured);
+                binding = BridgePortSelection.Open(port);
             }
             catch (System.Net.Sockets.SocketException error) when (
                 error.SocketErrorCode is System.Net.Sockets.SocketError.AddressAlreadyInUse
                     or System.Net.Sockets.SocketError.AccessDenied)
             {
-                var chosen = port == 0 && int.TryParse(configured, out var environmentPort) ? environmentPort : port;
-                var source = port == 0 ? BridgePortSelection.EnvironmentVariable : "Port option";
-                message = $"RhinoMCP server not started: port {chosen} ({source}) is already in use, probably by another Rhino. "
-                    + "Run mcpstatus there, or choose another port with: -mcpstart Port=<n>";
-                return false;
+                return ("unchanged", "portInUse", $"Port {port} is unavailable. Select another port or use 0.");
             }
-            catch (InvalidOperationException)
-            {
-                message = "RhinoMCP server not started: ports 1999-2008 are all in use. "
-                    + "Stop a server with mcpstop in another Rhino, or choose a port with: -mcpstart Port=<n>";
-                return false;
-            }
-
             var endpoint = new BridgeServer();
-            endpoint.StartBound(binding.Listener);
+            try
+            {
+                endpoint.StartBound(binding.Listener);
+            }
+            catch
+            {
+                endpoint.Dispose();
+                binding.Dispose();
+                return ("unchanged", "bridgeStartFailed", "Bridge could not initialize its listener.");
+            }
             _endpoint = endpoint;
             _portBinding = binding;
             _listeningSince = DateTimeOffset.Now;
-            WindowTitleTag.Show($"MCP:{binding.Port}");
-            message = $"RhinoMCP server started on 127.0.0.1:{binding.Port} ({binding.Source}).";
-            if (binding.Port != 1999)
-                message += $"\nMCP clients must set {BridgePortSelection.EnvironmentVariable}={binding.Port} to talk to this Rhino.";
-            return true;
+            return ("started", null, $"Bridge is listening on 127.0.0.1:{binding.Port}.");
         }
     }
 
-    internal string StopEndpoint()
+    internal int? StopEndpoint()
     {
         BridgeServer? endpoint;
         ControlPipeSession? control;
@@ -237,10 +230,7 @@ internal sealed class BridgeController : IDisposable
         endpoint?.Dispose();
         control?.Dispose();
         _executor.CloseUndoGroups();
-        if (port is null)
-            return "RhinoMCP server is not running.";
-        WindowTitleTag.Clear();
-        return $"RhinoMCP server on port {port} stopped.";
+        return port;
     }
 
     internal Task Start()
@@ -487,12 +477,12 @@ internal sealed class NativeBridgeCommandExecutor
         internal Task<byte[]> ExecuteAsync(
             string commandType, string parametersJson, bool includeDelta, bool includeHealth,
             CancellationToken cancellationToken
-        ) => ExecuteOwnedAsync(commandType, parametersJson, includeDelta, includeHealth, "", cancellationToken);
+        ) => ExecuteOwnedAsync(commandType, parametersJson, includeDelta, includeHealth, "", null, cancellationToken);
 
         internal Task<byte[]> ExecuteOwnedAsync(
             string commandType, string parametersJson, bool includeDelta, bool includeHealth,
-            string commandOwner, CancellationToken cancellationToken
-        ) => Owner.ExecuteAsync(this, commandType, parametersJson, includeDelta, includeHealth, commandOwner, cancellationToken);
+            string commandOwner, BridgeCommandTarget? target, CancellationToken cancellationToken
+        ) => Owner.ExecuteAsync(this, commandType, parametersJson, includeDelta, includeHealth, commandOwner, target, cancellationToken);
 
         internal void ConnectionClosed(string owner) =>
             Owner._schedule(() => Owner._undoGroups.ClientDisconnected(owner));
@@ -557,7 +547,7 @@ internal sealed class NativeBridgeCommandExecutor
 
     private Task<byte[]> ExecuteAsync(
         Session session, string commandType, string parametersJson, bool includeDelta, bool includeHealth,
-        string commandOwner, CancellationToken cancellationToken
+        string commandOwner, BridgeCommandTarget? target, CancellationToken cancellationToken
     )
     {
         var dispatch = new Dispatch();
@@ -605,7 +595,7 @@ internal sealed class NativeBridgeCommandExecutor
                 try
                 {
                     ExecuteOnRhinoUiThread(commandType, parametersJson, includeDelta, includeHealth,
-                        commandOwner, cancellationToken, dispatch.Completion);
+                        commandOwner, target, cancellationToken, dispatch.Completion);
                 }
                 finally
                 {
@@ -658,6 +648,7 @@ internal sealed class NativeBridgeCommandExecutor
         bool includeDelta,
         bool includeHealth,
         string commandOwner,
+        BridgeCommandTarget? target,
         CancellationToken cancellationToken,
         TaskCompletionSource<byte[]> completion
     )
@@ -678,6 +669,8 @@ internal sealed class NativeBridgeCommandExecutor
                 CancellationToken.None
             ) with { CommandOwner = commandOwner, UndoGroupService = _undoGroups };
             var command = _registry.Get(commandType);
+            target?.Validate(context.RhinoDocument.RuntimeSerialNumber, context.GrasshopperDocument?.DocumentID,
+                commandType, command.ReadOnly, InstanceStatusFile.Identity);
             context = context with { InUndoGroup = _undoGroups.PrepareCommand(context, commandType, command.ReadOnly) };
             HashSet<Guid>? before = null;
             if (!command.ReadOnly && (includeDelta || includeHealth))

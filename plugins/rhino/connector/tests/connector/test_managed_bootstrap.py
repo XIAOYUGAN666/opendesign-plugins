@@ -42,7 +42,7 @@ def _payload():
 
 def test_rhino_configuration_exposes_only_typed_ordinary_preferences():
     assert ConfigurationV1().model_dump() == {
-        "targetPort": 0, "timeout": 15, "validation": "warn", "logLevel": "INFO", "perception": False,
+        "timeout": 15, "validation": "warn", "logLevel": "INFO", "perception": False,
     }
     for invalid in [{"targetPort": "1999"}, {"timeout": -1}, {"validation": "ignore"}, {"perception": "true"}]:
         with pytest.raises(ValueError):

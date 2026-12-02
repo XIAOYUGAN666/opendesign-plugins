@@ -95,12 +95,22 @@
           "pattern": "^[0-9a-fA-F]{32}$",
           "description": "Logical Connector session for undo ownership across authenticated reconnects"
         },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["instance_id"],
+          "properties": {
+            "instance_id": {"type": "string", "pattern": "^si_[0-9a-f]{64}$"},
+            "rhino_document_id": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+            "gh_document_id": {"type": "string", "format": "uuid"}
+          }
+        },
         "params": {
           "type": "object",
           "description": "Command-specific parameters"
         }
       },
-      "required": ["type", "params"]
+      "required": ["type", "params", "target"]
     },
 
     "successResponse": {
@@ -127,6 +137,7 @@
           "type": "string",
           "const": "error"
         },
+        "category": { "type": "string" },
         "message": {
           "type": "string",
           "description": "Error message"

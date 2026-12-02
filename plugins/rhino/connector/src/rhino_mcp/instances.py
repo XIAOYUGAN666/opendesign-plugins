@@ -8,9 +8,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from rhino_mcp._connector_process import running_records, select_instance
+from rhino_mcp.build_identity import RELEASE_VERSION
 
 _CONTROL_PREFIX = "rhino-mcp-control-v1"
 _STATUS_TTL = timedelta(seconds=8)
+MANAGEMENT_PROTOCOL = 2
+
+
+def release_version() -> str:
+    return RELEASE_VERSION
 
 
 def _local_app_data() -> Path:
@@ -37,6 +43,13 @@ def _read_instance(pid: int, created: int) -> dict:
             return {}
         if value["pid"] != pid or value["created"] != str(created):
             return {}
+        if value.get("managementProtocol") != MANAGEMENT_PROTOCOL or value.get("bridgeVersion") != release_version():
+            return {}
+        state, port = value.get("status"), value.get("port")
+        if state == "stopped":
+            return value if port is None else {}
+        if state not in {"listening", "connected"} or type(port) is not int or not 1 <= port <= 65535:
+            return {}
         return value
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return {}
@@ -58,28 +71,22 @@ class Target:
     identity: str
     pid: int
     port: int
+    created: str
 
     @property
     def pipe(self) -> str:
         return f"{_CONTROL_PREFIX}-{self.pid}"
 
 
-def resolve_target(port: int | None = None, identity: str | None = None) -> Target:
-    listening = [Target(instance, pid, status["port"]) for instance, pid, status in instances()
-                 if type(status.get("port")) is int and (identity is None or instance == identity)]
-    if port is not None:
-        target = [instance for instance in listening if instance.port == port]
-    else:
-        target = sorted(listening, key=lambda item: item.port)[:1]
-    if len(target) == 1:
-        return target[0]
+def resolve_target(identity: str) -> Target:
     from rhino_mcp.bridge import BridgeUnavailable
 
-    raise BridgeUnavailable(
-        "未找到正在监听的目标 Rhino 实例。请在 Rhino 插件的连接设置中检查目标端口和 Bridge 状态。"
-    )
-
-
-def choose_target(port: int | None = None) -> tuple[int, str]:
-    target = resolve_target(port)
-    return target.pid, target.pipe
+    for instance, pid, status in instances():
+        if instance != identity:
+            continue
+        if not status:
+            raise BridgeUnavailable("目标 Rhino 尚未加载新版 Bridge，请重新启动 Rhino。")
+        if status["port"] is None:
+            raise BridgeUnavailable("目标 Rhino 的 Bridge 已停止，请先调用 start_rhino_bridge。")
+        return Target(instance, pid, status["port"], status["created"])
+    raise BridgeUnavailable("目标 Rhino 实例已退出，请重新列出实例。")

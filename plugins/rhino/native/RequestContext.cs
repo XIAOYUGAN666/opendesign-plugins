@@ -21,6 +21,27 @@ internal sealed record ActiveDocumentSnapshot(
     UnitSystem ModelUnitSystem
 );
 
+internal sealed record BridgeCommandTarget(string InstanceId, uint? RhinoDocumentId, Guid? GrasshopperDocumentId)
+{
+    internal void Validate(
+        uint actualRhino, Guid? actualGrasshopper, string commandType, bool readOnly,
+        string actualInstance
+    )
+    {
+        if (InstanceId != actualInstance)
+            throw new NativeCommandException("rhinoInstanceChanged", "Selected Rhino instance changed. Discover the instance again.");
+        if (RhinoDocumentId is { } expected && expected != actualRhino)
+            throw new NativeCommandException("rhinoDocumentChanged", "The Rhino document changed. Read get_context again before proceeding.");
+        if (RhinoDocumentId is null && commandType is not ("get_context" or "describe_capabilities"))
+            throw new NativeCommandException("rhinoDocumentRequired", "Read get_context and pass its Rhino document identity.");
+        if (GrasshopperDocumentId is { } definition && definition != actualGrasshopper)
+            throw new NativeCommandException("grasshopperDocumentChanged", "The Grasshopper definition changed. Read the active definition again.");
+        if (GrasshopperDocumentId is null && actualGrasshopper is not null && !readOnly &&
+            commandType.StartsWith("gh_", StringComparison.Ordinal))
+            throw new NativeCommandException("grasshopperDocumentRequired", "Read gh_get_document_info and pass the active Grasshopper identity.");
+    }
+}
+
 internal sealed class RhinoActiveDocumentSource : IActiveDocumentSource
 {
     private static GH_Canvas? CurrentGrasshopperCanvas => Instances.ActiveCanvas;

@@ -40,7 +40,9 @@ from rhino_mcp.bridge import (
     BridgeResultUnknown,
     logical_command_session,
     BridgeUnavailable,
+    EngineeringTarget,
     RhinoCommandError,
+    engineering_target,
 )
 from rhino_mcp.guidance import SERVER_INSTRUCTIONS
 from rhino_mcp.static.rhinoscriptsyntax import rhinoscriptsyntax_json
@@ -444,6 +446,30 @@ def _reporting_errors(fn):
     return wrapper
 
 
+def _targeted_tool(fn, name: str):
+    """Register the shared target schema without changing engineering tool definitions."""
+    signature = inspect.signature(fn, eval_str=True)
+
+    @functools.wraps(fn)
+    def tool(*args, rhino_target: EngineeringTarget, **kwargs):
+        if rhino_target.rhino_document_id is None and name not in {"get_context", "describe_capabilities"}:
+            raise ToolError("Read get_context on this instance and pass its rhino_document_id in rhino_target.")
+        for field in ("rhino_document_id", "gh_document_id"):
+            if field in kwargs and kwargs[field] is not None and str(kwargs[field]).lower() != str(getattr(rhino_target, field)):
+                raise ToolError(f"{field} must match rhino_target.{field}.")
+        token = engineering_target.set(rhino_target)
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            engineering_target.reset(token)
+
+    tool.__signature__ = signature.replace(parameters=[
+        *signature.parameters.values(),
+        inspect.Parameter("rhino_target", inspect.Parameter.KEYWORD_ONLY, annotation=EngineeringTarget),
+    ])
+    return tool
+
+
 class RhinoConnectorServer(MCPServer):
     """MCPServer whose tools report their real error messages to the client."""
 
@@ -771,16 +797,29 @@ _TOOL_REGISTRATION_SOURCES: tuple[tuple[str, str], ...] = (
 
 
 def _load_tool_registrations() -> tuple[ToolRegistration, ...]:
+    from rhino_mcp.tools import instance_tools
+
     registrations = tuple(
         (name, getattr(import_module(module_name), name))
         for name, module_name in _TOOL_REGISTRATION_SOURCES
     )
     if len(registrations) != 80:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
-    return registrations
+    return registrations + tuple((tool.__name__, tool) for tool in (
+        instance_tools.list_rhino_instances, instance_tools.start_rhino_bridge,
+        instance_tools.stop_rhino_bridge, instance_tools.get_rhino_bridge_status,
+        instance_tools.get_rhino_bridge_version, instance_tools.test_rhino_bridge,
+    ))
 
 
 TOOL_REGISTRATIONS = _load_tool_registrations()
+
+_NON_ENGINEERING_TOOLS = frozenset({
+    "get_modeling_guidance", "get_module_functions", "get_rhinoscript_docs",
+    "list_rhinoscript_modules", "search_rhinoscript_functions", "list_rhino_instances",
+    "start_rhino_bridge", "stop_rhino_bridge", "get_rhino_bridge_status",
+    "get_rhino_bridge_version", "test_rhino_bridge",
+})
 
 READ_ONLY_TOOL_NAMES = frozenset(
     {
@@ -791,6 +830,8 @@ READ_ONLY_TOOL_NAMES = frozenset(
         "get_context",
         "get_document_summary",
         "get_modeling_guidance",
+        "get_rhino_bridge_status",
+        "get_rhino_bridge_version",
         "get_module_functions",
         "get_object_attributes",
         "get_object_info",
@@ -810,6 +851,7 @@ READ_ONLY_TOOL_NAMES = frozenset(
         "gh_list_components",
         "gh_search_components",
         "list_rhinoscript_modules",
+        "list_rhino_instances",
         "measure_objects",
         "search_rhinoscript_functions",
         "section_profile",
@@ -830,6 +872,8 @@ DESTRUCTIVE_TOOL_NAMES = frozenset(
         "gh_mutate_graph",
         "redo",
         "run_command",
+        "stop_rhino_bridge",
+        "test_rhino_bridge",
         "undo",
     }
 )
@@ -917,8 +961,9 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         if name in registered_names or name != tool.__name__:
             raise RuntimeError("The explicit MCP tool registration table is invalid.")
         registered_names.add(name)
-        server.add_tool(tool, name=name, annotations=_tool_annotations(name))
-    if len(registered_names) != 80:
+        registered_tool = tool if name in _NON_ENGINEERING_TOOLS else _targeted_tool(tool, name)
+        server.add_tool(registered_tool, name=name, annotations=_tool_annotations(name))
+    if len(registered_names) != 86:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
 
     for uri, resource, mime_type in RESOURCE_REGISTRATIONS:
@@ -938,7 +983,7 @@ def run_stdio() -> None:
         RHINO_PERCEPTION = settings.perception
         logger.setLevel(settings.logLevel)
         logging.getLogger().setLevel(settings.logLevel)
-    slot = StdioBridgeSlot(settings.targetPort or None, settings.timeout, settings.validation)
+    slot = StdioBridgeSlot(timeout=settings.timeout, validation=settings.validation)
     create_mcp_server(stdio_bridge=slot).run(transport="stdio")
 
 

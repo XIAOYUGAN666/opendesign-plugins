@@ -10,6 +10,8 @@ from mcp import ClientSession
 from mcp.server.mcpserver import MCPServer
 from mcp.shared.memory import create_client_server_memory_streams
 
+RHINO_TOOL_TARGET = {"instance_id": "si_" + "0" * 64, "rhino_document_id": 1}
+
 
 @asynccontextmanager
 async def connected_client(server: MCPServer) -> AsyncIterator[ClientSession]:

@@ -8,7 +8,7 @@ namespace RhinoMcpBridge.Tests;
 public sealed class BridgePortSelectionTests
 {
     [Fact]
-    public void Explicit_port_conflict_does_not_fall_back_and_environment_supplies_port_when_unset()
+    public void Explicit_port_conflict_does_not_fall_back()
     {
         using var native = NativeTestAssembly.Load();
         var open = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.BridgePortSelection")
@@ -18,21 +18,13 @@ public sealed class BridgePortSelectionTests
         try
         {
             var port = ((IPEndPoint)occupied.LocalEndpoint).Port;
-            var conflict = Assert.Throws<TargetInvocationException>(() => open.Invoke(null, [port, "1999"]));
+            var conflict = Assert.Throws<TargetInvocationException>(() => open.Invoke(null, [port]));
             Assert.IsType<SocketException>(conflict.InnerException);
         }
         finally
         {
             occupied.Stop();
         }
-
-        var spare = new TcpListener(IPAddress.Loopback, 0);
-        spare.Start();
-        var environmentPort = ((IPEndPoint)spare.LocalEndpoint).Port;
-        spare.Stop();
-        using var binding = (IDisposable)open.Invoke(null, [0, environmentPort.ToString()])!;
-        Assert.Equal(environmentPort, BridgeTestSupport.Property(binding, "Port"));
-        Assert.Equal("RHINO_MCP_PORT", BridgeTestSupport.Property(binding, "Source"));
     }
 
     [Fact]
@@ -41,11 +33,13 @@ public sealed class BridgePortSelectionTests
         using var native = NativeTestAssembly.Load();
         var open = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.BridgePortSelection")
             .GetMethod("Open", BindingFlags.Static | BindingFlags.NonPublic)!;
-        using var first = (IDisposable)open.Invoke(null, [0, null])!;
-        using var second = (IDisposable)open.Invoke(null, [0, null])!;
+        using var first = (IDisposable)open.Invoke(null, [0])!;
+        using var second = (IDisposable)open.Invoke(null, [0])!;
         var firstPort = Assert.IsType<int>(BridgeTestSupport.Property(first, "Port"));
         var secondPort = Assert.IsType<int>(BridgeTestSupport.Property(second, "Port"));
-        Assert.InRange(firstPort, 1999, 2008);
-        Assert.InRange(secondPort, firstPort + 1, 2008);
+        Assert.InRange(firstPort, 1, 65535);
+        Assert.InRange(secondPort, 1, 65535);
+        Assert.NotEqual(firstPort, secondPort);
+        Assert.Equal("system", BridgeTestSupport.Property(first, "Source"));
     }
 }

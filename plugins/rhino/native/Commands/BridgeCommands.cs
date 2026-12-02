@@ -5,90 +5,74 @@ using Rhino.Input.Custom;
 
 namespace RhinoMcpBridge.Commands;
 
-internal static class BridgeCommandActions
+#if NET8_0_OR_GREATER
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+#endif
+public sealed class OdStartCommand : Command
 {
-    internal static (bool Success, string Output) Start(int port)
-    {
-        var controller = RhinoMcpBridgePlugin.Instance?.Controller;
-        if (controller is null)
-            return (false, "RhinoMCP server not started: Bridge is not loaded.");
-        if (port is < 0 or > 65535)
-            return (false, $"{port} is not a valid port.");
-        var success = controller.StartEndpoint(port, out var output);
-        return (success, output);
-    }
-
-    internal static string Stop() => RhinoMcpBridgePlugin.Instance?.Controller?.StopEndpoint()
-        ?? "RhinoMCP server is not running.";
-
-    internal static string Version() =>
-        $"RhinoMCPPlugin version {typeof(BridgeCommandActions).Assembly.GetName().Version}";
-}
-
-public sealed class MCPStartCommand : Command
-{
-    public override string EnglishName => "mcpstart";
+    public override string EnglishName => "odstart";
 
     protected override Result RunCommand(RhinoDoc doc, RunMode mode)
     {
         int port = 0;
-        if (mode == RunMode.Scripted)
+        var option = new OptionInteger(0, 0, 65535);
+        using var input = new GetOption();
+        input.SetCommandPrompt("OpenDesign bridge port (0 = automatic)");
+        input.AcceptNothing(true);
+        input.AcceptNumber(true, true);
+        input.AddOptionInteger("Port", ref option);
+        while (true)
         {
-            var option = new OptionInteger(0, 0, 65535);
-            using var input = new GetOption();
-            input.SetCommandPrompt("RhinoMCP port (0 = automatic)");
-            input.AcceptNothing(true);
-            input.AcceptNumber(true, true);
-            input.AddOptionInteger("Port", ref option);
-            while (true)
+            var result = input.Get();
+            if (result == GetResult.Option)
+                continue;
+            if (result == GetResult.Number)
             {
-                var result = input.Get();
-                if (result == GetResult.Option)
-                    continue;
-                if (result == GetResult.Number)
+                var number = input.Number();
+                if (number < 0 || number > 65535 || number != Math.Floor(number))
                 {
-                    var number = input.Number();
-                    if (number < 0 || number > 65535 || number != Math.Floor(number))
-                    {
-                        RhinoApp.WriteLine($"{number} is not a valid port.");
-                        return Result.Failure;
-                    }
-                    port = (int)number;
-                    break;
+                    RhinoApp.WriteLine($"{number} is not a valid port.");
+                    return Result.Failure;
                 }
-                if (result == GetResult.Nothing)
-                {
-                    port = option.CurrentValue;
-                    break;
-                }
-                return Result.Cancel;
+                port = (int)number;
+                break;
             }
+            if (result == GetResult.Nothing)
+            {
+                port = option.CurrentValue;
+                break;
+            }
+            return Result.Cancel;
         }
 
-        var command = BridgeCommandActions.Start(port);
-        RhinoApp.WriteLine(command.Output);
-        return command.Success ? Result.Success : Result.Failure;
+        return BridgeOperations.Print(new(EnglishName, port), doc);
     }
 }
 
-public sealed class MCPStopCommand : Command
+#if NET8_0_OR_GREATER
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+#endif
+public sealed class OdStopCommand : Command
 {
-    public override string EnglishName => "mcpstop";
+    public override string EnglishName => "odstop";
 
-    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
-    {
-        RhinoApp.WriteLine(BridgeCommandActions.Stop());
-        return Result.Success;
-    }
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode) => BridgeOperations.Print(new(EnglishName), doc);
 }
 
-public sealed class MCPVersionCommand : Command
+#if NET8_0_OR_GREATER
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+#endif
+public sealed class OdStatusCommand : Command
 {
-    public override string EnglishName => "mcpversion";
+    public override string EnglishName => "odstatus";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode) => BridgeOperations.Print(new(EnglishName), doc);
+}
 
-    protected override Result RunCommand(RhinoDoc doc, RunMode mode)
-    {
-        RhinoApp.WriteLine(BridgeCommandActions.Version());
-        return Result.Success;
-    }
+#if NET8_0_OR_GREATER
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+#endif
+public sealed class OdVersionCommand : Command
+{
+    public override string EnglishName => "odversion";
+    protected override Result RunCommand(RhinoDoc doc, RunMode mode) => BridgeOperations.Print(new(EnglishName), doc);
 }

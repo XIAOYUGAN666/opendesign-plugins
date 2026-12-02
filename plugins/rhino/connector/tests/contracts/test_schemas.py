@@ -1909,7 +1909,7 @@ def check_schema_coverage_against_protocol():
 
 
 def check_protocol_envelope():
-    """Test the {type, params} envelope from protocol.json against the dispatch table."""
+    """Test the current engineering envelope from protocol.json against the dispatch table."""
     print("\n=== Testing protocol envelope ===")
 
     with open(CONTRACTS_DIR / "protocol.json") as f:
@@ -1989,7 +1989,7 @@ def check_protocol_envelope():
     all_passed = True
 
     for cmd in expected_commands:
-        envelope_msg = {"type": cmd, "params": {}}
+        envelope_msg = {"type": cmd, "params": {}, "target": {"instance_id": "si_" + "0" * 64}}
         errors = list(validator.iter_errors(envelope_msg))
         if errors:
             print(f"  FAIL: '{cmd}' rejected by envelope ({errors[0].message})")
@@ -1998,7 +1998,7 @@ def check_protocol_envelope():
             print(f"  PASS: '{cmd}'")
 
     # Negative: unknown command type must be rejected
-    unknown = {"type": "totally_made_up_command", "params": {}}
+    unknown = {"type": "totally_made_up_command", "params": {}, "target": {"instance_id": "si_" + "0" * 64}}
     errors = list(validator.iter_errors(unknown))
     if not errors:
         print("  FAIL: envelope accepted an unknown command type")

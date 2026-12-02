@@ -4,7 +4,6 @@ using System.Security.Principal;
 using System.Text.Json;
 using System.Threading;
 using Rhino;
-using RhinoMcpBridge.Commands;
 #if NET8_0_OR_GREATER
 using System.Runtime.Versioning;
 #endif
@@ -103,7 +102,8 @@ internal sealed class InstanceManagementPipe : IDisposable
             }
             catch (Exception)
             {
-                completion.TrySetResult(new { success = false, output = "Rhino could not complete the requested management action." });
+                // Leave a disconnected client with an unconfirmed result if execution threw.
+                completion.TrySetException(new InvalidOperationException("Bridge operation result is unconfirmed."));
             }
         }));
         return completion.Task;
@@ -111,30 +111,31 @@ internal sealed class InstanceManagementPipe : IDisposable
 
     private static object Execute(JsonElement request)
     {
-        if (request.ValueKind != JsonValueKind.Object || !request.TryGetProperty("action", out var action)
-            || action.ValueKind != JsonValueKind.String)
+        if (request.ValueKind != JsonValueKind.Object ||
+            !request.TryGetProperty("protocol", out var protocol) ||
+            protocol.ValueKind != JsonValueKind.Number || !protocol.TryGetInt32(out var version) ||
+            version != InstanceStatusFile.ManagementProtocol ||
+            !request.TryGetProperty("created", out var created) || created.ValueKind != JsonValueKind.String ||
+            created.GetString() != InstanceStatusFile.ProcessCreation ||
+            !request.TryGetProperty("action", out var action) || action.ValueKind != JsonValueKind.String)
             return InvalidRequest();
 
-        switch (action.GetString())
+        var name = action.GetString()!;
+        if (name == "odstart")
         {
-            case "mcpstart":
-                if (request.EnumerateObject().Any(field => field.Name is not ("action" or "port")))
-                    return InvalidRequest();
-                var port = 0;
-                if (request.TryGetProperty("port", out var requested) &&
-                    (!requested.TryGetInt32(out port) || port < 0 || port > 65535))
-                    return InvalidRequest();
-                var started = BridgeCommandActions.Start(port);
-                return new { success = started.Success, output = started.Output };
-            case "mcpstop" when request.EnumerateObject().Count() == 1:
-                return new { success = true, output = BridgeCommandActions.Stop() };
-            case "mcpversion" when request.EnumerateObject().Count() == 1:
-                return new { success = true, output = BridgeCommandActions.Version() };
-            case "mcptest":
-                return RunSelfTests(request);
-            default:
+            if (request.EnumerateObject().Any(field => field.Name is not ("action" or "port" or "protocol" or "created")))
                 return InvalidRequest();
+            var port = 0;
+            if (request.TryGetProperty("port", out var requested) &&
+                (requested.ValueKind != JsonValueKind.Number || !requested.TryGetInt32(out port)))
+                return InvalidRequest();
+            return BridgeOperations.Execute(new(name, port));
         }
+        if (name == "odtest")
+            return RunSelfTests(request);
+        if (name is ("odstop" or "odstatus" or "odversion") && request.EnumerateObject().Count() == 3)
+            return BridgeOperations.Execute(new(name));
+        return InvalidRequest();
     }
 
     private static object RunSelfTests(JsonElement request)
@@ -146,7 +147,7 @@ internal sealed class InstanceManagementPipe : IDisposable
         {
             switch (field.Name)
             {
-                case "action":
+                case "action" or "protocol" or "created":
                     break;
                 case "visual" when field.Value.ValueKind is JsonValueKind.True or JsonValueKind.False:
                     visual = field.Value.GetBoolean();
@@ -154,20 +155,15 @@ internal sealed class InstanceManagementPipe : IDisposable
                 case "grasshopper" when field.Value.ValueKind is JsonValueKind.True or JsonValueKind.False:
                     grasshopper = field.Value.GetBoolean();
                     break;
-                case "delay" when field.Value.TryGetInt32(out delay) && delay is >= 0 and <= 5000:
+                case "delay" when field.Value.ValueKind == JsonValueKind.Number && field.Value.TryGetInt32(out delay):
                     break;
                 default:
                     return InvalidRequest();
             }
         }
 
-        var document = RhinoActiveDocumentSource.CaptureRhinoDocument();
-        if (document is null)
-            return new { success = false, output = "No active Rhino document" };
-        var output = new List<string>();
-        var result = MCPTestCommand.RunTests(document, visual, grasshopper, delay, output.Add);
-        return new { success = result == Rhino.Commands.Result.Success, output = string.Join("\n", output) };
+        return BridgeOperations.Execute(new("odtest", Visual: visual, Grasshopper: grasshopper, Delay: delay));
     }
 
-    private static object InvalidRequest() => new { success = false, output = "Invalid Rhino management request." };
+    private static object InvalidRequest() => new { success = false, reason = "invalidParameters", output = "Invalid Rhino management request." };
 }

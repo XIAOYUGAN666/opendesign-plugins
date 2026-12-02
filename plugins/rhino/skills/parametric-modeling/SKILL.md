@@ -11,6 +11,8 @@ metadata:
 
 ## 确定输入
 
+先运行 `list_rhino_instances`，按用户指明的文档或实例选择目标。一个候选时可直接使用。多个候选无法区分时，询问目标。目标 Bridge 为 `stopped` 时，调用 `start_rhino_bridge`；通常省略端口，让系统分配。用 `get_context(rhino_target={"instance_id": ...})` 回读 `rhino_document_id`，并在后续工程调用和派遣中传递 `rhino_target`。涉及已有 GH 定义时，从 `gh_get_document_info` 加入 `gh_document_id`；新建、打开、切换文档后重新回读。正常建模结束保留监听，停止和自检按用户任务处理。
+
 - **从零新建**：从文字、草图、尺寸或设计资料整理固定基准、可变输入和派生关系。对暂用值记录依据。影响形体或交付的未决条件用当前对话机制澄清。
 - **已有模型重建**：先让 Rhino 角色按 [已有模型重建](references/rebuild-existing-model.md) 盘点，交回可追溯的测量与重建范围。把原件用于比对，明确新的 Rhino/GH 目标。
 - **修改已配对的模型**：核对用户选定的目标、工程构件 ID、上次确认的字段和实际当前值。以已确认的前后差异驱动 GH 参数，按用户意图写入并保存相应模型。

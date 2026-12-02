@@ -7,6 +7,7 @@ namespace RhinoMcpBridge.Tests;
 
 public sealed class BridgeProtocolTests
 {
+    private const string InstanceIdentity = "si_0000000000000000000000000000000000000000000000000000000000000000";
     [Fact]
     public async Task Listener_binds_ipv4_loopback_on_port_zero_and_only_reports_port_after_bind()
     {
@@ -162,10 +163,14 @@ public sealed class BridgeProtocolTests
         using var authResponse = await BridgeTestSupport.ReadFrameAsync(stream);
         Assert.NotNull(authResponse);
         Assert.Equal("authenticated", authResponse!.RootElement.GetProperty("type").GetString());
+        await BridgeTestSupport.WriteFrameAsync(stream, """{"type":"describe_capabilities","params":{}}""");
+        using var rejected = await BridgeTestSupport.ReadFrameAsync(stream);
+        Assert.Equal("error", rejected!.RootElement.GetProperty("status").GetString());
+        Assert.Equal(0, Volatile.Read(ref dispatchCount));
 
         await BridgeTestSupport.WriteFrameAsync(
             stream,
-            """{"type":"describe_capabilities","params":{},"include_delta":true}"""
+            $$$"""{"type":"describe_capabilities","params":{},"include_delta":true,"target":{"instance_id":"{{{InstanceIdentity}}}"}}"""
         );
         using var commandResponse = await BridgeTestSupport.ReadFrameAsync(stream);
 
@@ -222,7 +227,7 @@ public sealed class BridgeProtocolTests
             using var auth = await ReadWithTimeoutAsync(stream);
             Assert.Equal("authenticated", auth!.RootElement.GetProperty("type").GetString());
             await BridgeTestSupport.WriteFrameAsync(stream,
-                $$"""{"type":"describe_capabilities","params":{},"session":"{{logicalSession}}"}""");
+                $$$"""{"type":"describe_capabilities","params":{},"session":"{{{logicalSession}}}","target":{"instance_id":"{{{InstanceIdentity}}}"}}""");
             using var response = await ReadWithTimeoutAsync(stream);
             Assert.Equal("success", response!.RootElement.GetProperty("status").GetString());
         }

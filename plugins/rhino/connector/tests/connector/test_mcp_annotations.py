@@ -17,6 +17,10 @@ LOCAL_HELPER_TOOLS = {
     "list_rhinoscript_modules",
     "search_rhinoscript_functions",
 }
+MANAGEMENT_TOOLS = {
+    "list_rhino_instances", "get_rhino_bridge_status", "get_rhino_bridge_version",
+    "start_rhino_bridge", "stop_rhino_bridge", "test_rhino_bridge",
+}
 
 
 HIGH_RISK_TOOLS = {
@@ -33,6 +37,8 @@ READ_ONLY_TOOLS = {
     "get_document_summary",
     "get_modeling_guidance",
     "get_module_functions",
+    "get_rhino_bridge_status",
+    "get_rhino_bridge_version",
     "get_object_attributes",
     "get_object_info",
     "get_objects",
@@ -51,6 +57,7 @@ READ_ONLY_TOOLS = {
     "gh_list_components",
     "gh_search_components",
     "list_rhinoscript_modules",
+    "list_rhino_instances",
     "measure_objects",
     "search_rhinoscript_functions",
     "section_profile",
@@ -69,6 +76,8 @@ DESTRUCTIVE_TOOLS = {
     "gh_mutate_graph",
     "redo",
     "run_command",
+    "stop_rhino_bridge",
+    "test_rhino_bridge",
     "undo",
 }
 
@@ -78,7 +87,7 @@ async def test_every_discovered_tool_has_complete_boolean_annotations() -> None:
     async with connected_client(rhino_mcp.mcp) as client:
         tools = (await client.list_tools()).tools
 
-    assert len(tools) == 80
+    assert len(tools) == 86
     for tool in tools:
         assert tool.description and tool.description.strip(), tool.name
         assert tool.annotations is not None, tool.name
@@ -88,14 +97,15 @@ async def test_every_discovered_tool_has_complete_boolean_annotations() -> None:
         assert isinstance(tool.annotations.open_world_hint, bool), tool.name
 
     by_name = {tool.name: tool for tool in tools}
-    assert len(by_name) == 80
+    assert len(by_name) == 86
     command_schema_names = {
         path.stem
         for path in (PROJECT_ROOT.parent / "contracts" / "commands").glob("*.json")
     }
-    assert set(by_name) - LOCAL_HELPER_TOOLS == command_schema_names
+    assert set(by_name) - LOCAL_HELPER_TOOLS - MANAGEMENT_TOOLS == command_schema_names
     assert LOCAL_HELPER_TOOLS <= READ_ONLY_TOOLS
     for name, tool in by_name.items():
+        assert ("rhino_target" in tool.input_schema.get("required", [])) == (name in command_schema_names), name
         annotations = tool.annotations
         assert annotations.read_only_hint is (name in READ_ONLY_TOOLS), name
         assert annotations.destructive_hint is (name in DESTRUCTIVE_TOOLS), name

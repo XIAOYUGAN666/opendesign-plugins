@@ -9,6 +9,8 @@ keep raising their own exception types.
 from unittest.mock import patch
 
 import pytest
+
+from tests.fixtures.mcp_client import RHINO_TOOL_TARGET
 from mcp.server.mcpserver.exceptions import ToolError
 
 import rhino_mcp
@@ -30,7 +32,7 @@ async def test_connection_failure_text_reaches_the_client():
         side_effect=Exception(RHINO_DOWN),
     ):
         with pytest.raises(ToolError, match="plugin manager") as info:
-            await rhino_mcp.mcp.call_tool("boolean_union", {"object_ids": ["a", "b"]})
+            await rhino_mcp.mcp.call_tool("boolean_union", {"object_ids": ["a", "b"], "rhino_target": RHINO_TOOL_TARGET})
     # The SDK's UnexpectedToolError subclass is the masking path.
     assert type(info.value) is ToolError
     assert str(info.value) == f"Error executing tool boolean_union: {RHINO_DOWN}"
@@ -39,7 +41,7 @@ async def test_connection_failure_text_reaches_the_client():
 @pytest.mark.asyncio
 async def test_parameter_errors_keep_their_text():
     with pytest.raises(ToolError, match="specify exactly one of id, name") as info:
-        await rhino_mcp.mcp.call_tool("delete_object", {"id": "a", "name": "b"})
+        await rhino_mcp.mcp.call_tool("delete_object", {"id": "a", "name": "b", "rhino_target": RHINO_TOOL_TARGET})
     assert type(info.value) is ToolError
 
 
@@ -70,7 +72,7 @@ async def test_create_layer_native_failure_is_an_official_mcp_tool_error():
             "Layer already exists"
         )
         with pytest.raises(ToolError, match="Layer already exists"):
-            await rhino_mcp.mcp.call_tool("create_layer", {"name": "existing"})
+            await rhino_mcp.mcp.call_tool("create_layer", {"name": "existing", "rhino_target": RHINO_TOOL_TARGET})
     assert connection.return_value.send_command.call_count == 1
 
 
@@ -81,7 +83,7 @@ async def test_missing_current_layer_target_is_an_official_mcp_tool_error():
             "The Rhino layer was not found."
         )
         with pytest.raises(ToolError, match="Rhino layer was not found"):
-            await rhino_mcp.mcp.call_tool("get_or_set_current_layer", {"name": "missing"})
+            await rhino_mcp.mcp.call_tool("get_or_set_current_layer", {"name": "missing", "rhino_target": RHINO_TOOL_TARGET})
     connection.return_value.send_command.assert_called_once_with(
         "get_or_set_current_layer", {"name": "missing"}
     )

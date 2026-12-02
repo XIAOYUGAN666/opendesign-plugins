@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 import pytest
 
+from tests.fixtures.mcp_client import RHINO_TOOL_TARGET
+
 import rhino_mcp
 from rhino_mcp.server import RhinoConnection
 from tests.fixtures.bridge_contract import FakeBridge, bridge_config
@@ -101,7 +103,7 @@ async def test_sdk_output_has_positive_zero(connection, tool):
         patch("rhino_mcp.bridge.validate_response"),
         patch(f"rhino_mcp.tools.{tool}.get_rhino_connection", return_value=conn),
     ):
-        output = await rhino_mcp.mcp.call_tool(tool, arguments)
+        output = await rhino_mcp.mcp.call_tool(tool, {**arguments, "rhino_target": RHINO_TOOL_TARGET})
 
     wire = json.loads(output.model_dump_json(by_alias=True))
     assert not wire["isError"]

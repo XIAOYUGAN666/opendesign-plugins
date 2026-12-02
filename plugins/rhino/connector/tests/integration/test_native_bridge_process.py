@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from rhino_mcp.bridge import BridgeClient, BridgeRejected
+from rhino_mcp.bridge import BridgeClient, BridgeRejected, EngineeringTarget, engineering_target
 
 from tests.fixtures.bridge_contract import (
     CONTRACT_DIGEST,
@@ -143,7 +143,11 @@ def test_native_bridge_client_interoperates_with_native_server_process() -> None
                 contract_digest=CONTRACT_DIGEST,
             )
         )
-        result = bridge.call("describe_capabilities", {})
+        target_token = engineering_target.set(EngineeringTarget(instance_id="si_" + "0" * 64))
+        try:
+            result = bridge.call("describe_capabilities", {})
+        finally:
+            engineering_target.reset(target_token)
         assert result["version"] == "0.1.2"
         assert result["command_count"] == 3
         assert result["perception"]["envelope_flags"] == []
