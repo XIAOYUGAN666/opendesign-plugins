@@ -70,6 +70,9 @@ internal static class BridgeOperations
                 document ??= RhinoActiveDocumentSource.CaptureRhinoDocument();
                 if (document is null)
                     return ResultFor("unchanged", "There is no active Rhino document.", "noActiveDocument");
+                if (document.UndoRecordingIsActive)
+                    return ResultFor("unchanged", "Finish the active Rhino command or undo group before running native self-tests.",
+                        "rhinoBusy");
                 var output = new List<string>();
                 var tests = MCPTestCommand.RunTests(document, request.Visual, request.Grasshopper, request.Delay, output.Add);
                 return ResultFor("tested", string.Join("\n", output), tests.Failed == 0 ? null : "nativeTestsFailed", tests);

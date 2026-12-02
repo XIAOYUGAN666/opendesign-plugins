@@ -37,8 +37,35 @@ namespace RhinoMcpBridge.Commands
                     return Result.Cancel;
             }
 
-            return BridgeOperations.Print(new(EnglishName, Visual: visualOption.CurrentValue,
-                Grasshopper: grasshopperOption.CurrentValue, Delay: delayOption.CurrentValue), doc);
+            var request = new BridgeOperationRequest(EnglishName, Visual: visualOption.CurrentValue,
+                Grasshopper: grasshopperOption.CurrentValue, Delay: delayOption.CurrentValue);
+            var documentSerial = doc.RuntimeSerialNumber;
+            // The handlers exercise independent undo records, which Rhino only opens
+            // after this command has returned and Rhino has closed its own record.
+            RhinoApp.Idle += RunWhenIdle;
+            return Result.Success;
+
+            void RunWhenIdle(object? sender, EventArgs args)
+            {
+                if (RhinoApp.InCommand != 0)
+                    return;
+                RhinoApp.Idle -= RunWhenIdle;
+
+                var active = RhinoActiveDocumentSource.CaptureRhinoDocument();
+                if (active?.RuntimeSerialNumber != documentSerial)
+                {
+                    RhinoApp.WriteLine("Native self-tests cancelled because the active Rhino document changed.");
+                    return;
+                }
+                try
+                {
+                    BridgeOperations.Print(request, active);
+                }
+                catch (Exception)
+                {
+                    RhinoApp.WriteLine("Native self-tests did not complete. Check the Rhino command history before retrying.");
+                }
+            }
         }
 
         internal static BridgeSelfTestSummary RunTests(RhinoDoc doc, bool visualMode, bool includeGrasshopper, int delayMs,
