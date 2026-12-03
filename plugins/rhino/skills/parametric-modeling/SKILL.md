@@ -24,7 +24,7 @@ metadata:
 首次派遣使用当前角色目录给出的完整角色 ID。OpenDesign 官方安装中的两个 ID 是 `rhino@official:rhino-modeler` 和 `rhino@official:grasshopper-builder`。已有任务用其返回的任务名称续派。确认上游读回后再派发依赖写入。小批数据可随任务传递；较大数据先验证接收方能够读取再扩大范围。
 
 1. **派 Rhino 建模角色 `rhino-modeler`** 核对 Rhino 文档、单位、公差、坐标、图层、目标构件与测量依据。重建时交回源对象与构件清单，新建时交回当前目标与可用定位基准。
-2. **派 Grasshopper 角色 `grasshopper-builder`** 按已确认的设计输入、规则和稳定构件 ID 建图或改参，求解并读取输出。要求返回定义标识、参数名和当前值、实际输出端口、构件 ID、预期尺寸及警告、定义保存状态。按需组织结构分析表示。
+2. **派 Grasshopper 角色 `grasshopper-builder`** 按已确认的设计输入、规则和稳定构件 ID 建图或改参，求解并读取输出。要求返回定义标识、参数名和当前值、实际输出端口、构件 ID、预期尺寸及警告、定义保存状态。涉及结构转换或回传时按[结构交接](references/engineering-handoff.md)组织证据和版本。
 3. **续派 `rhino-modeler`** 核对 Rhino 和 GH 的活动文档 ID。按输出实例、端口、分支和项的位置，用 `gh_apply_outputs` 将已求解的几何写入或更新为真实 Rhino 对象。要求返回目标文档、构件与对象对应、属性、独立量测及保存结果。
 4. **核对交付**：与两侧回执对照，按 [模型验证](references/verify-model.md) 恢复或重开并读回。改参任务给出旧值、新值、应改变和应保持的对象。出现错配、未确认写入或部分完成时，先查真实目标和结果，再续派相关工作。
 

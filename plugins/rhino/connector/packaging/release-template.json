@@ -1,7 +1,7 @@
 {
   "manifestSchemaVersion": 1,
   "packageId": "rhino",
-  "pluginVersion": "0.1.38",
+  "pluginVersion": "0.1.39",
   "releaseSequence": 23,
   "artifactVariantId": "windows-x86_64-rhino-8",
   "platform": {
@@ -51,12 +51,12 @@
   "sbomDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
   "native": {
     "capabilityDigest": "sha256:41d6a092a8efdc69e20e6ce74c5ecdb8dff715765c3fc244d6314749f995b697",
-    "contractDigest": "sha256:7c426ddf73e84f42c3d86f5b62923ba2ce2926963ba509f2e5d2083a0fb28890",
+    "contractDigest": "sha256:f39d348503c9392844e270f1105ef0b6916f04d5ca60bb95783cc5dd5ee3c6b0",
     "contractVersion": 1,
     "packageId": "rhino-mcp-bridge",
     "pluginId": "74a1e8f4-1134-4686-a3e5-ee8bf393dec9",
-    "relativePath": "native/rhino-mcp-bridge-0.1.38-rh8-win.yak",
-    "sha256": "sha256:5cf4e82aed52a52f237ce85fee5e6632c36f097bd4758e906f5708a1f16b4884",
-    "version": "0.1.38"
+    "relativePath": "native/rhino-mcp-bridge-0.1.39-rh8-win.yak",
+    "sha256": "sha256:27764ae6f22262097df44786e0471208a5a6d303389f2e15c0d2ebbac34564d8",
+    "version": "0.1.39"
   }
 }
