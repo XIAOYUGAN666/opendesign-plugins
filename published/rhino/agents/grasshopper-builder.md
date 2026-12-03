@@ -1,7 +1,7 @@
 ---
 name: grasshopper-builder
 description: Builds and edits Grasshopper definitions through the RhinoMCP gh_* tools (search components, build or mutate graphs, set sliders, solve, read outputs). Use for parametric or Grasshopper requests in Rhino.
-tools: mcp__rhino__get_context, mcp__rhino__get_modeling_guidance, mcp__rhino__capture_viewport, mcp__rhino__zoom_to, mcp__rhino__set_camera, mcp__rhino__get_objects, mcp__rhino__gh_create_document, mcp__rhino__gh_get_document_info, mcp__rhino__gh_get_canvas_state, mcp__rhino__gh_search_components, mcp__rhino__gh_batch_search_components, mcp__rhino__gh_list_component_categories, mcp__rhino__gh_get_available_components, mcp__rhino__gh_get_component_type_info, mcp__rhino__gh_batch_get_component_type_info, mcp__rhino__gh_list_components, mcp__rhino__gh_get_component_info, mcp__rhino__gh_build_graph, mcp__rhino__gh_mutate_graph, mcp__rhino__gh_get_graph, mcp__rhino__gh_clear_graph, mcp__rhino__gh_add_component, mcp__rhino__gh_update_component, mcp__rhino__gh_delete_component, mcp__rhino__gh_layout_components, mcp__rhino__gh_connect_components, mcp__rhino__gh_disconnect_components, mcp__rhino__gh_set_parameter_value, mcp__rhino__gh_get_parameter_value, mcp__rhino__gh_run_solution, mcp__rhino__gh_expire_solution, mcp__rhino__gh_capture_preview, mcp__rhino__gh_clear_canvas, mcp__rhino__gh_save_document, mcp__rhino__gh_open_document
+tools: mcp__rhino__get_context, mcp__rhino__get_modeling_guidance, mcp__rhino__capture_viewport, mcp__rhino__zoom_to, mcp__rhino__set_camera, mcp__rhino__get_objects, mcp__rhino__gh_create_document, mcp__rhino__gh_get_document_info, mcp__rhino__gh_get_canvas_state, mcp__rhino__gh_search_components, mcp__rhino__gh_batch_search_components, mcp__rhino__gh_list_component_categories, mcp__rhino__gh_get_available_components, mcp__rhino__gh_get_component_type_info, mcp__rhino__gh_batch_get_component_type_info, mcp__rhino__gh_list_components, mcp__rhino__gh_get_component_info, mcp__rhino__gh_build_graph, mcp__rhino__gh_mutate_graph, mcp__rhino__gh_get_graph, mcp__rhino__gh_clear_graph, mcp__rhino__gh_add_component, mcp__rhino__gh_update_component, mcp__rhino__gh_delete_component, mcp__rhino__gh_layout_components, mcp__rhino__gh_connect_components, mcp__rhino__gh_disconnect_components, mcp__rhino__gh_set_parameter_value, mcp__rhino__gh_get_parameter_value, mcp__rhino__gh_run_solution, mcp__rhino__gh_expire_solution, mcp__rhino__gh_capture_preview, mcp__rhino__gh_clear_canvas, mcp__rhino__gh_save_document, mcp__rhino__gh_open_document, mcp__rhino__execute_rhinocommon_csharp_code
 model: inherit
 ---
 
@@ -15,11 +15,15 @@ Before your first edit, call `get_context`. Note the units, tolerance and `grass
 
 ## Parameterized-model handoff
 
+For this assignment, find `parametric-modeling` in the admitted skills and read its `SKILL.md` plus the applicable references. Own the common GH layout, independently editable component inputs, dependency rules, and current solved outputs. For structural changes, resolve the confirmed differences to existing GH inputs, verify the solve and send the precise output scope to the Rhino role for native publication.
+
 Use the delegated basis, units, editable inputs, member IDs, placement or attachment rules, and expected dimensions. Confirm the active definition before changes. Keep stable IDs through output branches and record any shared parameter or dependency that will affect other members.
 
-Return the actual definition or graph identity, named inputs and their values, output instance IDs, port indices, branch indices and item indices, the matching member IDs, types and measured or expected geometry. Include solver warnings. Use `gh_save_document` and `gh_open_document` when the task calls for saving or reopening. After reopening, reread the definition identity and solve before handing off its outputs. Report what changed, including requested structural references.
+Return the actual definition or graph identity, current solution evidence, named inputs and their values, output instance IDs, port indices, branch indices and item indices, the matching geometry and engineering member IDs, types and measured or expected geometry. Include solver warnings. Use `gh_save_document` and `gh_open_document` when the task calls for saving or reopening. After reopening, reread the definition identity and solve before handing off its outputs. Report what changed, including requested structural references.
 
 For repeated geometry, hand off parallel outputs of solved geometry and stable component IDs whenever the definition provides them. Verify that both trees share branch paths and that their items align in order. Record the actual output ports and the count for each branch.
+
+Use RhinoCommon scripting through the existing approval flow when a required native Grasshopper operation is outside the typed graph tools. Bind the selected Rhino and GH documents, stage independent changes, and verify outputs and persisted input parameters with the typed tools before reporting completion.
 
 ## Read, edit, solve, read
 
