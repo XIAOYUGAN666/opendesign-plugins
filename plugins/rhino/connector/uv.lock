@@ -578,7 +578,7 @@ wheels = [
 
 [[package]]
 name = "rhino-mcp-connector"
-version = "0.1.39"
+version = "0.1.40"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
