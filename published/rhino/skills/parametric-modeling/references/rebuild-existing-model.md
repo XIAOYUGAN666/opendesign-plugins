@@ -1,6 +1,38 @@
-# 已有模型重建
+# Rebuild an Existing Model
 
-1. 确认原件和新目标。读取单位、公差、世界坐标、图层、类型和已知来源。按楼层、部位或图层分页，检查背面、各视角、嵌套块及链接依赖。区分该建筑的实际构造与外部背景或辅助图形。
-2. 给每项构造登记来源、定位、工程构件 ID、附着关系和拟采用的 GH 生成参数。实测和设计依据要可追溯；把推定和值缺失分别记录。定义拟合验收容差和需要对照的点、剖面或尺寸。
-3. 根据特征选择生成方式。沿杆件法向在端部、典型段和变化处量测截面和局部轴，用实体贴合、构造详图及高程交叉核查接合。检查断开的传力路径、只在投影中交叉以及重复对象。原件可能有误，有足够证据时修正轴线、截面和接合，并记录原测值、新值、理由与影响。重复件共享定义并用实例参数定位。独特构造可从轮廓、剖面、控制点或厚度和排布关系重建。复杂细部注明随主体更新与自身改参分别如何生成。
-4. 在新定义和 Rhino 文档交付。源对象拆分、合并或实例化时记录关系。逐项对比位置、数量、形体、关键尺寸和附属构造。保留原件对照证据，关闭原件后用交付定义和已登记的工程依赖重新生成。仅复制或引用源成品几何的条目标记为尚未参数化。
+1. Bind the authorized source and record unit system, origin, tolerance, layers and object attributes. Inspect nested instances, independent solids, surfaces, curves and annotations. Resolve instance transforms and record source object identities. Use the current original and authorized project details as evidence.
+2. Map architectural intent to physical components. Classify by function, section, shape, position, connections and construction details. One source object may contain several physical components, and several source objects may represent one physical component. Record the evidence for each grouping and each separation.
+3. Extract axes from center points of verified local sections, with sufficient stations to establish curvature, tangency and taper. Compare end faces and connections against the original. Use a local reference frame from measured construction orientation. Fit variable or curved members with type-aware geometry and quantify fit. Keep the tolerance in project units and compare the reconstructed section and center path at independently measured stations. Treat a bounding box as a search aid.
+4. Identify sheets, openings, hardware, cladding, finishes and other visible construction. Recover their profiles, thicknesses, feature placement, host references and attachment conditions. Rebuild their generating inputs and relationships. A measured profile or unique fabrication feature may become an input with an explicit editable range.
+5. Check for accidental gaps, duplicates, misleading projections, misclassified sections and assembly mistakes. Record measured original, adopted reconstruction, evidence, and impact. Preserve intended architecture and source layers. Ask about competing interpretations that materially change the design or structural behavior.
+6. Use the shared component register and canvas structure. Write a self-contained definition with its geometry-generating data, so closing the source document preserves the result. Verify this by reopening and solving. Record any authorized external project inputs needed for reproducibility.
+
+### Measure a candidate section
+
+Bind the Rhino target obtained from get_context. List candidates with get_objects and read relevant identity and layer attributes. Prefer section_profile for a true cut through the chosen object. These are example operation arguments. Supply the current rhino_target and actual model units.
+
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "plane": {"origin": [1800, 0, 3100], "normal": [1, 0, 0]}
+    }
+
+Inspect all returned loops. A closed loop provides area and centroid. An open loop, several loops or a cavity requires interpretation before assigning a profile. Recheck at other stations as needed. Use observed construction and connection evidence to infer physical members.
+
+If the task needs section curves or oriented width and depth, write an admitted read-only RhinoCommon snippet for the current selection. In this example worldBrep has already been transformed from its instance and localPlane carries the intended width and depth axes. The code handles one successful section with a single closed planar loop. Report other results for project-specific handling.
+
+    bool cut = Rhino.Geometry.Intersect.Intersection.BrepPlane(
+        worldBrep, localPlane, tolerance, out Curve[] curves, out _);
+    if (!cut || curves == null || curves.Length == 0)
+        throw new InvalidOperationException("No usable section was measured.");
+    var loops = Curve.JoinCurves(curves, tolerance);
+    if (loops.Length != 1 || !loops[0].IsClosed)
+        throw new InvalidOperationException("Inspect open, nested, or separate loops.");
+    using var area = AreaMassProperties.Compute(loops[0], tolerance);
+    if (area == null)
+        throw new InvalidOperationException("Section area could not be measured.");
+    var bounds = loops[0].GetBoundingBox(localPlane);
+    if (!bounds.IsValid)
+        throw new InvalidOperationException("Section bounds could not be measured.");
+    output.AppendLine($"centroid={area.Centroid}; width={bounds.Max.X-bounds.Min.X}; depth={bounds.Max.Y-bounds.Min.Y}");
+
+Return the original IDs, cut plane, units, measured values, and any skipped objects. Keep this computation read-only. The project supplies its instance handling, stations, and geometry classifications.

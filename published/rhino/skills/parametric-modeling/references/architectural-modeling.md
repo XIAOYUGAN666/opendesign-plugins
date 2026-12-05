@@ -1,15 +1,32 @@
-# 建筑建模
+# Architectural Modeling
 
-在建模前按任务、阶段和已知证据逐项确认需要生成的内容、外部参照和尚未确定的信息。整座建筑重建时，为实际存在的全部可见构造建立对应条目。
+Survey or define the project grid, levels, context, spaces and openings. Cover all applicable visible construction: site and foundations, primary and secondary structure, envelope and roofs, floors and walls, doors and glazing, stairs and circulation, finishes and fittings, connections, and visible service interfaces. Preserve the applicable layer, material, appearance and documentation intent. Record the intended use of non-structural geometry.
 
-| 内容 | 建模及核对 |
-| --- | --- |
-| 场地与总图 | 单位、原点、坐标、朝向、标高、地形、界线、道路与环境。记录参照版本与变换。 |
-| 体量与空间 | 单体、楼层、分区、房间、轴网、轮廓和交通关系。面积注明口径。 |
-| 主体与基础 | 墙、柱、梁、板、梁架、支撑、基础及节点。核对定位、截面、局部轴、材料和连接。 |
-| 围护、开口与屋面 | 墙层、门窗、洞口、屋面、幕墙、檐口、遮阳、排水及收边。标明宿主、洞口、附着和变形关系。 |
-| 交通、室内与细部 | 楼梯、坡道、电梯井、栏杆、隔断、吊顶、饰面、家具设备、装饰及外露连接。核对位置、构造和净空。 |
-| 专业接口 | 适用的设备和管线、端口、机房、预留洞口及检修净空。注明专业和来源。 |
-| 表达与交付 | 对照三维模型、材质属性、总图和平立剖、局部详图、清单、标注与图纸版本。实际交付按任务范围。 |
+Choose the generating rule from the physical construction. Linear members use a local frame, a directed axis, sections and end features. Curved or variable members use a verified path, section stations and frame transport. Plates, skins, foundations and walls use editable boundaries, thicknesses, levels, openings and attachment references. Repeated details use family inputs with per-instance overrides. Unique details use measured profiles with adjustable locating and fabrication parameters.
 
-先建立轴网或包络等共享基准，沿依赖生成空间边界、主体、洞口和附属构件。以窗为例，窗框和窗台从洞口与墙面的关系派生；改窗台标高时核对墙洞、窗框、关联图面及门窗清单。结构分析线、面和构件关系可按项目使用，从与建筑实体相同的参数和身份生成。使用当前承托标高、净空或外皮作为约束前先核实设计意图。
+Model dependencies as named attachment conditions. An attached item identifies its host, feature, station or face, local frame and offset. Keep a design parameter and its dependent outputs independently identifiable. Declare which interface is held when a dimension changes. Recompute joints, penetrations, pads, fasteners, trim, clearances and adjacent components when their declared references move. Review a design change that invalidates a constraint before publishing it.
+
+For new work, derive components, axes and attachments from the project design inputs. Assign an independent ID at creation. For rebuilds, apply these same rules to measured inputs. The same generation and validation route serves both.
+
+### Generate a member with an attached part
+
+Start a definition in the active project. Give the physical member a stable ID, for example B-014. Use the component register to locate its axis, section frame, editable parameters and dependent features. Build native Grasshopper components with gh_build_graph, or use gh_mutate_graph on the existing definition. Discover actual component types and ports. Connect the axis and section inputs to the geometry operation. Drive the dependent part from the member's named face or plane, its station and its local offset. Keep the member and the attached part independently identifiable.
+
+If a particular family needs code, write it inside the editable project definition using the supported Grasshopper script component. The example below is a geometry fragment after validation. The local plane at A has X along width, Y along depth, and Z along the A-to-B member axis. Here the reference is the top face, so the section occupies Y in [-depth, 0]. Pad placement uses that same reference. The separate analytical axis comes from the editable axis input. The example assumes a non-degenerate straight member and valid positive dimensions.
+
+    var member = new Box(frameAtA,
+        new Interval(-width / 2, width / 2),
+        new Interval(-depth, 0),
+        new Interval(0, memberLength)).ToBrep();
+    var bearingAtStation = frameAtA.PointAt(0, -depth, station);
+    var memberPieceId = componentId + "/body";
+    var padPieceId = padComponentId + "/body";
+
+In this example changing depth keeps the top face fixed and moves the bottom bearing position. Confirm this hold and the pad's attachment direction in the actual project. Output the current geometry, stable piece IDs, physical component IDs, applicable continuous axes and junction evidence. Re-solve and read back the member, dependent pieces and held face.
+
+Publish verified outputs via gh_apply_outputs with the current Rhino and Grasshopper identities and verified output bindings. Its component_id argument identifies one published piece. Here is one illustrative entry in outputs after verifying the current solution and the real instance and branch. Supply the bound rhino_target and current document IDs on the enclosing tool call.
+
+    {"component_id": "B-014/body", "instance_id": "22222222-2222-4222-8222-222222222222",
+     "output_index": 0, "branch": [0], "item_index": 0}
+
+Save using gh_save_document and save_rhino_document. Persist the project inputs and generation rules in the GH definition.

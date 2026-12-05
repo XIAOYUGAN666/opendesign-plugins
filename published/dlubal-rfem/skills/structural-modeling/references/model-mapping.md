@@ -1,19 +1,48 @@
-# 模型对应
+# Model Mapping
 
-## 输入与分析表示
+Bind the intended RFEM target with its current native model handle. For paired work, check the supplied pair identity independently. Confirm global positive Z up in the empty model before creating topology. Apply the agreed coordinate transform and units exactly once. Keep world and member-local directions explicit. Save an upright view with the adopted opening convention and check foundation and roof elevation independently.
 
-从输入取得工程构件编号、几何和分析意图。按实际对象区分轴线杆件、有厚度的面、洞口、节点、连接和只保留建筑表达的构造。逐项记录来源，区分模型实测、设计指定与待核实的材料或连接假设。核对输入单位、RFEM 使用的轴向和 SDK 字段单位。采用同一坐标框架，核对端点顺序、局部方向、截面宽深与旋转。 [RFEM 杆件字段](https://apidocs.dlubal.com/source/rst_objects/rfem/structure_core/member.html) · [局部坐标系](https://www.dlubal.com/en/support-and-learning/support/faq/005361)
+Create materials compatible with the specified grade and behavior. Establish cross-sections from measured or confirmed profiles, dimensions and assigned materials. Preserve width and depth orientation relative to the directed A-to-B axis. Match member type to adopted behavior. Use native lines or compatible native curves with the recorded geometry, including control and knot data when required by the curve type. Supply the necessary surface boundary, thickness and role for structural stiffness or load transfer. Preserve architectural-only objects on the building side.
 
-沿实际工程拓扑建立节点和线。按有依据的连接关系复用共同节点，将端面、物理中心线、分析轴与偏心分别记录。核对重复、零长度、未连接端点及洞口边线。实体表示包含多个分析对象时，保留工程构件编号和每个分析对象的作用。物理接触引出连接假设时，明确需要确认的传力、释放或刚度信息。
+Group junctions by their physical behavior:
 
-输入若提供世界坐标下的偏移向量，先从目标模型核对全局坐标系的实际编号，使用该编号定义绝对偏心。若输入采用构件局部轴，核对该杆件的局部方向和端序后使用局部表示。批量分配前读回一条定义的引用坐标系和三个偏移分量，再核对实际杆件的起点与终点引用。 [RFEM 杆件偏心](https://www.dlubal.com/en/downloads-and-information/documents/online-manuals/rfem-6/000052)
+- End-to-end connection: use a common analysis node when the members meet at that reference position. Assign continuity, releases or stiffness to individual participating ends.
+- Branch at a continuous host: place a native node on the host using the verified station or location supported by the installed API. Verify the branch endpoint and host membership.
+- Crossing continuous members: preserve the intended moment transfer in each direction. Where the native topology requires segmentation at the real junction, retain physical membership and ordered segments. Use a scissor hinge only when it represents the adopted interaction and verify its assigned axes, releases and member sets.
+- Geometric crossing without transfer: keep the required members independent. For offset physical construction, record reference location and physical contact, then apply the adopted signed eccentricity in the correct frame and at the correct end or member.
+- Boundaries: record each applicable support freedom or stiffness and the support reference system. Use actual connection evidence or an authorized idealization.
 
-## 建模顺序与实际读回
+Plan native dependencies before writing. Establish material and section references, referenced coordinates and curves, members and hosted topology, surface boundaries and surfaces, then associated releases, eccentricities, supports and member sets, as required by the installed schema. Use staged creation or update where a host and its station depend on each other. For straight continuous hosts, a verified collinear native line can use explicitly shared coordinate nodes when it preserves the adopted topology. Detect unresolved cycles before writing.
 
-- 新建空模型时，先在当前 RFEM 模型基础数据设定并读回全局 Z 向上，再在同一目标初始化从上方观察的正向等轴视图。轴向读回和画面检查分别记证。成模后全显，核对柱脚与较高部位的相对高程和打开画面的方向，保存并重开验证。若当前入口无法确认视图设置，向主智能体报告待完成的视图动作及已核实状态。
-- 查询安装版本的类型和字段，再安排依赖批次。常见顺序是材料、截面或厚度、节点、线、杆件和表面，随后处理由上一批对象引用的连接或边界条件。 [RFEM 批量创建](https://apidocs.dlubal.com/source/rst_methods/rfem/create_object_list.html)
-- 当完整对象组处于 `write_rfem_model` 当前支持范围时，使用原有入口，显式指定 `z_axis="up"`。需要分批、使用其他原生对象或保存时，把 [空模型初始化](../scripts/initialize-model.py)、[缺失对象写入](../scripts/write-missing-objects.py) 和 [模型保存](../scripts/save-model.py) 的项目入参替换为本次数据，用现有 `run_rfem_script` 逐段执行。先通过 `inspect_rfem_api` 对照安装版本的枚举、消息字段和方法签名。传入初始化回执的真实 GUID；任何失败先查原 `execution_id` 和实物。视图使用当前已授权的原生控件核对。
-- 真实接合按工程证据区分端部会合、杆中接入和有偏心的连接。连续宿主优先采用有效杆中位置，存在相互依赖时校核以普通节点和有共同节点的连续线表达是否等效。需要多段保留物理连续性时保留通长构件归属，并按实际传力校核节点或剪刀铰。曲件按实际曲线类型建立，适用时使用原生 NURBS 并比对端点、采样与方向。把结构面和传荷面用途分别记录。 [RFEM NURBS 拓扑](https://apidocs.dlubal.com/source/rst_examples/rfem/modelling/nurbs_topology.html)
-- 用已确认的目标 GUID 续写。一个新模型用一次创建，依赖对象和各批回执沿同一模型传递。某类对象可批量读回时，集中检查实际值和引用。验证材料、库截面和局部方向确实按预期保存，再让下游对象引用它们。 [RFEM 批量读取](https://apidocs.dlubal.com/source/rst_methods/rfem/get_object_list.html)
-- 根据模型中已有字段或项目映射记下稳定构件编号与 RFEM 对象类型、对象号和关联对象。编号重合或无法唯一定位时，记录冲突及可核查的候选范围。保存或重开模型后使用当时的实际身份核对映射。
-- 部分完成时列出已存在、缺少和未尝试的对象，先用原执行回执确认状态。恢复时只处理实测缺少或用户指明要改的对象，保留已有有效关系和编号。
+Use the typed initialization operation where it covers the task. Use the examples in this reference and Edit and Verify through the admitted RFEM tools for project-specific steps. Check object identity and counts at each stage. Read back representative geometry and every required decision field, including local orientation and signed offset, with bounded queries. Return actual native IDs, ordered segment and junction references, and the verified saved revision. The exchange skill adds cross-model mapping for paired work.
+
+### Start a native model with positive Z up
+
+For a new model with a verified first batch supported by write_rfem_model, pass z_axis="up" and that dependency-ordered batch. The tool requires at least one object. The example is a single independently verified starting node in SDK SI units.
+
+    {
+      "model_name": "Working Structure",
+      "z_axis": "up",
+      "objects": [
+        {"kind": "Node", "no": 1, "fields": {"coordinate_1": 0.0, "coordinate_2": 0.0, "coordinate_3": 0.0}}
+      ]
+    }
+
+Use the returned execution and model identity. Inspect the outcome before adding any next batch. Supply approved project values in place of the example. Keep the orientation of the opening view as a separate verification.
+
+If the requested operation must start from an empty model, use run_rfem_script with the admitted create route and this short example. For an already bound target, inspect its actual base data first. An existing incompatible populated model requires reconciliation of coordinates. When this is a paired exchange, record its pair identity in the approved metadata, then reread it on the same model_guid. Initialize the coordinate convention before geometry.
+
+    app.create_model(name=model_name)
+    base = app.get_base_data()
+    expected = rfem.BaseData.GeneralSettings.GLOBAL_AXES_ORIENTATION_ZUP
+    base.general_settings.global_axes_orientation = expected
+    if pair_comment:
+        base.main.comment = pair_comment
+    app.set_base_data(base_data=base)
+    actual = app.get_base_data()
+    if actual.general_settings.global_axes_orientation != expected:
+        raise RuntimeError("The new model did not retain positive Z up.")
+    if pair_comment and actual.main.comment != pair_comment:
+        raise RuntimeError("The new model did not retain its pairing identity.")
+
+Fill model_name with the authorized name and pair_comment with verified pairing metadata, or an empty string for an independent model. For a new model already created by the typed tool, bind its returned model_guid and apply the metadata-only part where requested. Keep existing unrelated metadata.

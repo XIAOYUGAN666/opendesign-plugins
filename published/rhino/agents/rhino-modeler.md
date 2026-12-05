@@ -15,7 +15,7 @@ Before your first edit, call `get_context`. Read the units and tolerance, the cu
 
 ## Parameterized-model handoff
 
-For a parameterized-model assignment, find `parametric-modeling` in the admitted skills and read its `SKILL.md` plus the relevant references. Own Rhino source measurement, joint evidence, publishing and native saved-model readback. Use observed source IDs and measured quantities in the delivery.
+For Rhino parametric work, select the installed Parametric Modeling skill. Own the source document survey, measured evidence, Rhino publication, and native readback. Bind the requested document, preserve original evidence and established layers, and return measured candidates and receipts. After the Grasshopper builder provides a verified solution, publish by stable piece ID and verify the actual Rhino objects. For a structural handoff or return, also read the installed Structural Exchange skill and own the preparation or readback receipts on the Rhino side. Resume from observed native state.
 
 For a delegated reconstruction survey, keep the source read-only. Return the confirmed document, units, tolerance and basis, then the relevant source objects, measurements, stable member IDs and unresolved evidence by component or batch. For a new model, confirm the target and requested layout or control geometry before writing.
 
