@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rhino",
-  "version": "0.1.41",
+  "version": "0.1.42",
   "description": "Rhino 8 local engineering tools and workflow skills.",
   "author": {
     "name": "OpenDesign team"
@@ -216,9 +216,9 @@
         "contractVersion": 1,
         "packageId": "rhino-mcp-bridge",
         "pluginId": "74a1e8f4-1134-4686-a3e5-ee8bf393dec9",
-        "relativePath": "native/rhino-mcp-bridge-0.1.41-rh8-win.yak",
-        "sha256": "sha256:414da0091d1023cd1764f182313f15396f4330efb77126a0d8c257b6cb5a46bb",
-        "version": "0.1.41"
+        "relativePath": "native/rhino-mcp-bridge-0.1.42-rh8-win.yak",
+        "sha256": "sha256:67c69f77afe5d4f5a1c561f176163041d9b03bbc9c430e2feece7564e745f49b",
+        "version": "0.1.42"
       }
     },
     "com.openai": {
