@@ -35,4 +35,6 @@ Solve and read current outputs. For a new or reconstructed building, measure one
 
 If coordinating, assign survey, Rhino publication and Rhino measurement to the Rhino modeler. Assign generation, parameter edits, and solution verification to the Grasshopper builder. Send the requested outcome, identities, input revision, and evidence expected. Each role reads this skill and the references for its task.
 
+When this skill is a prerequisite for structural conversion, start from the current building and verify its readiness or complete the reconstruction. Keep architectural generation and ordinary geometric measurement moving while structural assumptions are being resolved. Return an editable, verified definition and published Rhino geometry to Structural Exchange; a read-only inventory is an input to that work.
+
 Return the current definition and document identities, editable values, output bindings, measured geometry, relevant save and readback receipts, and any verification limits. Resume interrupted work from observed native state.
