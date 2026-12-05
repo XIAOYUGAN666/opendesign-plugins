@@ -47,3 +47,22 @@ def test_open_forwards_the_exact_selected_file(monkeypatch, name, extension):
     assert command == name
     assert parameters == {"rhino_document_id": 42, "file_path": path}
     validate_command(command, parameters)
+
+
+def test_gh_save_redeems_a_local_target_before_dispatch(monkeypatch):
+    connection = Mock()
+    monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
+    ticket = "workspace-file://127.0.0.1:12345/27619135-a21e-4bd9-ad98-8534f77684f6"
+    target = "D:/Project/工作模型.gh"
+    client = Mock()
+    client.__enter__ = Mock(return_value=client)
+    client.__exit__ = Mock(return_value=None)
+    client.post.return_value.json.return_value = {
+        "jsonrpc": "2.0", "id": 1, "result": {"contents": [{"uri": ticket, "text": target}]},
+    }
+    monkeypatch.setattr("httpx.Client", Mock(return_value=client))
+
+    tools.gh_save_document(None, "2ed91f73-49ac-4acb-af73-26f5e696d645", ticket)
+
+    assert connection.send_command.call_args.args[1]["file_path"] == target
+    assert client.post.call_args.args[0] == "http://127.0.0.1:12345/workspace-files"

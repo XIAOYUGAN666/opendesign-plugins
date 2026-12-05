@@ -581,6 +581,7 @@ name = "rhino-mcp-connector"
 version = "0.1.41"
 source = { editable = "." }
 dependencies = [
+    { name = "httpx" },
     { name = "jsonschema" },
     { name = "mcp" },
     { name = "pydantic" },
@@ -593,7 +594,6 @@ dependencies = [
 test = [
     { name = "build" },
     { name = "cryptography" },
-    { name = "httpx" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -612,7 +612,7 @@ build = [
 requires-dist = [
     { name = "build", marker = "extra == 'test'", specifier = ">=1,<2" },
     { name = "cryptography", marker = "extra == 'test'", specifier = "==50.0.1" },
-    { name = "httpx", marker = "extra == 'test'", specifier = ">=0.28,<1" },
+    { name = "httpx", specifier = ">=0.28,<1" },
     { name = "jsonschema", specifier = ">=4.23,<5" },
     { name = "mcp", specifier = "==2.2.0" },
     { name = "mypy", marker = "extra == 'test'", specifier = ">=1.15,<2" },

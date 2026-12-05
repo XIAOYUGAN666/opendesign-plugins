@@ -5330,7 +5330,7 @@
     },
     {
       "name": "gh_open_document",
-      "description": "Read the exact user-selected .gh file and activate it in Grasshopper.\n\n    Use the active Rhino document ID from get_context. A loaded definition\n    of the same file with unsaved changes is preserved. Read the new\n    definition identity and solve before depending on its outputs.\n    ",
+      "description": "Read an exact user-selected .gh or /workspace/ file into Grasshopper.\n\n    Use the active Rhino document ID from get_context. A loaded definition\n    of the same file with unsaved changes is preserved. Read the new\n    definition identity and solve before depending on its outputs.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
@@ -5483,7 +5483,7 @@
     },
     {
       "name": "gh_save_document",
-      "description": "Save the active editable Grasshopper definition.\n\n    Use its ID from gh_get_document_info. Omit file_path to save its current\n    file or give the exact .gh path selected by the user for the first save\n    or Save As. An existing different file is preserved.\n    ",
+      "description": "Save the active editable Grasshopper definition.\n\n    Use its ID from gh_get_document_info. Omit file_path to save its current\n    file. For a first save or Save As, use /workspace/<name>.gh in the bound\n    project or an explicitly selected path. An existing different file is preserved.\n    ",
       "inputSchema": {
         "properties": {
           "gh_document_id": {
@@ -6672,7 +6672,7 @@
     },
     {
       "name": "open_rhino_document",
-      "description": "Activate the exact user-selected .3dm file in Rhino.\n\n    Pass the current document identity from get_context before switching.\n    Unsaved changes stop the switch. opened_from_disk indicates whether\n    there was a new read rather than activation of an already loaded file.\n    ",
+      "description": "Activate the exact user-selected .3dm file or a /workspace/ file in Rhino.\n\n    Pass the current document identity from get_context before switching.\n    Unsaved changes stop the switch. opened_from_disk indicates whether\n    there was a new read rather than activation of an already loaded file.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
@@ -7107,7 +7107,7 @@
     },
     {
       "name": "save_rhino_document",
-      "description": "Save the current Rhino document identified by get_context.\n\n    Omit file_path to save the current file. For an untitled document or Save\n    As, give the exact .3dm path selected by the user. An existing different\n    file is preserved. The response contains the file name, not its path.\n    ",
+      "description": "Save the current Rhino document identified by get_context.\n\n    Omit file_path to save the current file. For an untitled document or Save\n    As, use /workspace/<name>.3dm within the bound project or the exact .3dm\n    path explicitly selected by the user. An existing different\n    file is preserved. The response contains the file name, not its path.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
