@@ -26,7 +26,7 @@ def test_public_builder_accepts_explicit_plugin_root():
     assert "--release-sequence" in result.stdout
 
 
-def test_stages_structural_modeling_skill_resources_and_role(tmp_path, monkeypatch):
+def test_stages_modeling_and_exchange_markdown_with_rfem_role(tmp_path, monkeypatch):
     root = build_plugin.ROOT.parent
     lock = json.loads((build_plugin.ROOT / "packaging/runtime-lock.json").read_bytes())
     monkeypatch.setattr(build_plugin, "create_lock", lambda: lock)
@@ -39,15 +39,26 @@ def test_stages_structural_modeling_skill_resources_and_role(tmp_path, monkeypat
 
     staged = build_plugin.stage(root, tmp_path / "out", tmp_path / "cache")
 
-    skill = Path("skills/structural-modeling")
-    paths = (
-        skill / "SKILL.md",
-        skill / "references/model-mapping.md",
-        skill / "references/model-changes.md",
-        Path("agents/rfem-analyst.md"),
-    )
-    for path in paths:
-        assert (staged / path).read_bytes() == (root / path).read_bytes()
+    skills = {
+        "structural-modeling": {"model-mapping.md", "edit-and-verify.md"},
+        "building-exchange": {"accept-building-handoff.md", "model-changes.md"},
+    }
+    for name, references in skills.items():
+        directory = Path("skills") / name
+        expected = {Path("SKILL.md"), *(Path("references") / f for f in references)}
+        staged_skill = staged / directory
+        assert {
+            path.relative_to(staged_skill)
+            for path in staged_skill.rglob("*")
+            if path.is_file()
+        } == expected
+        for path in expected:
+            assert (staged_skill / path).read_bytes() == (
+                root / directory / path
+            ).read_bytes()
+
+    role = Path("agents/rfem-analyst.md")
+    assert (staged / role).read_bytes() == (root / role).read_bytes()
 
 
 def test_public_provider_builder_preserves_safe_parent_error_without_traceback():
