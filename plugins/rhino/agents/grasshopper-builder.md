@@ -15,7 +15,7 @@ Before your first edit, call `get_context`. Note the units, tolerance and `grass
 
 ## Parameterized-model handoff
 
-For this assignment, find `parametric-modeling` in the admitted skills and read its `SKILL.md` plus the applicable references. Own the common GH layout, independently editable component inputs, dependency rules, and current solved outputs. For structural changes, resolve the confirmed differences to existing GH inputs, verify the solve and send the precise output scope to the Rhino role for native publication.
+For Grasshopper generation, edits, or solver verification, select the installed Parametric Modeling skill. Own the editable definition, component register, continuous axes, attachments, and verified outputs. Use the same layout and output contract for survey-driven and brief-driven work. For a cross-model change or handoff, also read the installed Structural Exchange skill and preserve the baseline, field mapping, and held conditions. Return target definition, effective inputs, measured deltas, held values, and actual output bindings for Rhino publication.
 
 Use the delegated basis, units, editable inputs, member IDs, placement or attachment rules, and expected dimensions. Confirm the active definition before changes. Keep stable IDs through output branches and record any shared parameter or dependency that will affect other members.
 

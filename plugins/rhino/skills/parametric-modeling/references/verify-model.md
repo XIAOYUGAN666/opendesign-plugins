@@ -1,7 +1,7 @@
-# 模型验证
+# Verify Model
 
-1. **定位**：把当前 Rhino 文档、GH 定义、构件 ID 和本次求解结果对应起来。核对单位、公差、目标写入范围及当轮实际工具权限。
-2. **求解和真实对象**：查看 GH 求解告警与真实输出。全量核对编号、构件生成输入、输出件、适用轴线及所属关系。发布前重新检查当前 GH 定义及实际求解输出，发布后按 Rhino 对象 ID 读回尺寸、数量和属性。按适用项目检验弯件方向、接合、剖面、图面及分析表示。预览和视口截图用于视觉检查，保存验收使用目标文档的真实对象。
-3. **保存与重开**：分别确认 Rhino 与 GH 保存结果、同一版本及已声明依赖。重建任务关闭原件后，验证用交付定义和项目依赖求解及写入。
-4. **改参与重复应用**：记录旧值、新值、保持项、预计影响。依次确认实际 GH 输入与输出、Rhino 更新与量测。相同变更已达到目标时记录一致，核对重复应用后的对象数量和身份。
-5. **失败与部分完成**：确认是未知写入、目标错配、参数缺失还是几何或保存失败。先读回执行回执和实际对象。报告已确认、待处理和证据不足的范围，再决定续派。
+Check unique component and piece IDs, geometry validity, register coverage, target layer assignment, axis ownership and continuity, attachment consistency, and connected load paths where required. Preserve intentional open ends. Test non-structural parts as well as primary members.
+
+Select one independent dimensional edit and one edit with declared dependents. Record the effective input, measured piece identities, coordinates, dimensions, orientation, and affected and unchanged outputs. Check a curved path or rotated cross-section when applicable. Compare points, curves and measured extents in the correct frame; a geometry checksum is supplementary evidence.
+
+Re-solve before publishing. Confirm target Rhino and Grasshopper document IDs, current output ports and piece IDs. Use the admitted GH output application route with explicit target binding, or an admitted project script that preserves the same update semantics. After publishing, verify actual Rhino objects, layer and identity. Save and reopen the native definition and Rhino document and verify that the solution and identifiers can be reproduced. For retries, read the actual saved and open states, resume the incomplete stage, and avoid duplicate pieces.

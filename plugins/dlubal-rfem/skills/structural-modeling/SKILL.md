@@ -1,29 +1,33 @@
 ---
 name: structural-modeling
-description: 在 Dlubal RFEM 中创建或修改结构模型、核对实际构件及引用，或读回实际结构变更以便与其他设计模型同步时使用。
+description: Create, edit, inspect, save, and verify an editable native Dlubal RFEM model from confirmed analytical inputs or an existing RFEM model. Use for native materials, sections, nodes, lines, members, surfaces, releases, eccentricities, and supports.
 metadata:
-  display-name: 结构建模
+  display-name: Structural Modeling
 ---
 
-# 结构建模
+# Structural Modeling
 
-先确认用户要新建结构模型、编辑已打开的模型，还是读回并比较已经发生的编辑。输入可来自构件表、设计尺寸、分析表示或 RFEM 当前模型。明确本轮的构件范围、目标、用户授权的修改和需要交付的读回。联动建模时保留输入中已有的工程构件编号和设计基准。
+RFEM owns its analytical objects and current native model state. Bind the intended RFEM target and use the installed SDK conventions. A new independent RFEM model can use confirmed analytical inputs without a building pair.
 
-## 读取适用指引
+## Start with the task
 
-- 创建结构对象或核对已有对象关系时，读 [模型对应](references/model-mapping.md)。
-- 编辑已打开的模型、保存重开或准备变更回传时，读 [模型变更](references/model-changes.md)。
+| Task | First action | Read |
+| --- | --- | --- |
+| Build a native structural model | Verify units, global frame, section directions and confirmed modeling decisions | [Model Mapping](references/model-mapping.md) |
+| Modify or inspect an open RFEM model | Bind the current native model, scope, and actual objects and dependents | [Edit and Verify](references/edit-and-verify.md) |
+| Save, reopen, or verify a result | Read actual fields and target identity before declaring the result | [Edit and Verify](references/edit-and-verify.md) |
+| Consume a building handoff or return mapped physical differences | Select the installed RFEM skill building-exchange for the exchange part | The other skill specifies its own input and receipts |
 
-## 交给 RFEM 角色
+## Establish inputs
 
-向 `rfem-analyst` 提供已确认的目标、工程构件编号、适用指引及预期读回。已有模型使用实际文件身份和当前模型 GUID。新建时从创建回执取得 GUID，用同一目标续接所有批次。模型名称、坐标系、单位及需要保持的参照一并传达。工程输入存在未确认项时，区分已可执行的建模部分和依赖确认的部分。
+Confirm the target, admitted tools, and installed API. Determine the applicable material, section, member type, support and surface behavior. Resolve joint geometry, load transfer, releases and eccentricity separately. Use project evidence or an authorized idealization. Group questions about missing terms that change a modeling decision. Prepare independent inputs while waiting. Write only confirmed fields for the affected scope.
 
-1. **新建。** 空模型先设定并读回全局 Z 向上，初始化正向等轴视图。随后按依赖创建材料、截面或厚度、节点、线、杆件或表面。根据输入提供的连接、偏心和边界条件建立相应对象，并核对实际引用。把 Rhino 等外部软件提供的物理实体、轴线和分析关系分开解释。
-2. **编辑。** 读回目标对象和共享引用，确认实际改动范围。按照用户请求在当前选定的原生模型中编辑、读回并保存。单独给出目标或操作范围时按该范围执行。
-3. **读回。** 从当前模型取得实际对象和字段，和已确认的基准比较。记录新增、变化、保持和待核实的对象。用户在 RFEM 自己修改后，使用保存或重新打开后的实测值开展同样的核对。
+## Write and check each change
 
-## 交接结果
+Set and verify global positive Z up on a new empty model before geometry. Check the upright opening view separately. Build or update native objects in their actual dependency order. Use write_rfem_model for a supported new-model task. Follow the initialization example in [Model Mapping](references/model-mapping.md) and the read, guarded write and save examples in [Edit and Verify](references/edit-and-verify.md) where the admitted script route is needed. After an uncertain operation, read its execution and actual model state before retrying.
 
-要求角色返回目标身份、执行与保存状态、相关构件编号和实际 RFEM 对象号、已确认的引用、量值和单位，以及遗漏或未完成的范围。需要跨软件联动时，主智能体依据工程构件编号把已核实的新旧值、方向和固定基准交给下游角色。两侧都核对实际文件后，再更新共同基准。
+Read actual object fields, especially coordinates, dimensions, section orientation, hosted topology, releases, supports and signed offsets in their reported frames. Save and reopen or read back the native target as requested. Test a held condition when an edit has shared dependents.
 
-遇到超时或部分写入时，先按原执行 ID 读取回执。确认 RFEM 已保留的对象和缺失依赖后，从已核实状态继续。计算或结果读取按用户给出的任务范围和该软件已有流程处理。
+## Coordinate and hand off
+
+If coordinating, give the RFEM analyst the target, confirmed input revision, authorized scope and receipts expected. The analyst reads this skill, binds the actual target, chooses the native methods, and returns object identities, modeling decisions, measured fields, and save and readback receipts. Calculation, result interpretation and design optimization have their own requested scope.

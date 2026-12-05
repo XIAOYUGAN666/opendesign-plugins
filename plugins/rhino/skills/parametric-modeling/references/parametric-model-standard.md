@@ -1,19 +1,24 @@
-# 参数化模型标准
+# Parametric Model Standard
 
-- **输入与基准**：集中可编辑参数。记录单位、世界及局部坐标、原点、控制线/面、轴网或标高。区分实例值与共享定义，标明必须保持的建筑条件和从它们派生的量。
-- **稳定身份**：每项工程对象有稳定 ID 和可读名称或编号。GH 数据树分支用于组织输出；把身份附在构件数据及 Rhino 对象属性。记录一个构件与多种几何表示的对应，重建后用真实对象读回定位。
-- **定义和输出**：GH 保存可再生成的输入与依赖，输出实际实体所需几何；Rhino 文件保存生成的可定位对象、必要的属性及表达。记录各输出端口、类型、所属构件及文件依赖。
-- **需要分析时**：每根承重物理杆件生成一条连续、有方向的轴线，发布到 Rhino 的「结构轴线」层并绑定工程构件 ID。杆中接合记录端部或从 A 端起的里程，保留物理杆件连续性。板墙记录适用参考面、厚度和边界。结构节点由后续分析建模从接合与边界条件确定。单独记录建筑基准、分析线和实体重心或边界的相对关系。
+Use four consistent canvas groups:
 
-两种入口采用相同的 Grasshopper 画布分组与输出命名。
+1. **Project & References** — units, origin, grid, levels, document pairing, intent, tolerance and base parameters.
+2. **Find & Edit** — component and joint selection by persistent ID, effective values and source, typed individual overrides, attachment controls and the affected dependency list.
+3. **Generate Geometry & Axes** — legible family branches for solids, continuous structural axes, reference surfaces and joints. Show a labeled path from controls to generated parts. Report invalid dependency cycles or incompatible values.
+4. **Preview, Check & Publish** — validated geometry, stable piece IDs, component IDs, continuous axes, reference surfaces, handoff records, and revision. Show the affected objects, validation status, and publication readiness.
 
-| 画布分组 | 使用方式 |
-| --- | --- |
-| 01 项目与基准 | 读取单位、公差、世界原点、楼层、轴网及各分区共享基准，识别保持条件。 |
-| 02 查找与改参 | 按分类、工程构件编号和接合编号检索。显示选中对象的当前量值、来源、局部方向及依赖。族参数与单件覆盖分别可编辑，组和参数以工程含义命名。 |
-| 03 实体与轴线生成 | 显示各族的共享规则、构件实例生成及接合和配件依赖。每个物理件有可定位的生成输入与输出。接合、孔位、配件和承托从共享基准派生。 |
-| 04 预览、核验与更新 | 对照当前几何、轴线、版本、缺失、告警与应保持条件。Rhino 发布后查对象号并量测，重开验证双方状态。 |
+The register links each physical component to its names and family, applicable design and geometry inputs, source evidence, pieces, axis, material, layer and attachment references. Key data by IDs. Use data tree branches to group related outputs; join records by ID. Persist the generation inputs and editable controls in the native Grasshopper definition. Keep actual dimensional units visible.
 
-工程数据区分别输出几何实体、几何件 ID、所属工程构件 ID、连续轴线和适用参考面、软件交接数据及其版本。GH 路径和 Rhino 对象 GUID 用于定位，跨软件配对使用稳定的工程构件和接合编号。重开原件和新建模型后，两者的构件检索、改参位置和输出含义保持一致。
+Define a canonical A-to-B orientation and local width and depth directions for every structural axis. Preserve type and stations on a continuous physical member. Record which neighboring components meet the axis at an end or station. Publish axes separately on Structural Axes or the established equivalent layer with the same semantic role. Physical members remain continuous at intermediate joints. The analytical model owns node objects.
 
-例如梁的顶面是承托基准时，变更梁高并保持梁顶，再核对梁底、斜撑端点、净空、附属表达及分析偏置。若项目目标改为中心轴定位，则遵循该项目的对齐要求。
+Assign component IDs once in the persistent register, for example B-014 for a beam and J-019 for a junction. Group labels and names may change without renumbering. Derive geometry piece IDs from the component ID and its persistent output role, for example B-014/body. For repeated pieces, use a saved instance key. Preserve established identity when geometry changes. Record any deliberate split, merge or retirement. Use the piece ID when publishing an individual object and store the physical component ID separately as object metadata. Preserve conventional layers and appearance on the generated building.
+
+Use stable document pairing and source revision. A Rhino preview may reflect an unsaved solution. Mark a building ready for exchange only after validating the current Grasshopper solution, publishing the intended result, and reading the native targets back.
+
+## Component register header
+
+Use this header when a project needs a component register. Keep generation inputs in the native Grasshopper definition.
+
+~~~csv
+component_id,name,family,layer,material_ref,axis_ref,section_ref,frame_ref,parameter_ref,attachment_ref,geometry_piece_refs,source_evidence_ref
+~~~
