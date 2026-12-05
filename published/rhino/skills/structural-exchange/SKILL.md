@@ -1,6 +1,6 @@
 ---
 name: structural-exchange
-description: Prepare a verified structural handoff from a Rhino and Grasshopper building, or apply measured changes from the paired structural model to its editable building parameters.
+description: Convert an open Rhino building for structural modeling by verifying or rebuilding its editable Grasshopper definition and preparing the building handoff. Also use to apply measured changes from a paired structural model.
 metadata:
   display-name: Structural Exchange
 ---
@@ -31,3 +31,7 @@ Accept a verified mapping or changes from the paired RFEM target and compare wit
 ## Coordinate and hand off
 
 If coordinating a forward exchange, pass the verified building data to the RFEM Building Exchange skill when the user requests a structural model. For a return, ask that skill for actual measured changes and retain the baseline identity. Pass only confirmed records and evidence across roles in complete, checked batches. Report the pair, revisions, received and applied IDs, affected and held values, and remaining questions. Advance the common baseline after the applicable native save and readback receipts agree.
+
+For a request to turn an open Rhino building into a structural model, first delegate building readiness to the Rhino modeler. A document summary, screenshot, inspection, or architectural file alone does not establish readiness. If the editable definition is absent or incomplete, have the Rhino modeler and Grasshopper builder carry out Parametric Modeling and obtain a generation and publication receipt. If the pair is already conforming, obtain the same readiness evidence from readback. Follow with the building handoff and ask the RFEM analyst to review its engineering inputs.
+
+Use the role receipts to isolate questions that actually block the affected scope. Continue modeling and measuring independent scopes before asking. For material, connection or support decisions, ask only after the roles have returned the affected IDs or construction families, the available evidence and the specific engineering choice. Resume that scope with the same roles and source revision after the answer. A coordinating agent delegates engineering scripts to the relevant role and preserves the existing tool's approval path.
