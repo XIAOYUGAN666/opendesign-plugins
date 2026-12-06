@@ -26,20 +26,24 @@ internal sealed class BridgeServer : IDisposable
         "include_health",
         "session",
         "target",
+        "request_id",
     };
 
     private readonly object _gate = new();
-    private readonly SemaphoreSlim _commandGate = new(1, 1);
+    private readonly SemaphoreSlim _commandGate;
     private sealed record LeaseBinding(
         BridgeLease Lease,
-        Func<string, string, bool, bool, string, BridgeCommandTarget, CancellationToken, Task<byte[]>> Execute,
+        Func<string, string, bool, bool, string, BridgeCommandTarget?, CancellationToken, Task<byte[]>> Execute,
         Action<string>? Disconnected
-    );
+    )
+    {
+        internal (Guid Request, byte[] Reply)? LastReply;
+    }
 
     private readonly CancellationTokenSource _shutdown = new();
-    private LeaseBinding? _binding;
+    private readonly Dictionary<ulong, LeaseBinding> _bindings = new();
     private TcpListener? _listener;
-    private readonly HashSet<TcpClient> _clients = new();
+    private readonly Dictionary<TcpClient, LeaseBinding?> _clients = new();
     private readonly Dictionary<TcpClient, ClientActivity> _clientActivity = new();
     private readonly ClientActivity _listenerActivity = new();
     private sealed class ClientActivity
@@ -77,7 +81,9 @@ internal sealed class BridgeServer : IDisposable
     private int _started;
     private int _disposed;
 
-    internal BridgeServer() { }
+    internal BridgeServer() : this(new SemaphoreSlim(1, 1)) { }
+
+    internal BridgeServer(SemaphoreSlim commandGate) => _commandGate = commandGate;
 
     public BridgeServer(
         BridgeLease lease,
@@ -90,14 +96,14 @@ internal sealed class BridgeServer : IDisposable
         BridgeLease lease,
         Func<string, string, bool, bool, string, CancellationToken, Task<byte[]>> executor,
         Action<string>? connectionClosed
-    )
+    ) : this()
     {
         BindLease(lease, (type, parameters, delta, health, owner, _, token) =>
             executor(type, parameters, delta, health, owner, token), connectionClosed);
     }
 
     internal void BindLease(
-        BridgeLease lease, Func<string, string, bool, bool, string, BridgeCommandTarget, CancellationToken, Task<byte[]>> executor,
+        BridgeLease lease, Func<string, string, bool, bool, string, BridgeCommandTarget?, CancellationToken, Task<byte[]>> executor,
         Action<string>? connectionClosed
     )
     {
@@ -115,8 +121,7 @@ internal sealed class BridgeServer : IDisposable
         lock (_gate)
         {
             if (_disposed != 0) throw new ObjectDisposedException(nameof(BridgeServer));
-            if (_binding is not null) throw new InvalidOperationException("A Bridge lease is already active.");
-            _binding = new LeaseBinding(lease, executor, connectionClosed);
+            _bindings.Add(lease.Generation, new LeaseBinding(lease, executor, connectionClosed));
         }
     }
 
@@ -125,12 +130,15 @@ internal sealed class BridgeServer : IDisposable
         TcpClient[] clients;
         lock (_gate)
         {
-            if (!ReferenceEquals(_binding?.Lease, lease))
+            if (!_bindings.TryGetValue(lease.Generation, out var binding) || !ReferenceEquals(binding.Lease, lease))
                 return;
-            _binding = null;
-            clients = _clients.ToArray();
-            _clients.Clear();
-            _clientActivity.Clear();
+            _bindings.Remove(lease.Generation);
+            clients = _clients.Where(entry => ReferenceEquals(entry.Value, binding)).Select(entry => entry.Key).ToArray();
+            foreach (var client in clients)
+            {
+                _clients.Remove(client);
+                _clientActivity.Remove(client);
+            }
         }
         CloseClients(clients);
     }
@@ -185,8 +193,8 @@ internal sealed class BridgeServer : IDisposable
         TcpClient[] clients;
         lock (_gate)
         {
-            _binding = null;
-            clients = _clients.ToArray();
+            _bindings.Clear();
+            clients = _clients.Keys.ToArray();
             _clients.Clear();
             _clientActivity.Clear();
         }
@@ -226,7 +234,6 @@ internal sealed class BridgeServer : IDisposable
             }
 
             client.NoDelay = true;
-            LeaseBinding? binding;
             lock (_gate)
             {
                 if (cancellationToken.IsCancellationRequested || Volatile.Read(ref _disposed) != 0)
@@ -235,18 +242,17 @@ internal sealed class BridgeServer : IDisposable
                     return;
                 }
 
-                _clients.Add(client);
-                binding = _binding;
+                _clients.Add(client, null);
             }
 
-            _ = Task.Run(() => HandleConnectorAsync(client, binding, cancellationToken));
+            _ = Task.Run(() => HandleConnectorAsync(client, cancellationToken));
         }
     }
 
-    private async Task HandleConnectorAsync(TcpClient client, LeaseBinding? binding, CancellationToken cancellationToken)
+    private async Task HandleConnectorAsync(TcpClient client, CancellationToken cancellationToken)
     {
         var connectionOwner = "connection:" + Guid.NewGuid().ToString("N");
-        var authenticated = false;
+        LeaseBinding? binding = null;
         var activity = new ClientActivity();
         try
         {
@@ -261,21 +267,29 @@ internal sealed class BridgeServer : IDisposable
                         stream, BridgeWire.MaxBridgeFrameSize, authenticationTimeout.Token, allowCleanEof: true
                     ).ConfigureAwait(false);
                 }
-                if (firstPayload is null || binding is null || !ReferenceEquals(Volatile.Read(ref _binding), binding)
-                    || !TryAuthenticate(firstPayload, binding.Lease))
+                if (firstPayload is not null)
+                {
+                    lock (_gate)
+                    {
+                        binding = Authenticate(firstPayload);
+                        if (binding is not null && _clients.ContainsKey(client))
+                        {
+                            _clients[client] = binding;
+                            _clientActivity.Add(client, activity);
+                        }
+                        else
+                        {
+                            binding = null;
+                        }
+                    }
+                }
+                if (binding is null)
                 {
                     await WriteAuthenticationRejectedAsync(stream, cancellationToken).ConfigureAwait(false);
                     return;
                 }
 
                 var lease = binding.Lease;
-                lock (_gate)
-                {
-                    if (!ReferenceEquals(_binding, binding))
-                        return;
-                    _clientActivity.Add(client, activity);
-                    authenticated = true;
-                }
                 await BridgeWire.WriteJsonFrameAsync(
                     stream,
                     new
@@ -315,8 +329,29 @@ internal sealed class BridgeServer : IDisposable
                         continue;
                     }
 
+                    if (TryParseRecovery(root, out var recoveredId))
+                    {
+                        byte[] reply;
+                        await _commandGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+                        try
+                        {
+                            lock (_gate)
+                                if (!_clients.ContainsKey(client))
+                                    return;
+                            reply = binding.LastReply is { } receipt && receipt.Request == recoveredId
+                                ? receipt.Reply
+                                : BridgeWire.Serialize(new { type = "lastCommandResult", found = false });
+                        }
+                        finally
+                        {
+                            _commandGate.Release();
+                        }
+                        await BridgeWire.WriteFramePayloadAsync(stream, reply, BridgeWire.MaxBridgeFrameSize,
+                            cancellationToken).ConfigureAwait(false);
+                        continue;
+                    }
                     if (!TryParseCommand(root, out var commandType, out var parametersJson, out var includeDelta,
-                        out var includeHealth, out var logicalSession, out var target))
+                        out var includeHealth, out var logicalSession, out var target, out var requestId))
                     {
                         await BridgeWire.WriteJsonFrameAsync(
                             stream,
@@ -328,56 +363,29 @@ internal sealed class BridgeServer : IDisposable
                     }
 
                     byte[] response;
+                    await _commandGate.WaitAsync(cancellationToken).ConfigureAwait(false);
                     try
                     {
-                        await _commandGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-                        byte[] result;
-                        try
+                        lock (_gate)
                         {
-                            if (!ReferenceEquals(Volatile.Read(ref _binding), binding))
+                            if (!_clients.ContainsKey(client))
                                 return;
-                            lock (_gate)
-                            {
-                                if (_clientActivity.ContainsKey(client))
-                                {
-                                    activity.LastCommand = commandType;
-                                    activity.LastCommandAt = DateTimeOffset.Now;
-                                    activity.CommandCount++;
-                                    _listenerActivity.LastCommand = activity.LastCommand;
-                                    _listenerActivity.LastCommandAt = activity.LastCommandAt;
-                                    _listenerActivity.CommandCount++;
-                                }
-                            }
-                            result = await binding.Execute(
-                                commandType, parametersJson, includeDelta, includeHealth,
-                                logicalSession is null ? connectionOwner : "session:" + logicalSession, target!,
-                                cancellationToken
-                            ).ConfigureAwait(false);
+                            activity.LastCommand = commandType;
+                            activity.LastCommandAt = DateTimeOffset.Now;
+                            activity.CommandCount++;
+                            _listenerActivity.LastCommand = activity.LastCommand;
+                            _listenerActivity.LastCommandAt = activity.LastCommandAt;
+                            _listenerActivity.CommandCount++;
                         }
-                        finally
-                        {
-                            _commandGate.Release();
-                        }
-                        using var resultDocument = BridgeWire.ParseStrictJson(result);
-                        response = BridgeWire.Serialize(
-                            new { status = "success", result = resultDocument.RootElement }
-                        );
+                        response = await ExecuteCommandAsync(binding, commandType, parametersJson, includeDelta,
+                            includeHealth, logicalSession is null ? connectionOwner : "session:" + logicalSession,
+                            target, cancellationToken).ConfigureAwait(false);
+                        if (requestId is Guid id)
+                            binding.LastReply = (id, response);
                     }
-                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    finally
                     {
-                        return;
-                    }
-                    catch (NativeCommandException exception)
-                    {
-                        response = BridgeWire.Serialize(
-                            new { status = "error", message = exception.SafeMessage, category = exception.Category }
-                        );
-                    }
-                    catch (Exception)
-                    {
-                        response = BridgeWire.Serialize(
-                            new { status = "error", message = "Rhino could not complete the command." }
-                        );
+                        _commandGate.Release();
                     }
 
                     await BridgeWire.WriteFramePayloadAsync(
@@ -404,29 +412,63 @@ internal sealed class BridgeServer : IDisposable
                 _clients.Remove(client);
                 _clientActivity.Remove(client);
             }
-            if (authenticated)
-                binding?.Disconnected?.Invoke(connectionOwner);
+            binding?.Disconnected?.Invoke(connectionOwner);
         }
     }
 
-    private static bool TryAuthenticate(byte[] payload, BridgeLease currentLease)
+    private static async Task<byte[]> ExecuteCommandAsync(LeaseBinding binding, string commandType,
+        string parametersJson, bool includeDelta, bool includeHealth, string owner,
+        BridgeCommandTarget? target, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await binding.Execute(commandType, parametersJson, includeDelta, includeHealth,
+                owner, target, cancellationToken).ConfigureAwait(false);
+            using var document = BridgeWire.ParseStrictJson(result);
+            return BridgeWire.Serialize(new { status = "success", result = document.RootElement });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (NativeCommandException exception)
+        {
+            return BridgeWire.Serialize(new { status = "error", message = exception.SafeMessage, category = exception.Category });
+        }
+        catch (Exception)
+        {
+            return BridgeWire.Serialize(new { status = "error", message = "Rhino could not complete the command." });
+        }
+    }
+
+    private static bool TryParseRecovery(JsonElement root, out Guid requestId)
+    {
+        requestId = default;
+        return root.ValueKind == JsonValueKind.Object && root.EnumerateObject().Count() == 2
+            && root.TryGetProperty("type", out var kind) && kind.ValueKind == JsonValueKind.String
+            && kind.GetString() == "lastCommandResult" && root.TryGetProperty("request_id", out var request)
+            && request.ValueKind == JsonValueKind.String && Guid.TryParseExact(request.GetString(), "N", out requestId);
+    }
+
+    private LeaseBinding? Authenticate(byte[] payload)
     {
         using var document = BridgeWire.ParseStrictJson(payload);
         var root = document.RootElement;
         if (!HasExactFields(root, AuthenticationFields))
         {
-            return false;
+            return null;
         }
 
         if (
             root.GetProperty("type").GetString() != "authenticate"
             || !root.GetProperty("generation").TryGetUInt64(out var generation)
-            || generation != currentLease.Generation
+            || !_bindings.TryGetValue(generation, out var binding)
         )
         {
-            return false;
+            return null;
         }
 
+        var currentLease = binding.Lease;
         var token = root.GetProperty("token").GetString();
         var connectorBuildId = root.GetProperty("connectorBuildId").GetString();
         var contractDigest = root.GetProperty("contractDigest").GetString();
@@ -436,10 +478,10 @@ internal sealed class BridgeServer : IDisposable
             || !string.Equals(contractDigest, currentLease.ContractDigest, StringComparison.Ordinal)
         )
         {
-            return false;
+            return null;
         }
 
-        return true;
+        return binding;
     }
 
     private static bool TryParseConnectionProbe(JsonElement root, out string nonce)
@@ -468,7 +510,8 @@ internal sealed class BridgeServer : IDisposable
         out bool includeDelta,
         out bool includeHealth,
         out string? logicalSession,
-        out BridgeCommandTarget? target
+        out BridgeCommandTarget? target,
+        out Guid? requestId
     )
     {
         logicalSession = null;
@@ -477,6 +520,7 @@ internal sealed class BridgeServer : IDisposable
         includeDelta = false;
         includeHealth = false;
         target = null;
+        requestId = null;
 
         if (root.ValueKind != JsonValueKind.Object)
         {
@@ -500,7 +544,15 @@ internal sealed class BridgeServer : IDisposable
         {
             return false;
         }
-        if (!root.TryGetProperty("target", out var targetElement) || !TryParseTarget(targetElement, out target))
+        if (root.TryGetProperty("request_id", out var request))
+        {
+            if (request.ValueKind != JsonValueKind.String || !Guid.TryParseExact(request.GetString(), "N", out var id))
+                return false;
+            requestId = id;
+        }
+        if (root.TryGetProperty("target", out var targetElement)
+            ? !TryParseTarget(targetElement, out target)
+            : requestId is null)
             return false;
 
         foreach (var flagName in new[] { "include_delta", "include_health" })

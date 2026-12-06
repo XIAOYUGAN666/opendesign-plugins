@@ -223,7 +223,13 @@ internal static class Program
 
         if (command == "delete_layer")
         {
-            return JsonSerializer.SerializeToUtf8Bytes(new { message = "Deleted layer." });
+            using var document = JsonDocument.Parse(parameters);
+            return JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                name = document.RootElement.GetProperty("name").GetString(),
+                deleted = true,
+                count = 1,
+            });
         }
 
         return Encoding.UTF8.GetBytes("{}");

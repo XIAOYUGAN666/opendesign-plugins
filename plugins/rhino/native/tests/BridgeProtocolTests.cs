@@ -203,6 +203,59 @@ public sealed class BridgeProtocolTests
     }
 
     [Fact]
+    public async Task Timed_out_script_reply_is_available_on_a_new_socket_without_replay()
+    {
+        using var native = NativeTestAssembly.Load();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finish = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var dispatchCount = 0;
+        using var server = (IDisposable)CreateServer(native, () => Interlocked.Increment(ref dispatchCount),
+            async (name, _, _, _, _) =>
+            {
+                if (name == "execute_rhinoscript_python_code")
+                {
+                    entered.TrySetResult();
+                    await finish.Task;
+                }
+                return Encoding.UTF8.GetBytes("""{"answer":42}""");
+            });
+        BridgeTestSupport.Invoke(server, "Start");
+        var id = Guid.NewGuid().ToString("N");
+        var first = await BridgeTestSupport.ConnectLoopbackAsync(Port(server));
+        await BridgeTestSupport.WriteFrameAsync(first.GetStream(), BridgeTestSupport.AuthenticationJson());
+        using var firstAuth = await ReadWithTimeoutAsync(first.GetStream());
+        Assert.Equal("authenticated", firstAuth!.RootElement.GetProperty("type").GetString());
+        await BridgeTestSupport.WriteFrameAsync(first.GetStream(),
+            $$$"""{"type":"execute_rhinoscript_python_code","params":{},"request_id":"{{{id}}}"}""");
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            first.Dispose();
+            finish.TrySetResult();
+        }
+
+        using var second = await BridgeTestSupport.ConnectLoopbackAsync(Port(server));
+        var stream = second.GetStream();
+        await BridgeTestSupport.WriteFrameAsync(stream, BridgeTestSupport.AuthenticationJson());
+        using var secondAuth = await ReadWithTimeoutAsync(stream);
+        Assert.Equal("authenticated", secondAuth!.RootElement.GetProperty("type").GetString());
+        await BridgeTestSupport.WriteFrameAsync(stream, $$$"""{"type":"lastCommandResult","request_id":"{{{id}}}"}""");
+        using var reply = await ReadWithTimeoutAsync(stream);
+        Assert.Equal(42, reply!.RootElement.GetProperty("result").GetProperty("answer").GetInt32());
+        Assert.Equal(1, Volatile.Read(ref dispatchCount));
+
+        var next = Guid.NewGuid().ToString("N");
+        await BridgeTestSupport.WriteFrameAsync(stream,
+            $$$"""{"type":"get_document_summary","params":{},"request_id":"{{{next}}}"}""");
+        using var following = await ReadWithTimeoutAsync(stream);
+        Assert.Equal("success", following!.RootElement.GetProperty("status").GetString());
+        Assert.Equal(2, Volatile.Read(ref dispatchCount));
+    }
+
+    [Fact]
     public async Task Logical_session_ownership_survives_an_authenticated_reconnect()
     {
         using var native = NativeTestAssembly.Load();

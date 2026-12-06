@@ -452,11 +452,6 @@ def _targeted_tool(fn, name: str):
 
     @functools.wraps(fn)
     def tool(*args, rhino_target: EngineeringTarget, **kwargs):
-        if rhino_target.rhino_document_id is None and name not in {"get_context", "describe_capabilities"}:
-            raise ToolError("Read get_context on this instance and pass its rhino_document_id in rhino_target.")
-        for field in ("rhino_document_id", "gh_document_id"):
-            if field in kwargs and kwargs[field] is not None and str(kwargs[field]).lower() != str(getattr(rhino_target, field)):
-                raise ToolError(f"{field} must match rhino_target.{field}.")
         token = engineering_target.set(rhino_target)
         try:
             return fn(*args, **kwargs)
@@ -945,6 +940,8 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         try:
             yield ConnectorLifespanContext(bridge_slot=bridge_slot, stdio_bridge=stdio_bridge)
         finally:
+            if stdio_bridge is not None:
+                stdio_bridge.close()
             bridge_slot.close()
             logger.info("Rhino MCP Connector shut down")
 

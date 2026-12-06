@@ -95,6 +95,11 @@
           "pattern": "^[0-9a-fA-F]{32}$",
           "description": "Logical Connector session for undo ownership across authenticated reconnects"
         },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{32}$",
+          "description": "Correlates a managed command with its recoverable reply"
+        },
         "target": {
           "type": "object",
           "additionalProperties": false,
@@ -110,7 +115,32 @@
           "description": "Command-specific parameters"
         }
       },
-      "required": ["type", "params", "target"]
+      "required": ["type", "params"],
+      "anyOf": [
+        { "required": ["request_id"] },
+        { "required": ["target"] }
+      ]
+    },
+
+    "lastCommandResult": {
+      "type": "object",
+      "description": "Connector transport request for the previous command's reply after a timeout",
+      "properties": {
+        "type": { "const": "lastCommandResult" },
+        "request_id": { "type": "string", "pattern": "^[0-9a-fA-F]{32}$" }
+      },
+      "required": ["type", "request_id"],
+      "additionalProperties": false
+    },
+
+    "lastCommandResultMissing": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "lastCommandResult" },
+        "found": { "const": false }
+      },
+      "required": ["type", "found"],
+      "additionalProperties": false
     },
 
     "successResponse": {

@@ -290,10 +290,11 @@ def normalize_negative_zero(value: Any) -> Any:
 class BridgeClient:
     """One serialized client for the current authenticated Rhino generation."""
 
-    def __init__(self, config: BridgeConfig) -> None:
+    def __init__(self, config: BridgeConfig, *, recover_timeouts: bool = False) -> None:
         if not isinstance(config, BridgeConfig):
             raise TypeError("BridgeClient requires validated BridgeConfig.")
         self._config = config
+        self._recover_timeouts = recover_timeouts
         self._socket: socket.socket | None = None
         self._logical_session = uuid.uuid4().hex
         self._lock = threading.Lock()
@@ -431,7 +432,10 @@ class BridgeClient:
             "params": command_params,
             "session": logical_command_session.get() or self._logical_session,
         }
-        if (target := engineering_target.get()) is not None:
+        request_id = uuid.uuid4().hex if self._recover_timeouts else None
+        if request_id is not None:
+            command["request_id"] = request_id
+        elif (target := engineering_target.get()) is not None:
             command["target"] = target.model_dump(mode="json", exclude_none=True)
         if envelope_fields:
             if not set(envelope_fields).issubset(_SAFE_ENVELOPE_FIELDS) or any(
@@ -451,10 +455,10 @@ class BridgeClient:
                     )
                 self._in_flight = 1
             try:
-                return self._dispatch_locked(command_type, frame)
+                return self._dispatch_locked(command_type, frame, request_id)
             except BridgeResultUnknown:
                 with self._status_lock:
-                    self._result_unknown = True
+                    self._result_unknown = not self._recover_timeouts
                 self._drop_socket_locked()
                 raise
             finally:
@@ -473,7 +477,7 @@ class BridgeClient:
             )
             return state, self._in_flight
 
-    def _dispatch_locked(self, command_type: str, frame: bytes) -> Any:
+    def _dispatch_locked(self, command_type: str, frame: bytes, request_id: str | None) -> Any:
         self._connect_locked()
         sock = self._socket
         if sock is None:
@@ -489,7 +493,21 @@ class BridgeClient:
             ) from exc
 
         try:
-            return self._receive_result_locked(command_type, sock)
+            try:
+                response = read_frame(sock)
+            except TimeoutError:
+                if request_id is None:
+                    raise
+                response = self._recover_reply_locked(request_id)
+            except (BridgeProtocolError, OSError, ConnectionError) as exc:
+                raise BridgeResultUnknown(
+                    "Rhino may have executed the command, but no trustworthy result arrived. Do not retry automatically."
+                ) from exc
+            return self._decode_result_locked(command_type, response)
+        except TimeoutError as exc:
+            raise BridgeResultUnknown(
+                "Rhino may have executed the command, but no trustworthy result arrived. Do not retry automatically."
+            ) from exc
         except (RhinoCommandError, BridgeResultUnknown):
             raise
         except Exception as exc:
@@ -499,15 +517,25 @@ class BridgeClient:
                 "Rhino returned an unverifiable result; the action may already have occurred. Do not retry automatically."
             ) from exc
 
-    def _receive_result_locked(self, command_type: str, sock: socket.socket) -> Any:
+    def _recover_reply_locked(self, request_id: str) -> dict[str, Any]:
+        self._drop_socket_locked()
         try:
+            self._connect_locked()
+            sock = self._socket
+            assert sock is not None
+            sock.sendall(_encode_json_frame({"type": "lastCommandResult", "request_id": request_id}))
             response = read_frame(sock)
-        except (BridgeProtocolError, OSError, TimeoutError, ConnectionError) as exc:
-            self._drop_socket_locked()
+            if "status" in response:
+                return response
+        except (BridgeError, OSError) as exc:
             raise BridgeResultUnknown(
-                "Rhino may have executed the command, but no trustworthy result arrived. Do not retry automatically."
+                "Rhino timed out and the previous result could not be recovered. Do not repeat the command automatically."
             ) from exc
+        raise BridgeResultUnknown(
+            "Rhino timed out and has no reply for that command. Do not repeat the command automatically."
+        )
 
+    def _decode_result_locked(self, command_type: str, response: dict[str, Any]) -> Any:
         result = normalize_negative_zero(self._parse_command_response(response))
         validation_result = result
         if isinstance(result, dict) and any(

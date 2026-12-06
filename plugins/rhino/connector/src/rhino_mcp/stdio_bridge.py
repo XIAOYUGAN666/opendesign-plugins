@@ -2,15 +2,17 @@
 
 import json
 import hashlib
+import logging
 import secrets
 import struct
 import ctypes
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from ctypes import wintypes
 from pathlib import Path
+from threading import Lock
 from time import monotonic, sleep
 
-from rhino_mcp.bridge import BridgeBusy, BridgeClient, BridgeConfig, BridgeResultUnknown, BridgeUnavailable, engineering_target
+from rhino_mcp.bridge import BridgeBusy, BridgeClient, BridgeConfig, BridgeRejected, BridgeUnavailable, engineering_target
 from rhino_mcp.build_identity import CONNECTOR_BUILD_ID
 from rhino_mcp.instances import Target, release_version, resolve_target
 from rhino_mcp.setup import installed_rhino
@@ -90,7 +92,7 @@ def await_bridge(target: Target, *, timeout: float = 15, validation: str = "stri
             handle = win32pipe.CreateNamedPipe(
                 rf"\\.\pipe\{pipe_name}",
                 win32pipe.PIPE_ACCESS_DUPLEX | 0x00080000, 8 | win32pipe.PIPE_NOWAIT,
-                1, 65536, 65536, 0, security,
+                win32pipe.PIPE_UNLIMITED_INSTANCES, 65536, 65536, 0, security,
             )
             break
         except pywintypes.error as error:
@@ -152,35 +154,31 @@ def await_bridge(target: Target, *, timeout: float = 15, validation: str = "stri
                 or ready.get("port") != target.port
             ):
                 raise ValueError("invalidRhinoBridgeReady")
-            if ready.get("previousSessionState") != "quiescent":
-                raise BridgeResultUnknown("A previous Rhino result remains unknown; further dispatch is blocked.")
             bridge = BridgeClient(BridgeConfig(
                 ("127.0.0.1", target.port), timeout, generation, token, CONNECTOR_BUILD_ID, contract,
                 validation_mode=validation,
-            ))
+            ), recover_timeouts=True)
             try:
                 yield bridge
             finally:
                 bridge.disconnect()
                 if bridge.lifecycle_snapshot() == ("idle", 0):
-                    # Only a Connector that received terminal replies may release
-                    # an authenticated native lease as settled.
                     try:
                         _release_bridge(pipe, handle, generation)
                     except (OSError, ValueError, pywintypes.error):
-                        # Result receipt is independent of lease cleanup. Without a
-                        # verified release, the next lease keeps the native guard.
                         logging.getLogger(__name__).debug("Rhino Bridge lease release was not confirmed.")
     finally:
         win32file.CloseHandle(handle)
 
 
 class StdioBridgeSlot:
-    """Acquire the exclusive Rhino Bridge only while dispatching a command."""
+    """Keep a connection to each selected Rhino for the connector's lifetime."""
 
     def __init__(self, timeout: float = 15, validation: str = "warn"):
         self._timeout = timeout
         self._validation = validation
+        self._lock = Lock()
+        self._connections = {}
 
     def send_command(self, command_type, params=None):
         import pywintypes
@@ -190,13 +188,28 @@ class StdioBridgeSlot:
         target = engineering_target.get()
         if target is None:
             raise BridgeUnavailable("Select a Rhino instance and pass its identity as target.")
-        try:
-            with await_bridge(resolve_target(target.instance_id), timeout=self._timeout, validation=self._validation) as bridge:
-                result = RhinoConnection(bridge).send_command(command_type, params)
-                if bridge.lifecycle_snapshot()[0] == "unknown":
-                    raise BridgeResultUnknown("The Rhino result is unknown. Do not retry automatically.")
-                return result
-        except pywintypes.error as error:
-            if error.winerror in (5, 231):
-                raise BridgeBusy("Rhino Bridge is serving another command.") from error
-            raise
+        instance_id = target.instance_id
+        with self._lock:
+            try:
+                if instance_id not in self._connections:
+                    with ExitStack() as lease:
+                        bridge = lease.enter_context(await_bridge(
+                            resolve_target(instance_id), timeout=self._timeout, validation=self._validation,
+                        ))
+                        connection = RhinoConnection(bridge)
+                        self._connections[instance_id] = (lease.pop_all(), connection)
+                return self._connections[instance_id][1].send_command(command_type, params)
+            except (BridgeUnavailable, BridgeRejected):
+                if pair := self._connections.pop(instance_id, None):
+                    pair[0].close()
+                raise
+            except pywintypes.error as error:
+                if error.winerror in (5, 231):
+                    raise BridgeBusy("Rhino Bridge is serving another command.") from error
+                raise
+
+    def close(self):
+        with self._lock, ExitStack() as leases:
+            for lease, _ in self._connections.values():
+                leases.enter_context(lease)
+            self._connections.clear()

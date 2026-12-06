@@ -1,4 +1,6 @@
 from contextlib import contextmanager
+from dataclasses import replace
+from time import sleep
 
 import pytest
 
@@ -72,6 +74,7 @@ async def test_explicit_targets_route_to_independent_authenticated_peers(monkeyp
                 result = await client.call_tool("describe_capabilities", {"rhino_target": {"instance_id": identity}})
                 assert not result.is_error, result
         assert len(a.command_frames) == 2 and len(b.command_frames) == 1
+        assert a.connection_count == b.connection_count == 1
         assert all(frame["target"]["instance_id"] == a_id for frame in a.command_frames)
         assert b.command_frames[0]["target"]["instance_id"] == b_id
 
@@ -102,3 +105,51 @@ async def test_unconfirmed_instance_does_not_route_against_a_different_instance(
         assert a_result.is_error and not b_result.is_error
         assert len(b.command_frames) == 1
         assert b.command_frames[0]["target"]["instance_id"] == b_id
+
+
+@pytest.mark.asyncio
+async def test_timeout_fetches_the_original_script_reply_and_continues(monkeypatch):
+    instance_id = RHINO_TOOL_TARGET["instance_id"]
+    receipt = {"status": "success", "result": {"success": True, "output": "once"}}
+    script_request_id = None
+
+    def respond(frame):
+        nonlocal script_request_id
+        if frame["type"] == "describe_capabilities":
+            reply = _capabilities(frame)
+            reply["result"]["commands"].append({"name": "execute_rhinoscript_python_code", "read_only": False})
+            reply["result"]["command_count"] = 2
+            return reply
+        if frame["type"] == "execute_rhinoscript_python_code":
+            script_request_id = frame["request_id"]
+            sleep(0.9)
+            return receipt
+        assert frame == {"type": "lastCommandResult", "request_id": script_request_id}
+        return receipt
+
+    with FakeBridge(response=respond) as peer:
+        monkeypatch.setattr(stdio_bridge, "resolve_target", lambda identity: Target(identity, 1, peer.endpoint[1], "123"))
+
+        @contextmanager
+        def acquire(_target, **_):
+            config = replace(bridge_config(peer.endpoint), timeout_seconds=0.65)
+            bridge = BridgeClient(config, recover_timeouts=True)
+            try:
+                yield bridge
+            finally:
+                bridge.disconnect()
+
+        monkeypatch.setattr(stdio_bridge, "await_bridge", acquire)
+        server = create_mcp_server(stdio_bridge=stdio_bridge.StdioBridgeSlot())
+        async with connected_client(server) as client:
+            result = await client.call_tool("execute_rhinoscript_python_code", {
+                "code": "print('once')", "rhino_target": {"instance_id": instance_id},
+            })
+            assert not result.is_error, result
+            assert "once" in str(result.content)
+            following = await client.call_tool("describe_capabilities", {"rhino_target": {"instance_id": instance_id}})
+            assert not following.is_error, following
+        assert [frame["type"] for frame in peer.command_frames] == [
+            "describe_capabilities", "execute_rhinoscript_python_code", "lastCommandResult", "describe_capabilities",
+        ]
+        assert peer.connection_count == 2

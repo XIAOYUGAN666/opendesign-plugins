@@ -8,6 +8,7 @@ import queue
 import shutil
 import subprocess
 import threading
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -77,7 +78,8 @@ def _read_line_with_timeout(process: subprocess.Popen[str], timeout: float) -> s
     return result
 
 
-def test_native_bridge_client_interoperates_with_native_server_process() -> None:
+@pytest.mark.parametrize("delay_command", ["", "delete_layer"])
+def test_native_bridge_client_interoperates_with_native_server_process(delay_command: str) -> None:
     assert HOST_DLL.is_file(), f"Native test host was not built: {HOST_DLL}"
     assert BRIDGE_DLL.is_file(), f"Native Bridge was not built: {BRIDGE_DLL}"
 
@@ -98,7 +100,7 @@ def test_native_bridge_client_interoperates_with_native_server_process() -> None
                 {
                     "generation": 1,
                     "bridgeToken": TOKEN,
-                    "delayCommand": "",
+                    "delayCommand": delay_command,
                 },
                 separators=(",", ":"),
             )
@@ -151,6 +153,16 @@ def test_native_bridge_client_interoperates_with_native_server_process() -> None
         assert result["version"] == "0.1.2"
         assert result["command_count"] == 3
         assert result["perception"]["envelope_flags"] == []
+        if delay_command:
+            bridge.disconnect()
+            bridge = BridgeClient(replace(bridge_config(
+                (ready["host"], ready["port"]),
+                connector_build_id=ready["connectorBuildId"],
+            ), timeout_seconds=5), recover_timeouts=True)
+            assert bridge.call("delete_layer", {"name": "E2E Layer"}) == {
+                "name": "E2E Layer", "deleted": True, "count": 1,
+            }
+            assert bridge.call("describe_capabilities", {})["version"] == "0.1.2"
     finally:
         if bridge is not None:
             bridge.disconnect()

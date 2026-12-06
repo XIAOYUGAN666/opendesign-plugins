@@ -113,12 +113,12 @@ internal sealed class BridgeController : IDisposable
     private readonly string _contractDigest;
     private readonly ControlPipeClient _pipeClient;
     private readonly NativeBridgeCommandExecutor _executor = new();
+    private readonly SemaphoreSlim _commandGate = new(1, 1);
     private readonly CancellationTokenSource _shutdown = new();
-    private ControlPipeSession? _activeControl;
+    private readonly Dictionary<ControlPipeSession, NativeBridgeCommandExecutor.Session> _sessions = new();
     private BridgeServer? _endpoint;
     private BridgePortBinding? _portBinding;
     private DateTimeOffset? _listeningSince;
-    private NativeBridgeCommandExecutor.Session? _activeSession;
     private Task? _runTask;
     private BridgeControllerState _state = BridgeControllerState.WaitingForHost;
     private int _stopped;
@@ -192,7 +192,7 @@ internal sealed class BridgeController : IDisposable
             {
                 return ("unchanged", "portInUse", $"Port {port} is unavailable. Select another port or use 0.");
             }
-            var endpoint = new BridgeServer();
+            var endpoint = new BridgeServer(_commandGate);
             try
             {
                 endpoint.StartBound(binding.Listener);
@@ -213,22 +213,24 @@ internal sealed class BridgeController : IDisposable
     internal int? StopEndpoint()
     {
         BridgeServer? endpoint;
-        ControlPipeSession? control;
+        ControlPipeSession[] controls;
         int? port;
         lock (_gate)
         {
             endpoint = _endpoint;
             port = _portBinding?.Port;
-            control = _activeControl;
-            _activeSession?.CloseAsync();
-            _activeControl = null;
+            controls = _sessions.Keys.ToArray();
+            foreach (var session in _sessions.Values)
+                session.CloseAsync();
+            _sessions.Clear();
             _endpoint = null;
             _portBinding = null;
             _listeningSince = null;
         }
 
         endpoint?.Dispose();
-        control?.Dispose();
+        foreach (var control in controls)
+            control.Dispose();
         _executor.CloseUndoGroups();
         return port;
     }
@@ -276,138 +278,79 @@ internal sealed class BridgeController : IDisposable
     private async Task RunAsync()
     {
         var cancellationToken = _shutdown.Token;
-        var reconnectAttempt = 0;
         try
         {
             while (!cancellationToken.IsCancellationRequested)
             {
-                ControlPipeSession? control = null;
-                BridgeServer? bridge = null;
-                NativeBridgeCommandExecutor.Session? session = null;
-                try
+                BridgeServer? bridge;
+                lock (_gate)
+                    bridge = _endpoint;
+                if (bridge is null)
                 {
-                    SetState(BridgeControllerState.WaitingForHost);
-                    bool listening;
-                    lock (_gate)
-                        listening = _endpoint is not null;
-                    if (!listening)
-                    {
-                        await Task.Delay(150, cancellationToken).ConfigureAwait(false);
-                        continue;
-                    }
-                    control = await _pipeClient.ConnectWithRetryAsync(
-                        _registration,
-                        _contractDigest,
-                        cancellationToken
-                    ).ConfigureAwait(false);
-                    lock (_gate)
-                    {
-                        // The host lookup can outlive a native stop/start. Bind to the
-                        // current listener only when the verified lease is ready.
-                        bridge = _endpoint;
-                        if (_stopped != 0 || bridge is null)
-                            throw new OperationCanceledException(cancellationToken);
-
-                        session = _executor.OpenSession();
-                        bridge.BindLease(control.Lease, session.ExecuteOwnedAsync, session.ConnectionClosed);
-                        _activeSession = session;
-                        _activeControl = control;
-                    }
-                    await control.ReportReadyAsync(
-                        bridge.Port,
-                        _registration.CapabilityDigest,
-                        session.PreviousSessionState,
-                        cancellationToken
-                    ).ConfigureAwait(false);
-                    SetState(BridgeControllerState.Active);
-                    if (await control.ReadReleaseAsync(cancellationToken).ConfigureAwait(false))
-                    {
-                        await session.ConfirmReleaseAsync().ConfigureAwait(false);
-                        await control.ReportReleasedAsync(cancellationToken).ConfigureAwait(false);
-                    }
-                    reconnectAttempt = 0;
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    break;
-                }
-                catch (Exception)
-                {
-                    // The Host will observe registration failure; normal waiting is not a Rhino error state.
-                }
-                finally
-                {
-                    // Revoke old handlers before transport disposal can cancel their responses.
-                    var drain = session?.CloseAsync();
-                    ClearActive(control, session);
-                    if (control is not null)
-                        bridge?.RevokeLease(control.Lease);
-                    control?.Dispose();
-                    if (drain is not null)
-                    {
-                        // Callback return is not proof that command side effects have settled.
-                        await drain.ConfigureAwait(false);
-                    }
+                    await Task.Delay(150, cancellationToken).ConfigureAwait(false);
+                    continue;
                 }
 
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    break;
-                }
-
-                try
-                {
-                    await Task.Delay(ControlPipeClient.RetryDelay(reconnectAttempt), cancellationToken)
-                        .ConfigureAwait(false);
-                    reconnectAttempt = Math.Min(reconnectAttempt + 1, 6);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    break;
-                }
+                var control = await _pipeClient.ConnectWithRetryAsync(
+                    _registration, _contractDigest, cancellationToken).ConfigureAwait(false);
+                _ = ServeConnectorAsync(bridge, control, cancellationToken);
             }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
         }
         finally
         {
             lock (_gate)
-            {
-                if (_state != BridgeControllerState.Stopping)
-                {
-                    _state = BridgeControllerState.Stopping;
-                }
-            }
+                _state = BridgeControllerState.Stopping;
         }
     }
 
-    private void SetState(BridgeControllerState state)
+    private async Task ServeConnectorAsync(BridgeServer bridge, ControlPipeSession control,
+        CancellationToken cancellationToken)
     {
-        lock (_gate)
+        NativeBridgeCommandExecutor.Session? session = null;
+        try
         {
-            if (_stopped == 0)
+            lock (_gate)
             {
-                _state = state;
+                if (_stopped != 0 || !ReferenceEquals(_endpoint, bridge))
+                    return;
+
+                session = _executor.OpenSession();
+                bridge.BindLease(control.Lease, session.ExecuteOwnedAsync, session.ConnectionClosed);
+                _sessions.Add(control, session);
+                _state = BridgeControllerState.Active;
             }
+
+            await control.ReportReadyAsync(bridge.Port, _registration.CapabilityDigest, "quiescent",
+                cancellationToken).ConfigureAwait(false);
+            if (await control.ReadReleaseAsync(cancellationToken).ConfigureAwait(false))
+            {
+                await session.CloseAsync().ConfigureAwait(false);
+                await control.ReportReleasedAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (Exception)
+        {
+            // Closing one control pipe leaves other Rhino connections active.
+        }
+        finally
+        {
+            var drain = session?.CloseAsync();
+            bridge.RevokeLease(control.Lease);
+            control.Dispose();
+            lock (_gate)
+            {
+                _sessions.Remove(control);
+                if (_stopped == 0 && _sessions.Count == 0)
+                    _state = BridgeControllerState.WaitingForHost;
+            }
+            if (drain is not null)
+                await drain.ConfigureAwait(false);
         }
     }
 
-    private void ClearActive(ControlPipeSession? control, NativeBridgeCommandExecutor.Session? session)
-    {
-        lock (_gate)
-        {
-            if (control is not null && ReferenceEquals(_activeControl, control))
-            {
-                _activeControl = null;
-            }
-
-            if (session is not null && ReferenceEquals(_activeSession, session))
-                _activeSession = null;
-
-            if (_stopped == 0)
-            {
-                _state = BridgeControllerState.WaitingForHost;
-            }
-        }
-    }
 }
 
 internal sealed class NativeBridgeCommandExecutor
@@ -438,21 +381,7 @@ internal sealed class NativeBridgeCommandExecutor
     }
 
     private readonly object _dispatchGate = new();
-    private Session? _session;
-    private bool _hasUnboundedCallbacks;
-
-    internal Session OpenSession()
-    {
-        lock (_dispatchGate)
-        {
-            if (_session is not null && !_session.Drain.Task.IsCompleted)
-            {
-                throw new InvalidOperationException("The previous native session has not drained.");
-            }
-
-            return _session = new Session(this);
-        }
-    }
+    internal Session OpenSession() => new(this);
 
     internal sealed class Session
     {
@@ -462,27 +391,33 @@ internal sealed class NativeBridgeCommandExecutor
         internal readonly TaskCompletionSource<NativeDispatchDrain> Drain =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal bool Closed;
-        internal bool StartedExternalExecution;
-
-        internal Session(NativeBridgeCommandExecutor owner)
-        {
-            Owner = owner;
-            PreviousSessionState = owner._hasUnboundedCallbacks ? "unknown" : "quiescent";
-        }
-
-        // Captured only when the preceding session has drained. This is prior-session
-        // execution evidence, not the current session's outcome or resource readiness.
-        internal string PreviousSessionState { get; }
+        internal Session(NativeBridgeCommandExecutor owner) => Owner = owner;
 
         internal Task<byte[]> ExecuteAsync(
             string commandType, string parametersJson, bool includeDelta, bool includeHealth,
             CancellationToken cancellationToken
-        ) => ExecuteOwnedAsync(commandType, parametersJson, includeDelta, includeHealth, "", null, cancellationToken);
+        ) => Owner.ExecuteAsync(this, commandType, parametersJson, includeDelta, includeHealth, "", null, cancellationToken);
 
-        internal Task<byte[]> ExecuteOwnedAsync(
+        internal async Task<byte[]> ExecuteOwnedAsync(
             string commandType, string parametersJson, bool includeDelta, bool includeHealth,
             string commandOwner, BridgeCommandTarget? target, CancellationToken cancellationToken
-        ) => Owner.ExecuteAsync(this, commandType, parametersJson, includeDelta, includeHealth, commandOwner, target, cancellationToken);
+        )
+        {
+            try
+            {
+                return await Owner.ExecuteAsync(this, commandType, parametersJson, includeDelta, includeHealth,
+                    commandOwner, target, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                Task? drain;
+                lock (Owner._dispatchGate)
+                    drain = Closed ? Drain.Task : null;
+                if (drain is not null)
+                    await drain.ConfigureAwait(false);
+                throw;
+            }
+        }
 
         internal void ConnectionClosed(string owner) =>
             Owner._schedule(() => Owner._undoGroups.ClientDisconnected(owner));
@@ -502,24 +437,11 @@ internal sealed class NativeBridgeCommandExecutor
             }
         }
 
-        internal Task<NativeDispatchDrain> ConfirmReleaseAsync()
-        {
-            lock (Owner._dispatchGate)
-            {
-                if (ReferenceEquals(Owner._session, this) && !Closed && Pending.Count == 0
-                    && PreviousSessionState == "quiescent" && !StartedExternalExecution)
-                {
-                    Owner._hasUnboundedCallbacks = false;
-                }
-                return CloseAsync();
-            }
-        }
-
         internal void CompleteDrainLocked()
         {
             if (Closed && Pending.Count == 0 && !Drain.Task.IsCompleted)
             {
-                Drain.TrySetResult(new NativeDispatchDrain(HadEnteredCallbacks, Owner._hasUnboundedCallbacks));
+                Drain.TrySetResult(new NativeDispatchDrain(HadEnteredCallbacks));
             }
         }
     }
@@ -553,7 +475,7 @@ internal sealed class NativeBridgeCommandExecutor
         var dispatch = new Dispatch();
         lock (_dispatchGate)
         {
-            if (!ReferenceEquals(_session, session) || session.Closed || cancellationToken.IsCancellationRequested)
+            if (session.Closed || cancellationToken.IsCancellationRequested)
             {
                 return Task.FromCanceled<byte[]>(new CancellationToken(true));
             }
@@ -587,9 +509,6 @@ internal sealed class NativeBridgeCommandExecutor
 
                     dispatch.State = DispatchState.Started;
                     session.HadEnteredCallbacks = true;
-                    _hasUnboundedCallbacks |= !CompletesWithinCallback(commandType);
-                    session.StartedExternalExecution |= commandType is
-                        "run_command" or "execute_rhinocommon_csharp_code" or "execute_rhinoscript_python_code";
                 }
 
                 try
@@ -627,19 +546,6 @@ internal sealed class NativeBridgeCommandExecutor
         }
 
         return AwaitAndDisposeAsync(dispatch.Completion.Task, registration);
-    }
-
-    private bool CompletesWithinCallback(string commandType)
-    {
-        try
-        {
-            return _registry.Get(commandType).CompletesWithinCallback;
-        }
-        catch (NativeCommandException)
-        {
-            // Unrecognized handlers never gain a closed-execution guarantee.
-            return false;
-        }
     }
 
     private void ExecuteOnRhinoUiThread(
@@ -742,7 +648,7 @@ internal sealed class NativeBridgeCommandExecutor
 }
 
 // Records only UI callback entry, never external/deferred engineering side-effect completion.
-internal sealed record NativeDispatchDrain(bool HadEnteredCallbacks, bool HasUnboundedCallbacks);
+internal sealed record NativeDispatchDrain(bool HadEnteredCallbacks);
 
 internal sealed record GeometryHealthSnapshot(Guid Id, bool IsValid, string ValidityLog);
 
