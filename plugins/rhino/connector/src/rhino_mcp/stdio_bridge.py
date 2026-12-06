@@ -91,12 +91,12 @@ def await_bridge(target: Target, *, timeout: float = 15, validation: str = "stri
         try:
             handle = win32pipe.CreateNamedPipe(
                 rf"\\.\pipe\{pipe_name}",
-                win32pipe.PIPE_ACCESS_DUPLEX | 0x00080000, 8 | win32pipe.PIPE_NOWAIT,
+                win32pipe.PIPE_ACCESS_DUPLEX, 8 | win32pipe.PIPE_NOWAIT,
                 win32pipe.PIPE_UNLIMITED_INSTANCES, 65536, 65536, 0, security,
             )
             break
         except pywintypes.error as error:
-            # The shared native control pipe is serialized before any command is sent.
+            # Retry if Windows cannot open another pipe instance immediately.
             if error.winerror not in (5, 231) or monotonic() >= deadline:
                 raise
             sleep(0.05)

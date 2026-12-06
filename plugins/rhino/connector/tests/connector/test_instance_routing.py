@@ -1,6 +1,7 @@
 from contextlib import contextmanager
 from dataclasses import replace
 from time import sleep
+from uuid import uuid4
 
 import pytest
 
@@ -19,6 +20,31 @@ def _capabilities(_command):
         "commands": [{"name": "describe_capabilities", "read_only": True}],
         "perception": {"description": "fixture", "envelope_flags": []},
     }}
+
+
+def test_production_pipe_options_allow_two_live_instances(monkeypatch):
+    win32pipe = pytest.importorskip("win32pipe")
+    create_pipe = win32pipe.CreateNamedPipe
+    target = Target("si_" + "0" * 64, 1, 42001, "fixture")
+    pipe_name = r"\\.\pipe\opendesign-rhino-test-" + uuid4().hex
+
+    class PipesOpened(Exception):
+        pass
+
+    def open_both(_production_name, *args):
+        first = create_pipe(pipe_name, *args)
+        try:
+            second = create_pipe(pipe_name, *args)
+            second.Close()
+        finally:
+            first.Close()
+        raise PipesOpened
+
+    monkeypatch.setattr(stdio_bridge, "installed_rhino", lambda: "fixture-rhino")
+    monkeypatch.setattr(stdio_bridge, "monotonic", iter((0, 11)).__next__)
+    monkeypatch.setattr(win32pipe, "CreateNamedPipe", open_both)
+    with pytest.raises(PipesOpened), stdio_bridge.await_bridge(target):
+        pytest.fail("The fixture stops before connecting to Rhino.")
 
 
 @pytest.mark.asyncio
