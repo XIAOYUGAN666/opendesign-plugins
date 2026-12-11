@@ -1,6 +1,6 @@
 # Model Changes
 
-Read the currently paired model and the baseline from its verified revision. Reload native identities and metadata before diffing. Resolve each structural object to its physical component or joint. For a member set, validate membership, A-to-B order, start and end, and section and orientation across the complete set.
+Read the currently paired model and the committed baseline supplied from the paired Grasshopper definition or an already verified complete transfer of that exact snapshot. Reload native identities and metadata before diffing. Resolve each structural object to its physical component or joint. For a member set, validate membership, A-to-B order, start and end, and section and orientation across the complete set. If the baseline cannot be obtained, return the observed current RFEM scope and report that the difference cannot yet be verified.
 
 For each change in rfem_changes emit its physical ID, property, baseline value, actual value, units and frame, native object references, applicable held constraints, and the source and current revisions. Group coordinated edits to a shared node or family under the affected joints and members. Preserve the signed offset convention. Use approved tools to extract the observed values, including values written manually.
 
@@ -25,3 +25,7 @@ Use the structural-modeling native read method to obtain the reference and curre
               depth, "mm", expected_members)
 
 Supply component_id and tolerance_mm from the verified pair. Emit rfem_changes with the measured before and after values, units, frame, requested source and baseline revisions, and native refs. Keep release-only and support-only changes in their analysis scope. For a physically variable section, compare the ordered section stations defined by that member's actual mapping. Existing geometry, shared reference changes and incompatible held conditions require the project-specific checks in this skill.
+
+### Choose the next action
+
+For a read-only request, complete with the verified difference list and evidence. For an authorized return, send confirmed physical fields to the building role with source and baseline revisions. Retain analysis-only changes and conflicted records in the report. Read the saved RFEM state before it can support a new common baseline. If the building reports a shared-parameter change, unmapped field or different current value, retain the earlier baseline for any uncommitted group until the owners reconcile it.

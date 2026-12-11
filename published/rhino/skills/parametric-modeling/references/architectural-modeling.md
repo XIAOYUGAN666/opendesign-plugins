@@ -30,3 +30,13 @@ Publish verified outputs via gh_apply_outputs with the current Rhino and Grassho
      "output_index": 0, "branch": [0], "item_index": 0}
 
 Save using gh_save_document and save_rhino_document. Persist the project inputs and generation rules in the GH definition.
+
+### Repeated solved outputs
+
+Read the current geometry and piece-ID output ports on the same component. Check that the two trees have the same branch paths, ordered items and lengths. The example is one verified range from branch [0, 1]. Supply the current rhino_target, rhino_document_id and gh_document_id on the enclosing call. Use exactly one of outputs or output_range.
+
+    {"instance_id": "22222222-2222-4222-8222-222222222222",
+     "geometry_output_index": 0, "component_id_output_index": 1,
+     "branch": [0, 1], "start_index": 0, "count": 6}
+
+Apply each admitted range with gh_apply_outputs. Reconcile the created, updated and matched objects against the expected piece IDs. If an item fails or the solution changes, reread the binding and the applied objects before completing the affected range.

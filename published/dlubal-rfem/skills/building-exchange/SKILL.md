@@ -1,31 +1,35 @@
 ---
 name: building-exchange
-description: Convert a verified building handoff into a paired native RFEM model or return actual, mapped RFEM changes for synchronization to the building.
+description: Accept a verified Rhino and Grasshopper building handoff for RFEM, verify or refresh the paired source-to-RFEM mapping, or report actual RFEM model differences for synchronization to the building.
 metadata:
   display-name: Building Exchange
 ---
 
 # Building Exchange
 
-This skill owns the RFEM side of a building exchange. Use the installed Structural Modeling skill for native RFEM creation, edits, and verification. Treat the building handoff as project evidence. Verify it before interpreting or writing it.
+Own the RFEM side of the exchange. Adopt an analytical representation from verified building evidence and engineering decisions. Use the enabled Structural Modeling skill for native RFEM operations.
 
 ## Start with the task
 
-| Task | First action | Read |
+| Requested result | First action | Read |
 | --- | --- | --- |
-| Create or refresh an RFEM model from a building | Validate the building revision, pair, units, complete identity sets and evidence | [Accept a Building Handoff](references/accept-building-handoff.md) |
-| Verify an existing pair or refresh its mapping | Read actual RFEM objects, construction-to-analysis references and saved revision | [Accept a Building Handoff](references/accept-building-handoff.md) |
-| Return a manual or authorized RFEM edit | Compare actual current RFEM fields with the common baseline by physical identity | [Model Changes](references/model-changes.md) |
-| Resume interrupted work | Check native state and prior receipts before retransmitting or writing | The reference for the current phase |
+| Build or refresh RFEM from a building | Check the complete handoff, persistent pair, building revision, units and engineering evidence | [Accept a Building Handoff](references/accept-building-handoff.md) |
+| Verify or refresh a mapping | Bind the paired RFEM model and read actual objects and source revision | [Accept a Building Handoff](references/accept-building-handoff.md) |
+| Report or return manual or authorized RFEM edits | Compare actual RFEM fields and ordered segment membership with the saved baseline | [Model Changes](references/model-changes.md) |
+| Resume incomplete work | Reconcile received revision, original execution and current RFEM state before further writes | The reference for the interrupted phase |
 
-## Build the structural side
+## Accept and build
 
-Read the verified building data and mapped holds. Resolve analysis-only decisions from evidence or an authorized idealization: node and host topology, transfer and releases, eccentricity, support degrees of freedom, and surface behavior. Return grouped questions with affected IDs and evidence when a consequential decision is open. Continue independent preparation. Pass resolved inputs to Structural Modeling. Verify the actual native mapping, saved revision, and section orientation and geometry before sending the result back.
+1. Read the current verified building packet or a reference already read successfully. Confirm all batches and physical ID coverage, source revision, units, tolerance and coordinate frame. If it is incomplete or stale, request the affected data from the coordinator. Keep the current verified inputs available for independent preparation.
+2. Resolve the actual analytical frame, nodes, host stations, member segmentation and transfer. Treat physical contact, releases, signed eccentricity, support freedoms and surface participation as different inputs. Record the evidence and adopted interpretation for each relevant group. Return unresolved choices by construction family and affected IDs. Continue independent preparation within the authorized scope.
+3. Hand the resolved native model scope to Structural Modeling. Check actual saved RFEM identities, geometry, section orientations and object references. Build `rfem_mapping` from observed objects: map each physical component and joint to its actual native types and ordered segment IDs. Return the saved structural revision and coverage for the building role to record and reconcile the baseline.
 
-## Return physical changes
+## Read and return actual changes
 
-Follow the comparison example in [Model Changes](references/model-changes.md). Reuse the native batch read method from Structural Modeling and adapt comparison code to the verified current mapping. Group native segments under the stable physical component ID. Report confirmed physical fields separately from analysis-only fields and conflicts. Include original and current values, units, frame, affected dependencies and actual object references. Keep both baseline revisions and the current source revision.
+1. Verify the current RFEM target and common baseline. Use the bounded native read route from Structural Modeling over actual types, numbers and parents. An SDK query with read-only intent still follows the admitted script tool's existing approval. Compare members in mapped order and classify the result by physical ID.
+2. Produce `rfem_changes` with unit and frame, baseline and current revision, actual before and after values, native references and affected scope. Separate physical changes, analysis-only fields and conflicts. Inconsistent segmented values, missing identities or stale baselines require further evidence. A list of intended edits does not establish that RFEM retained them.
+3. For a read-only comparison, stop after delivering the verified differences. For authorized synchronization, pass confirmed changes and baseline references to the Rhino Structural Exchange role via the coordinator. Consume the returned save/readback evidence before advancing any shared baseline. Analyze RFEM-only effects within their existing structural scope.
 
-## Coordinate and hand off
+## Return the result
 
-If coordinating, delegate to the RFEM analyst with the pair, requested outcome, source revision, complete data reference or checked batches, and expected save or readback receipts. Release a verified mapping for a forward build or verified differences for a return. The Rhino Structural Exchange skill consumes those results when the user requests a building update. Maintain the common baseline only after reading both sides back. Model flow completes at native model and exchange verification.
+When delegating or reporting, include the exact target, source and baseline revisions, received batch coverage, resolved and pending engineering choices, native field evidence, verified mapping or changes, and save limits. On a partial write reopen the original evidence and inspect retained state. Maintain the last verified common baseline until the intended native revisions are confirmed on both sides.

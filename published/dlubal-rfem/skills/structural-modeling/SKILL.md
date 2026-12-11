@@ -1,33 +1,36 @@
 ---
 name: structural-modeling
-description: Create, edit, inspect, save, and verify an editable native Dlubal RFEM model from confirmed analytical inputs or an existing RFEM model. Use for native materials, sections, nodes, lines, members, surfaces, releases, eccentricities, and supports.
+description: Create, edit, inspect, save, or verify an editable native Dlubal RFEM model. Use for confirmed materials, sections, nodes, lines, members, surfaces, releases, eccentricities, supports, and native geometric and topology checks.
 metadata:
   display-name: Structural Modeling
 ---
 
 # Structural Modeling
 
-RFEM owns its analytical objects and current native model state. Bind the intended RFEM target and use the installed SDK conventions. A new independent RFEM model can use confirmed analytical inputs without a building pair.
+RFEM provides native analytical objects and their current state. Bind the intended model and use its installed SDK conventions. An independent RFEM task starts from its own analytical evidence. For cross-model interpretation or physical change reporting, select the enabled RFEM Building Exchange skill.
 
 ## Start with the task
 
-| Task | First action | Read |
+| Requested result | First action | Read |
 | --- | --- | --- |
-| Build a native structural model | Verify units, global frame, section directions and confirmed modeling decisions | [Model Mapping](references/model-mapping.md) |
-| Modify or inspect an open RFEM model | Bind the current native model, scope, and actual objects and dependents | [Edit and Verify](references/edit-and-verify.md) |
-| Save, reopen, or verify a result | Read actual fields and target identity before declaring the result | [Edit and Verify](references/edit-and-verify.md) |
-| Consume a building handoff or return mapped physical differences | Select the installed RFEM skill building-exchange for the exchange part | The other skill specifies its own input and receipts |
+| Build a new RFEM model | Establish target, units, global frame and confirmed modeling inputs | [Model Mapping](references/model-mapping.md) |
+| Read or edit an open RFEM model | Bind its actual GUID and read the affected objects and dependents | [Edit and Verify](references/edit-and-verify.md) |
+| Verify or save an RFEM model | Reconcile live native entities and requested saved target | [Edit and Verify](references/edit-and-verify.md) |
+| Consume building inputs or return mapped physical changes | Select the enabled RFEM skill building-exchange for the exchange stage | This skill owns the RFEM native operations for that stage |
 
-## Establish inputs
+## Establish inputs and choose the route
 
-Confirm the target, admitted tools, and installed API. Determine the applicable material, section, member type, support and surface behavior. Resolve joint geometry, load transfer, releases and eccentricity separately. Use project evidence or an authorized idealization. Group questions about missing terms that change a modeling decision. Prepare independent inputs while waiting. Write only confirmed fields for the affected scope.
+1. Confirm the software connection, admitted operations, exact target, user-authorized scope and installed API. Use `inspect_rfem_api` for real object fields and method signatures. For an existing target, verify the model GUID and recheck it after reopening. For a paired target, also read its persistent pair identity.
+2. Check material, section and A-to-B section frame, topology and host station, releases, eccentricity, support and surface roles, where applicable. Use measured project evidence or a previously accepted decision. Separate inputs that can proceed from affected inputs on hold. Ask for consequential missing engineering decisions with affected IDs and evidence.
+3. Use `write_rfem_model` for supported new-model batches. It creates a new RFEM model. Use the admitted `run_rfem_script` with the verified model GUID and validated SDK fields for operations outside that typed route, including edits to existing objects. Use a caller-owned execution ID for an operation that can mutate or take time and retain it with the proposed scope and returned receipt.
 
-## Write and check each change
+## Write and prove the result
 
-Set and verify global positive Z up on a new empty model before geometry. Check the upright opening view separately. Build or update native objects in their actual dependency order. Use write_rfem_model for a supported new-model task. Follow the initialization example in [Model Mapping](references/model-mapping.md) and the read, guarded write and save examples in [Edit and Verify](references/edit-and-verify.md) where the admitted script route is needed. After an uncertain operation, read its execution and actual model state before retrying.
+1. Verify positive Z up on a new empty model before creating geometry. For an existing model, read its actual convention and apply the agreed conversion. Create and edit in the dependency order required by the adopted native objects. Check coverage between batches and read shared definitions before changing a single target.
+2. Read back actual fields for the requested engineering scope: coordinates, orientation, dimensions, line/member/host relationships, release, support and signed offset. Verify relevant unchanged dependents. Check the opening view separately from base coordinates.
+3. Save the bound target when requested using an admitted native route. Rebind the saved or reopened target and check actual persisted fields as required. Record native state, save receipt and reopen evidence separately. If the destination cannot be resolved by an admitted route, retain the verified open result and report the missing save or reopen step.
+4. When an RFEM operation fails or becomes uncertain, query the original execution with `get_rfem_execution` and read retained objects on the same target before submitting any missing work. Distinguish pending, rejected, failed, partial and verified outcomes.
 
-Read actual object fields, especially coordinates, dimensions, section orientation, hosted topology, releases, supports and signed offsets in their reported frames. Save and reopen or read back the native target as requested. Test a held condition when an edit has shared dependents.
+## Return the result
 
-## Coordinate and hand off
-
-If coordinating, give the RFEM analyst the target, confirmed input revision, authorized scope and receipts expected. The analyst reads this skill, binds the actual target, chooses the native methods, and returns object identities, modeling decisions, measured fields, and save and readback receipts. Calculation, result interpretation and design optimization have their own requested scope.
+Send native identities and object coverage, actual old and new values, adopted decisions and evidence, held values, and separate save and readback receipts. The RFEM analyst owns these readbacks. The coordinator selects any downstream mapping or user decision from the evidence. Calculation, loading changes, result interpretation, design checks and optimization are separately requested work.

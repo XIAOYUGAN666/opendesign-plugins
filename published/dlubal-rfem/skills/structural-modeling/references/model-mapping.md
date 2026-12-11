@@ -28,7 +28,7 @@ For a new model with a verified first batch supported by write_rfem_model, pass 
       ]
     }
 
-Use the returned execution and model identity. Inspect the outcome before adding any next batch. Supply approved project values in place of the example. Keep the orientation of the opening view as a separate verification.
+Supply a caller-owned execution ID on the actual tool call when dispatching this batch. Use the original execution ID and the returned model identity to establish the outcome before adding any next batch. Supply approved project values in place of the example. Keep the orientation of the opening view as a separate verification.
 
 If the requested operation must start from an empty model, use run_rfem_script with the admitted create route and this short example. For an already bound target, inspect its actual base data first. An existing incompatible populated model requires reconciliation of coordinates. When this is a paired exchange, record its pair identity in the approved metadata, then reread it on the same model_guid. Initialize the coordinate convention before geometry.
 

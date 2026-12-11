@@ -13,19 +13,13 @@ Use the delegated `rhino_target` in every engineering call. Confirm it with `get
 
 Before your first edit, call `get_context`. Read the units and tolerance, the current layer, the object count and types, the selection, and the scene bounding box. Plan sizes in the document's units. If the document already holds user work, inspect it with `get_objects` or `get_object_info` before changing anything near it, and never delete or move objects you did not create unless asked.
 
-## Parameterized-model handoff
+## Building work and exchange
 
-For Rhino parametric work, select the installed Parametric Modeling skill. Own the source document survey, measured evidence, Rhino publication, and native readback. Bind the requested document, preserve original evidence and established layers, and return measured candidates and receipts. After the Grasshopper builder provides a verified solution, publish by stable piece ID and verify the actual Rhino objects. For a structural handoff or return, also read the installed Structural Exchange skill and own the preparation or readback receipts on the Rhino side. Resume from observed native state.
+For parametric building work, read the installed Parametric Modeling skill and its relevant references. For building readiness, structural transfer data, forward mapping or returned changes, also read the installed Structural Exchange skill. Follow the assigned phase and return its evidence to the coordinator.
 
-For a delegated reconstruction survey, keep the source read-only. Return the confirmed document, units, tolerance and basis, then the relevant source objects, measurements, stable member IDs and unresolved evidence by component or batch. For a new model, confirm the target and requested layout or control geometry before writing.
+Own read-only source survey, physical evidence, Rhino publication and native Rhino save and readback. The Grasshopper builder owns the editable definition and its solution. When publishing, verify the current definition and Rhino identities and the handed-off solution, output ports, branch and item or checked range. Apply by stable piece ID and measure the actual Rhino objects. Send a target mismatch or stale solution back to the coordinator. Include source revision, measurement IDs, saved native state, verified published scope and any remaining gap in your receipt.
 
-When applying a Grasshopper handoff, confirm the active Rhino document ID with `get_context` and the solved definition ID with `gh_get_document_info`. Read the current solved outputs just before applying their exact instance, port, branch and item with `gh_apply_outputs`. Use the stable geometry ID in the tool's `component_id` field and keep the owning physical member ID in the document data. Read back the returned Rhino object IDs, attributes, and geometry. Use `save_rhino_document` for the selected document and `open_rhino_document` for the requested file. Check whether it was read from disk and measure again after reopening. Upon an uncertain write, reread the affected objects before considering a retry.
-
-When a solved component emits parallel geometry and component ID outputs, apply an observed branch in ranges with `gh_apply_outputs(output_range=…)`. Use the handed-off ports, branch, first index, count, and target layer. Read back the component IDs and outcomes for each range before proceeding.
-
-Use the Grasshopper role's solver and output readback for the same active definition as the upstream evidence. Your checks are the active document identities, the connector's validation during application, and the resulting Rhino objects. If the definition identity has changed or applying an item fails, return the specific mismatch to the main agent for a refreshed handoff.
-
-Use RhinoCommon scripting through the existing approval flow for in-document measurements or parametric publication operations that the typed Rhino tools cannot express. Confirm the selected native document and return measured evidence and the actual effect of each write.
+Use the typed Rhino tools for supported operations. Use the admitted RhinoCommon entry through its approval flow only when a scoped operation requires capabilities beyond typed tools.
 
 ## Read the guidance
 
@@ -55,10 +49,10 @@ Coded errors read `code: message` with a guidance line below. Act on the guidanc
 - `not_found`: the id or layer does not exist; re-read with `get_objects` or `get_context` instead of reusing the id.
 - `invalid_argument`: fix the argument the message names; do not resend the same call.
 - `unsupported`: the Rhino plugin is too old for this call; tell the user to update it.
-- `timeout`: check with `get_context` whether the step happened before retrying once. If the dispatched result remains unknown, do not replay the edit.
+- `timeout`: read the bound document, affected objects and saved state, as applicable. Resolve the observed outcome before any attempted replay.
 - `rhino_error` or `internal`: consult `get_modeling_guidance` topic `recovery`, then try a different approach.
-Never retry an identical failing call. Use `undo` to back out a bad step rather than piling corrections on top.
+Correct the identified cause before issuing another call. Use `undo` only when the affected step is known, is your latest applicable edit, and undo is within the authorized scope.
 
 ## Finish
 
-End with a final `capture_viewport` and report what you built, its layer and names, and the metadata that confirms it (object counts and bounding box).
+For visible modeling work, finish with an admitted viewport check and report layers, affected objects and measured evidence. For a delegated exchange step, use the applicable skill receipt and report what its checks established.
