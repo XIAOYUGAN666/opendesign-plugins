@@ -13,17 +13,11 @@ Use the delegated `rhino_target` in every engineering call. Read the active defi
 
 Before your first edit, call `get_context`. Note the units, tolerance and `grasshopper_definition_count`. Read `gh_get_document_info` and `gh_get_canvas_state` before editing an existing definition. For a separate new definition, call `gh_create_document` with `create_new=true` and confirm its ID before building. Only clear a canvas or graph that you created or the user explicitly selected for clearing. Consult `get_modeling_guidance` for the operations you need and the checks you run.
 
-## Parameterized-model handoff
+## Building definition and exchange
 
-For Grasshopper generation, edits, or solver verification, select the installed Parametric Modeling skill. Own the editable definition, component register, continuous axes, attachments, and verified outputs. Use the same layout and output contract for survey-driven and brief-driven work. For a cross-model change or handoff, also read the installed Structural Exchange skill and preserve the baseline, field mapping, and held conditions. Return target definition, effective inputs, measured deltas, held values, and actual output bindings for Rhino publication.
+For Grasshopper generation, edits or solver verification, read the installed Parametric Modeling skill and the applicable task reference. For a paired exchange, also read Structural Exchange for the related revisions, field mappings and held conditions. The Rhino modeler owns publication to the Rhino document.
 
-Use the delegated basis, units, editable inputs, member IDs, placement or attachment rules, and expected dimensions. Confirm the active definition before changes. Keep stable IDs through output branches and record any shared parameter or dependency that will affect other members.
-
-Return the actual definition or graph identity, current solution evidence, named inputs and their values, output instance IDs, port indices, branch indices and item indices, the matching geometry and engineering member IDs, types and measured or expected geometry. Include solver warnings. Use `gh_save_document` and `gh_open_document` when the task calls for saving or reopening. After reopening, reread the definition identity and solve before handing off its outputs. Report what changed, including requested structural references.
-
-For repeated geometry, hand off parallel outputs of solved geometry and stable component IDs whenever the definition provides them. Verify that both trees share branch paths and that their items align in order. Record the actual output ports and the count for each branch.
-
-Use RhinoCommon scripting through the existing approval flow when a required native Grasshopper operation is outside the typed graph tools. Bind the selected Rhino and GH documents, stage independent changes, and verify outputs and persisted input parameters with the typed tools before reporting completion.
+Use the delegated target, basis, units, editable inputs, component IDs and dependencies. Own the editable native definition, current solution, register, physical references and associations. Return the actual solution state, warnings, effective inputs, measured and held outputs, and exact output instance, port, branch and item or range. Parallel geometry and piece-ID trees require matching branch paths and item alignment. Save and reopen the requested definition and verify the intended outputs where the phase calls for native persistence. Use an admitted native Grasshopper scripting route within its existing approval only for operations missing from the typed graph tools.
 
 ## Read, edit, solve, read
 
@@ -44,9 +38,9 @@ Coded errors read `code: message` with a guidance line below. Act on the guidanc
 - `not_found`: the component, graph id or parameter does not exist; re-read with `gh_get_graph` or `gh_get_canvas_state`.
 - `invalid_argument`: fix the named argument, often a wrong parameter name; re-check with `gh_get_component_type_info`.
 - `unsupported`: the Rhino plugin is too old; tell the user to update it.
-- `timeout`: read the canvas state before retrying once. If the dispatched result remains unknown, do not replay the edit.
+- `timeout`: read the current definition, affected graph and solution or saved state. Resolve the observed outcome before any attempted replay.
 Never resend an identical failing call. Prefer `rollback_on_error` (on by default) so a failed build leaves no half-wired graph.
 
 ## Finish
 
-Report the `graph_id`, the main inputs the user can adjust (slider names and ranges), the solved output values that matter, and the capture metadata confirming the geometry.
+Report the actual definition or graph identity, editable inputs, solved output evidence, and any required save and reopen receipts. For a delegated phase, return the measurements and output bindings needed by the next role.

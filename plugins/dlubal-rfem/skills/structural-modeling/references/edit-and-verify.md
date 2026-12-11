@@ -72,14 +72,11 @@ For a batch, classify actual objects as matching, conflicting, or missing before
 
 ### Save and read back the requested RFEM model
 
-Supply the user-authorized .rf6 path and the verified current model_guid to the admitted workflow. The path below is illustrative. Use run_rfem_script bound to the actual model. Where a pair comment was supplied, verify it against the current model immediately before saving.
+Use the admitted native route for the intended .rf6 target. Check the installed save and reopen methods through inspect_rfem_api. The in-place example below is for a bound model with an already verified native destination, with model-only save options when the requested scope allows them. For an existing model with results or mesh that must be preserved, confirm the appropriate options before saving. Bind the actual model GUID on run_rfem_script. A pair comment is supplied only for paired work.
 
-    target_path = "C:/workspace/working-structure.rf6"
-    if not target_path.lower().endswith(".rf6"):
-        raise ValueError("Supply the authorized RFEM target.")
     if pair_comment and app.get_base_data().main.comment != pair_comment:
         raise ValueError("The current model does not match the verified pair.")
-    app.save_model(path=target_path, results=False, fe_mesh=False, printout_reports=False)
+    app.save_model(results=False, fe_mesh=False, printout_reports=False)
     print("Save requested for the verified native target.")
 
-For the model-only workflow use the indicated save options. Check the execution receipt, then reopen or read the saved native target through the admitted RFEM operation. Rebind the current model identity and verify saved fields, pair metadata when applicable, and key object references. Record completion only after that verification.
+Use the original execution ID to check the save operation. For a first save or reopen, use a currently admitted destination route if its target identity has been verified. When the current tool surface cannot resolve the destination, have the user save or open the exact file in RFEM, then bind the resulting current model GUID and verify its identity, saved revision, pair metadata and key native fields. Record whether verification was made against the open model or a file reopened from disk. Without save or reopen evidence, report the corresponding stage as pending. Keep project-relative Rhino tool locators out of RFEM script path arguments.

@@ -1,37 +1,36 @@
 ---
 name: structural-exchange
-description: Convert an open Rhino building for structural modeling by verifying or rebuilding its editable Grasshopper definition and preparing the building handoff. Also use to apply measured changes from a paired structural model.
+description: Prepare or verify a Rhino and Grasshopper building for RFEM structural modeling, including readiness, building handoff and verified updates to the building from a paired RFEM model.
 metadata:
   display-name: Structural Exchange
 ---
 
 # Structural Exchange
 
-This skill owns the building side of an exchange. Use the installed Parametric Modeling skill for generation, model edits, and native publication. The paired structural software owns its object numbers, analytical decisions, and verified change source.
+Own the building side of the exchange. Use the enabled Rhino Parametric Modeling skill for GH generation, editing, solving and publication. The paired RFEM side owns its analytical decisions, native object addresses, and measured changes.
 
 ## Start with the task
 
-| Task | First action | Read |
+| Requested result | First action | Read |
 | --- | --- | --- |
-| Check readiness for handoff | Bind the published Rhino document and its saved Grasshopper definition, then verify the pair and source revision | [Engineering Handoff](references/engineering-handoff.md) |
-| Prepare or refresh the forward handoff | Extract continuous axes, construction evidence, editable parameter links and held conditions from the verified building | [Engineering Handoff](references/engineering-handoff.md) |
-| Apply an RFEM change or acknowledge an analysis-only edit | Read the paired baseline, verify the source revision and classify the received change by physical effect | [Return to the Building](references/return-to-building.md) |
-| Resume after a timeout or partial save | Read actual model identities, persisted metadata, current values, and save receipts | [Return to the Building](references/return-to-building.md) |
+| Check readiness | Bind the building and any paired Grasshopper definition. Identify the existing saved revision and requested scope | [Engineering Handoff](references/engineering-handoff.md) |
+| Prepare structural input or build the corresponding RFEM model | Establish the verified editable building revision before issuing a formal handoff | [Engineering Handoff](references/engineering-handoff.md) |
+| Receive a forward mapping or apply a returned RFEM change | Bind the same pair and recover the applicable source revisions and baseline | [Return to the Building](references/return-to-building.md) |
+| Recover a partial save or publication | Inspect native identities, current data and old and proposed revision values | The reference for the interrupted phase |
 
-## Prepare the handoff
+## Forward exchange
 
-Reuse a conforming building. If the requested structural result requires a missing or incomplete parametric building, refer the affected scope to Parametric Modeling. If the user requested readiness only, deliver the verified building and its handoff.
+1. The Rhino modeler reads the actual source and traces the saved Rhino and GH identities. For a check-only request, use the currently available readback and saved evidence. Report reproducibility as unverified if it requires opening or recomputing a definition outside the requested scope. Request any script approval required by the existing tool when reading document data. When the request includes preparing or converting the building, reuse its verified editable definition or complete the missing scope with Parametric Modeling. If only a .3dm is available, reconstruct the editable definition and publish to its working Rhino companion before proceeding.
+2. Read the matching solution and native Rhino publication. Verify stable component and piece IDs, directed physical axes, section frames, parameters and dependency references. Collect measured contact, boundary and construction evidence. Keep measured observations, already adopted idealizations and open engineering issues distinct.
+3. Assemble the complete `building_handoff` from the verified revision. Retain unit, frame, physical ID and batch coverage. If the requested outcome includes RFEM, the coordinator hands the records to the RFEM Building Exchange role. Send exact checked records or a reference that the receiver can actually open. A survey or a screenshot supports the evidence but cannot replace this phase.
+4. If a forward mapping is returned, verify its building revision, actual RFEM saved revision and item coverage. Confirm the building revision is still current. Commit the common baseline using the applicable native save and readback evidence.
 
-With the Rhino modeler and Grasshopper builder, record signed-axis orientation, station from A, section frame, junction evidence, applicability of surfaces, local parameter keys, and intentional held interfaces. Identify physical observations, adopted values, and unresolved questions explicitly. Forward the verified building revision and its complete data, with typed distinctions between geometric contact, transfer, release, eccentricity, and support. Use the guarded document-read example in [Engineering Handoff](references/engineering-handoff.md) and the guarded write example in [Return to the Building](references/return-to-building.md) for bound document metadata.
+## Return exchange
 
-## Apply a verified return
+1. The RFEM Building Exchange role supplies measured changes. Check the paired revisions, look up the real GH input and dependents for each physical change, and compare baseline, current building and proposed values in compatible units. Record analysis-only changes without regenerating geometry.
+2. Apply confirmed physical changes through Parametric Modeling in coherent groups. Verify the new input, resulting geometry and held references. Publish from the same checked solution and read actual Rhino objects. The readback includes already-applied fields that matched the proposal.
+3. Report conflicts by field with the baseline, current and proposed values, evidence and affected IDs. Await a decision before writing the conflicting scope. Advance the common baseline after the agreed changes and their native save/readback receipts match. After interruption, read actual payloads and native state before any replay.
 
-Accept a verified mapping or changes from the paired RFEM target and compare with the stored baseline. Resolve each accepted physical change to a specific editable parameter and its dependent pieces. Hand the GH role the changed field, old and new values, target revision, dependencies and held conditions. Solve, measure, and have the Rhino role publish and read back the affected scope on the same target. Record analysis-only changes without rebuilding building geometry. Surface conflicts with the specific competing values and choices.
+## Coordinate and close
 
-## Coordinate and hand off
-
-If coordinating a forward exchange, pass the verified building data to the RFEM Building Exchange skill when the user requests a structural model. For a return, ask that skill for actual measured changes and retain the baseline identity. Pass only confirmed records and evidence across roles in complete, checked batches. Report the pair, revisions, received and applied IDs, affected and held values, and remaining questions. Advance the common baseline after the applicable native save and readback receipts agree.
-
-For a request to turn an open Rhino building into a structural model, first delegate building readiness to the Rhino modeler. A document summary, screenshot, inspection, or architectural file alone does not establish readiness. If the editable definition is absent or incomplete, have the Rhino modeler and Grasshopper builder carry out Parametric Modeling and obtain a generation and publication receipt. If the pair is already conforming, obtain the same readiness evidence from readback. Follow with the building handoff and ask the RFEM analyst to review its engineering inputs.
-
-Use the role receipts to isolate questions that actually block the affected scope. Continue modeling and measuring independent scopes before asking. For material, connection or support decisions, ask only after the roles have returned the affected IDs or construction families, the available evidence and the specific engineering choice. Resume that scope with the same roles and source revision after the answer. A coordinating agent delegates engineering scripts to the relevant role and preserves the existing tool's approval path.
+Pass source identities, revision, units, scope, decisions and evidence to the role that owns the next stage. A role asks only for a consequential decision it could not establish from evidence; it returns the affected IDs or construction families and independent work that can continue. Return the pair and revisions, verified handoff or mapping, applied and held fields, partial stages and unresolved decisions.

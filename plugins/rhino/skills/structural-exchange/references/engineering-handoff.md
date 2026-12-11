@@ -6,6 +6,10 @@ For each junction record the reason for connection, contact geometry, analysis r
 
 For an engineering update, verify the model pair and baseline. Resolve each accepted change to the physical ID, parameter key, prior value, units, frame and required holding conditions. Group coordinated edits to shared joints. Re-evaluate all declared dependents and attest unchanged constraints. Flag conflicting edits to the same field and changes without an editable parameter or valid mapping. Save the paired model receipts and the common revision only after reading both sides back.
 
+### Exchange packet and receiver check
+
+Keep the existing record format and identifiers. Provide the record kind, packet identity, persistent pair ID, source model and revision, units, coordinate basis and coverage. When using multiple batches, send the same source revision, declared total record counts, part index and total number of parts with every batch. Fit each message, including its header, within the installed collaboration tool's input limit. The receiver reconciles covered component and junction IDs and verifies the artifact reference or exact payload before interpreting it. A role receiving a partial batch set can prepare independent work and requests the missing data by ID or part. A fresh source revision invalidates unverified pages of the earlier source.
+
 ### Read the building's stored exchange data
 
 For object UserText, use get_object_attributes(id=...) with the bound Rhino target. For document-level exchange data, adapt this guarded read to execute_rhinocommon_csharp_code with the current rhino_target. The inputs below are illustrative.

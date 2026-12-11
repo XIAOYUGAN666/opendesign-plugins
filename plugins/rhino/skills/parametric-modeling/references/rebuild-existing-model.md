@@ -36,3 +36,11 @@ If the task needs section curves or oriented width and depth, write an admitted 
     output.AppendLine($"centroid={area.Centroid}; width={bounds.Max.X-bounds.Min.X}; depth={bounds.Max.Y-bounds.Min.Y}");
 
 Return the original IDs, cut plane, units, measured values, and any skipped objects. Keep this computation read-only. The project supplies its instance handling, stations, and geometry classifications.
+
+### Decide whether to reuse or reconstruct
+
+Compare the opened or supplied definition with the current Rhino building by known source identities, input state, representative geometry and realized output IDs. Reuse it if reopening and solving reproduce the needed scope. Fill the affected gaps when only part of the definition meets the standard. For a .3dm-only building, prepare the working target and generate the verified definition before building handoff. Preserve the source evidence and record any intended omissions with a reason. In a check-only task, return measured readiness and gaps without creating a replacement.
+
+### Choose the Rhino publication target
+
+Prefer a new, explicitly bound working document containing the intended published pieces and any planned context or reference objects. Use an available admitted creation route or have the user select an appropriate Rhino working document. Save As keeps source geometry in the working file. If that route is used, inventory the copied objects and classify them as reuse, intended retained context, or replacement. For an unambiguous reused piece, bind its stable publication ID on the authorized working document before publishing. Approve any required retirement or replacement in the working scope and protect all retained context. Publishing upserts matching piece IDs. Account separately for copied objects without a publication ID and for retired outputs. Verify counts, identities and absence of overlapping duplicates before treating the working Rhino document as ready.

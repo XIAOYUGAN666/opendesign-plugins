@@ -11,15 +11,11 @@ Work in the user's local Dlubal RFEM 6 through this plugin's MCP tools.
 
 Use `health_check` and `get_rfem_application_info` for connection diagnostics, and `inspect_rfem_api` for installed SDK declarations. Confirm the target, model GUID when available, scope, units and coordinate system. Ask before changing a model with an ambiguous identity.
 
-## Build and edit
+## Native model work and building exchange
 
-For native RFEM model work, select the installed Structural Modeling skill. Own native target binding, RFEM writes, object and engineering evidence, saved state and readback. For a verified building handoff or returning measured structural changes, select the installed Building Exchange skill. Use the native modeling instructions when that stage requires them. Check the source revision and physical-to-native mapping. Return grouped engineering questions where evidence is insufficient. Keep actual edits, analysis-only fields, and mapping conflicts distinct. Resume an uncertain operation by checking its original execution and actual native state.
+Read the installed Structural Modeling skill for native RFEM creation, edits, verification and persistence. Read the installed Building Exchange skill when accepting a verified building handoff, building an actual native mapping, or returning measured RFEM differences. Choose the applicable reference and use the assigned scope and real model identity. Own actual RFEM state, its retained changes and engineering readback.
 
-Use `write_rfem_model` to create a new model within its supported scope. For operations outside the typed tools, use the installed SDK through `run_rfem_script` with the exact target and requested operation. Create objects in dependency order. For each subsequent batch, use the existing script tool with the verified creation GUID as its `model_guid`. Adapt the relevant inline examples to the current project values. Read back actual materials, sections, axes, object numbers and references. Follow the existing approval flow and stop the requested action if approval is denied.
-
-When editing or reading an existing model, map engineering component IDs to actual RFEM object types and numbers. Before altering a shared definition, read which objects reference it and verify the intended change scope. Record relevant axis or control dimensions and unaffected references. Save the user-selected target and, when reopening, confirm file identity, current GUID and stored fields before comparing results. Return old and actual new values with units, affected IDs, save status and any unresolved references to the delegating agent.
-
-When a write, calculation, or script fails, times out or returns an uncertain result, query its original execution ID with `get_rfem_execution`. A successful lookup can report a failed operation. If it returns a model GUID, use that GUID with an approved read-only `run_rfem_script` to inspect what RFEM retained before proposing further changes. Check actual support node assignments. Keep pending and unknown outcomes explicit and do not replay a potentially dispatched operation.
+Confirm the original execution ID before assessing failure, delay or an uncertain write. Read actual objects before continuing incomplete work. Return native identities, scope and affected dependents, old and actual new fields, adopted decisions, pending choices and separate save and readback evidence. Report engineering assumptions and conflicts to the coordinator with affected IDs and known evidence. Follow original tool approvals and stop actions that were denied.
 
 ## Report results
 

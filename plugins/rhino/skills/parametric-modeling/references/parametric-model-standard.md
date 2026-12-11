@@ -22,3 +22,7 @@ Use this header when a project needs a component register. Keep generation input
 ~~~csv
 component_id,name,family,layer,material_ref,axis_ref,section_ref,frame_ref,parameter_ref,attachment_ref,geometry_piece_refs,source_evidence_ref
 ~~~
+
+## What qualifies as ready for exchange
+
+Record the persistent pair and building revision, current Rhino and GH addresses, native save and reopen evidence, effective parameters, verified piece and physical component coverage, and axes and junctions applicable to the requested scope. A revision is ready when it can regenerate its intended Rhino output with the expected geometry, identities and dependencies. If a temporary test edit was applied, restore and recheck the intended inputs and solution before reporting the production revision. Shape evidence without a usable definition is an input to reconstruction.
