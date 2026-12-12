@@ -208,6 +208,19 @@ first['archive']['byteLength']=MAX_ARCHIVE+1; resign(first); rejects(lambda:view
 first['archive']['byteLength']=MAX_ARCHIVE; resign(first); assert view(first).is_dir()
 """)
 
+    def test_runtime_is_hashed_but_never_loaded_into_the_portable_snapshot(self):
+        self.run_case("""
+from scripts import generate_stable_view as stable
+read=stable._read
+def bounded(member):
+ assert member[0].suffix != '.exe', 'runtime binary was materialized'
+ return read(member)
+with patch.object(stable, '_read', bounded):
+ assert view(first).is_dir()
+ (roots['dlubal-rfem']/'runtime/python/python.exe').write_bytes(b'invalid-bytes!')
+ rejects(lambda:view(first))
+""")
+
     def test_extracted_metadata_limits_are_checked_before_any_read(self):
         self.run_case("""
 root=roots['dlubal-rfem']; target=root/'oversized.bin'; target.write_bytes(b'small synthetic bytes'); target=target.resolve(); original_stat=Path.stat

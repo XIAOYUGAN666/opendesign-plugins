@@ -1,6 +1,7 @@
 """Independent extracted-byte verification; no Connector private imports."""
 import argparse
 import ast
+from bisect import bisect_left
 import email.parser
 import hashlib
 import io
@@ -8,6 +9,8 @@ import json
 import os
 from pathlib import Path, PureWindowsPath
 import re
+import shutil
+import stat
 import subprocess
 import tempfile
 import threading
@@ -20,7 +23,7 @@ MAX_ARCHIVE = 1024 * 1024 * 1024
 MAX_FILE = 256 * 1024 * 1024
 
 PROBE_PHASES = frozenset({"startup", "ready", "connect", "initialize", "listTools", "metadataCall", "runtime"})
-SAFE_ERRORS = frozenset({"outputMustBeFreshAndOutsideRepository", "missingSource", "reparseSource", "unsafeProviderModule", "rootChangedDuringBuild", "typedStagedCatalogMismatch", "invalidArtifact", "archiveReceiptMismatch", "releaseReceiptMismatch", "rootReleaseMismatch", "providerRootVersionMismatch", "providerRootInputsMismatch", "filesDigestMismatch", "invalidFileInventory", "fileDigestMismatch", "undeclaredFile", "toolCatalogDigestMismatch", "unsupportedPreviewNormalization", "startupDeclarationVersionMismatch", "sbomDigestMismatch", "riskEvidenceMismatch", "unknownBuildIdentityProfile", "buildIdentityMismatch", "sbomRuntimeMismatch", "stagedToolCatalogMismatch", "runtimeIsolationMismatch", "stagedProviderProbeFailed", "stagedProviderProbeTimeout", "providerReadyTimeout"}) | frozenset("stagedProviderProbeFailed_" + phase for phase in PROBE_PHASES)
+SAFE_ERRORS = frozenset({"localResource", "unsafeArchivePath", "unsafeArchive", "outputMustBeFreshAndOutsideRepository", "missingSource", "reparseSource", "unsafeProviderModule", "rootChangedDuringBuild", "typedStagedCatalogMismatch", "invalidArtifact", "archiveReceiptMismatch", "releaseReceiptMismatch", "rootReleaseMismatch", "providerRootVersionMismatch", "providerRootInputsMismatch", "filesDigestMismatch", "invalidFileInventory", "fileDigestMismatch", "undeclaredFile", "toolCatalogDigestMismatch", "unsupportedPreviewNormalization", "startupDeclarationVersionMismatch", "sbomDigestMismatch", "riskEvidenceMismatch", "unknownBuildIdentityProfile", "buildIdentityMismatch", "sbomRuntimeMismatch", "stagedToolCatalogMismatch", "runtimeIsolationMismatch", "stagedProviderProbeFailed", "stagedProviderProbeTimeout", "providerReadyTimeout"}) | frozenset("stagedProviderProbeFailed_" + phase for phase in PROBE_PHASES)
 BUILD_PHASE_ERRORS = frozenset({
     "nativeBindingMismatch", "runtimeDownloadFailed", "runtimeIntegrityFailed",
     "runtimeDependenciesFailed", "buildIdentityFailed", "nativeBuildFailed",
@@ -117,31 +120,87 @@ def validate_setup_declaration(identity: dict, files: set[str]) -> None:
 
 def safe_path(name):
     parts = name.split("/")
-    if not name or "\\" in name or ":" in name or any(p in {"", ".", ".."} for p in parts):
-        raise ValueError("unsafeArchivePath")
-    if any(p.endswith((".", " ")) or PureWindowsPath(p).is_reserved() for p in parts):
+    if any(
+        part in {"", ".", ".."} or part.endswith((".", " "))
+        or PureWindowsPath(part).is_reserved()
+        or any(c in '\\:*?"<>|' or ord(c) < 32 for c in part)
+        for part in parts
+    ):
         raise ValueError("unsafeArchivePath")
     return parts
 
 
+LOCAL_FOLDERS = frozenset({
+    ".git", ".venv", ".cache", ".mypy_cache", ".pytest_cache", ".ruff_cache",
+    "__pycache__", "node_modules", "credentials",
+})
+LOCAL_SUFFIXES = frozenset({".key", ".pem", ".p12", ".pfx", ".pyc", ".pyo"})
+
+
+def resource_path(name):
+    """Only distributable resources may be copied from source directories."""
+    parts = safe_path(name)
+    for part in parts:
+        key = part.casefold()
+        if key in LOCAL_FOLDERS or key == ".env" or key.startswith(".env.") or Path(key).suffix in LOCAL_SUFFIXES:
+            raise ValueError("localResource")
+    return parts
+
+
+def file_digest(path):
+    with path.open("rb") as stream:
+        return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def extract(archive, root):
-    seen = set()
-    total = 0
+    if root.is_symlink() or root.is_junction() or any(root.iterdir()):
+        raise ValueError("unsafeArchive")
+    files, total = {}, 0
     with zipfile.ZipFile(archive) as source:
         for item in source.infolist():
             parts = safe_path(item.orig_filename)
-            folded = item.orig_filename.casefold()
+            name = item.orig_filename.casefold()
             total += item.file_size
-            if folded in seen or item.is_dir() or (item.external_attr >> 16) & 0o170000 == 0o120000 or item.flag_bits & 1 or item.file_size > MAX_FILE or total > MAX_ARCHIVE:
+            if (
+                name in files or item.is_dir() or item.flag_bits & 1
+                or stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG)
+                or (item.create_system == 0 and item.external_attr & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+                or item.file_size > MAX_FILE or total > MAX_ARCHIVE
+            ):
                 raise ValueError("unsafeArchive")
-            seen.add(folded)
-            target = root.joinpath(*parts)
+            files[name] = item, root.joinpath(*parts)
+        names = sorted(files)
+        for name in names:
+            # Reject a file used as another member's parent in either order.
+            index = bisect_left(names, name + "/")
+            if index < len(names) and names[index].startswith(name + "/"):
+                raise ValueError("unsafeArchive")
+        for item, target in files.values():
             target.parent.mkdir(parents=True, exist_ok=True)
-            with source.open(item) as stream:
-                data = stream.read(item.file_size + 1)
-            if len(data) != item.file_size:
-                raise ValueError("unsafeArchive")
-            target.write_bytes(data)
+            with source.open(item) as stream, target.open("xb") as output:
+                shutil.copyfileobj(stream, output, 256 * 1024)
+                if output.tell() != item.file_size:
+                    raise ValueError("unsafeArchive")
+
+
+def extract_verified(archive, envelope, root):
+    # Extract the same bytes that passed receipt validation even if the
+    # candidate at its original path is replaced during verification.
+    expected = envelope["byteLength"]
+    if type(expected) is not int or not 0 < expected <= MAX_ARCHIVE:
+        raise ValueError("archiveReceiptMismatch")
+    with tempfile.SpooledTemporaryFile(max_size=8 * 1024 * 1024) as snapshot:
+        hasher = hashlib.sha256()
+        with archive.open("rb") as stream:
+            while block := stream.read(256 * 1024):
+                if snapshot.tell() + len(block) > expected:
+                    raise ValueError("archiveReceiptMismatch")
+                hasher.update(block)
+                snapshot.write(block)
+        if snapshot.tell() != expected or "sha256:" + hasher.hexdigest() != envelope["sha256"]:
+            raise ValueError("archiveReceiptMismatch")
+        snapshot.seek(0)
+        extract(snapshot, root)
 
 
 def validate(value, schema, definition=None):
@@ -603,12 +662,9 @@ def verify_artifact(archive: Path, receipt: Path, schema_bundle: Path, *, truste
         Ed25519PublicKey.from_public_bytes(key).verify(bytes.fromhex(signed["signature"]), canonical({"signatureSchemaVersion": 1, **payload}))
         if not signed["notBefore"] <= int(time.time()) < signed["expiresAt"]:
             raise ValueError("receiptExpiredOrNotYetValid")
-    data = archive.read_bytes()
-    if signed["archive"]["byteLength"] != len(data) or signed["archive"]["sha256"] != digest(data):
-        raise ValueError("archiveReceiptMismatch")
     with tempfile.TemporaryDirectory(prefix="artifact-verify-") as folder:
         root = Path(folder)
-        extract(io.BytesIO(data), root)
+        extract_verified(archive, signed["archive"], root)
         descriptor = root / "mcp.json"
         if descriptor.is_file():
             for command in portable_stdio_commands(descriptor.read_bytes()):
@@ -649,8 +705,7 @@ def verify_artifact(archive: Path, receipt: Path, schema_bundle: Path, *, truste
             if set(item) != {"path", "byteLength", "sha256"} or item["path"] in expected:
                 raise ValueError("invalidFileInventory")
             path = root.joinpath(*safe_path(item["path"]))
-            content = path.read_bytes()
-            if type(item["byteLength"]) is not int or len(content) != item["byteLength"] or digest(content) != item["sha256"]:
+            if type(item["byteLength"]) is not int or path.stat().st_size != item["byteLength"] or file_digest(path) != item["sha256"]:
                 raise ValueError("fileDigestMismatch")
             expected.add(item["path"])
         if {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()} != expected:
@@ -714,7 +769,7 @@ def verify_artifact(archive: Path, receipt: Path, schema_bundle: Path, *, truste
         runtime = observed["runtime"]
         if runtime["python"] != "3.12.10" or runtime["architecture"].upper() != "AMD64" or runtime["isolated"] != 1 or runtime["packages"] != {w["name"]:w["version"] for w in locked["wheels"]} or not Path(runtime["executable"]).is_relative_to(root):
             raise ValueError("runtimeIsolationMismatch")
-    return {"archiveDigest": digest(data), "filesDigest": release["filesDigest"], "toolCatalogDigest": release["toolCatalogDigest"], "verification": "unsigned-candidate" if unsigned_candidate else "signed-receipt"}
+    return {"archiveDigest": signed["archive"]["sha256"], "filesDigest": release["filesDigest"], "toolCatalogDigest": release["toolCatalogDigest"], "verification": "unsigned-candidate" if unsigned_candidate else "signed-receipt"}
 
 
 def main():

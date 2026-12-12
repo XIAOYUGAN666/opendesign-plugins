@@ -11,9 +11,9 @@ import time
 from urllib.parse import unquote, urlsplit
 
 try:
-    from .verify_artifact import MAX_ARCHIVE, MAX_FILE, NAMESPACE, canonical, digest, read_json, release_identity, safe_path, validate
+    from .verify_artifact import MAX_ARCHIVE, MAX_FILE, NAMESPACE, canonical, digest, file_digest, read_json, release_identity, safe_path, validate
 except ImportError:
-    from verify_artifact import MAX_ARCHIVE, MAX_FILE, NAMESPACE, canonical, digest, read_json, release_identity, safe_path, validate
+    from verify_artifact import MAX_ARCHIVE, MAX_FILE, NAMESPACE, canonical, digest, file_digest, read_json, release_identity, safe_path, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / "schemas"
@@ -71,11 +71,10 @@ def regular_directory(root):
     return root.resolve()
 
 
-def snapshot_files(root):
+def _members(root):
     root = regular_directory(root)
     result = {}
     folded = set()
-    pending = []
     total = 0
     for path in root.rglob("*"):
         if path.is_symlink() or path.is_junction():
@@ -90,25 +89,40 @@ def snapshot_files(root):
             total += size
             if not 0 <= size <= MAX_FILE or total > MAX_ARCHIVE:
                 raise ValueError("artifactSizeLimit")
-            pending.append((name, path, size))
-    # Preflight the entire metadata inventory before allocating any file bytes.
-    for name, path, size in pending:
-        with path.open("rb") as stream:
-            raw = stream.read(size + 1)
-        if len(raw) != size:
-            raise ValueError("artifactChangedDuringRead")
-        result[name] = raw
+            result[name] = path, size
     return result
 
 
-def portable_files(files, identity):
+def _read(member):
+    path, size = member
+    with path.open("rb") as stream:
+        raw = stream.read(size + 1)
+    if len(raw) != size:
+        raise ValueError("artifactChangedDuringRead")
+    return raw
+
+
+def snapshot_files(root):
+    # Validate the complete inventory before opening any member.
+    return {name: _read(member) for name, member in _members(root).items()}
+
+
+def _portable(name, configuration):
+    return (
+        name in {"plugin.json", "README.md", configuration, "tool-preview.json", "hooks.json"}
+        or ("/" not in name and name.endswith(".md"))
+        or name.partition("/")[0] in {"skills", "assets", "agents", "commands", "hooks"}
+    )
+
+
+def portable_files(files, identity, members):
     try:
         from .presentation_assets import validate_asset_files
     except ImportError:
         from presentation_assets import validate_asset_files
     validate_asset_files(files, identity)
     configuration = identity["extensions"][NAMESPACE]["configurationSchemaPath"]
-    selected = {name: raw for name, raw in files.items() if name in {"plugin.json", "README.md", configuration, "tool-preview.json", "hooks.json"} or ("/" not in name and name.endswith(".md")) or name.split("/")[0] in {"skills", "assets", "agents", "commands", "hooks"}}
+    selected = {name: raw for name, raw in files.items() if _portable(name, configuration)}
     if not {"plugin.json", "README.md", configuration, "tool-preview.json"} <= selected.keys():
         raise ValueError("incompletePortableView")
     for name in selected:
@@ -121,7 +135,7 @@ def portable_files(files, identity):
             from .verify_artifact import portable_stdio_commands
         except ImportError:
             from verify_artifact import portable_stdio_commands
-        if any(command not in files for command in portable_stdio_commands(files["mcp.json"])):
+        if any(command not in members for command in portable_stdio_commands(files["mcp.json"])):
             raise ValueError("missingPortableMcpCommand")
     native = identity["extensions"][NAMESPACE]
     installed_paths = [native["entrypoint"]]
@@ -129,7 +143,7 @@ def portable_files(files, identity):
         installed_paths.append(native["native"]["relativePath"])
     for name in installed_paths:
         safe_path(name)
-        if name not in files or name in selected:
+        if name not in members or name in selected:
             raise ValueError("nativeEntrypointOutsideInstallAsset")
     for name, raw in selected.items():
         if name.lower().endswith((".exe", ".dll", ".pyd", ".so", ".dylib", ".zip", ".yak", ".key", ".pem")) or (name.endswith((".md", ".json")) and b"\0" in raw):
@@ -186,27 +200,43 @@ def approved_portable_files(artifact_root, receipt, trust_policy, verified_conte
     artifact_root = regular_directory(artifact_root.absolute())
     if artifact_root.is_relative_to((ROOT / "plugins").resolve()):
         raise ValueError("developmentRootForbidden")
-    files = snapshot_files(artifact_root)
+    members = _members(artifact_root)
+    files = {name: _read(members[name]) for name in ("release.json", "files.json", "plugin.json")}
     if read_json(files["release.json"]) != release or digest(files["files.json"]) != release["filesDigest"]:
         raise ValueError("releaseInventoryMismatch")
     declared = read_json(files["files.json"])
     if set(declared) != {"schemaVersion", "files"} or declared["schemaVersion"] != 1:
         raise ValueError("invalidArtifactInventory")
+    identity = read_json(files["plugin.json"])
+    configuration = identity["extensions"][NAMESPACE]["configurationSchemaPath"]
     expected = {"release.json", "files.json"}
     for item in declared["files"]:
         name = item["path"]
         safe_path(name)
-        if set(item) != {"path", "byteLength", "sha256"} or name in expected or type(item["byteLength"]) is not int or len(files[name]) != item["byteLength"] or digest(files[name]) != item["sha256"]:
+        if (
+            set(item) != {"path", "byteLength", "sha256"} or name in expected
+            or name not in members or type(item["byteLength"]) is not int
+            or members[name][1] != item["byteLength"]
+        ):
+            raise ValueError("artifactFileMismatch")
+        # Keep only portable bytes and the metadata needed to validate them.
+        # Runtime binaries still participate in the signed inventory.
+        if name in {"mcp.json", "sbom.spdx.json"} or _portable(name, configuration):
+            if name not in files:
+                files[name] = _read(members[name])
+            checksum = digest(files[name])
+        else:
+            checksum = file_digest(members[name][0])
+        if checksum != item["sha256"]:
             raise ValueError("artifactFileMismatch")
         expected.add(name)
-    if set(files) != expected:
+    if set(members) != expected:
         raise ValueError("undeclaredArtifactFile")
-    identity = read_json(files["plugin.json"])
     validate(identity, read_json((SCHEMAS / "agent-plugins-1.0.0.schema.json").read_bytes()))
     validate(identity["extensions"][NAMESPACE], read_json((SCHEMAS / "host-native.schema.json").read_bytes()))
     if any(release.get(key) != value for key, value in release_identity(identity, release_sequence=release["releaseSequence"]).items()) or digest(files["tool-preview.json"]) != release["toolCatalogDigest"] or digest(files["sbom.spdx.json"]) != release["sbomDigest"]:
         raise ValueError("rootReleaseMismatch")
-    return portable_files(files, identity)
+    return portable_files(files, identity, members)
 
 
 def generate_stable_view(artifact_root: Path, receipt: dict, output_root: Path, *, trust_policy=None, verified_context=None) -> Path:

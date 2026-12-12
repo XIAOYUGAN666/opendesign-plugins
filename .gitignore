@@ -11,6 +11,9 @@ __pycache__/
 runtime/
 cache/
 .cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 dist/
 build/
 **/bin/

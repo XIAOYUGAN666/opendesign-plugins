@@ -7,14 +7,26 @@ import zipfile
 from pathlib import Path
 
 try:
-    from .verify_artifact import canonical, digest, read_json, safe_path, validate
+    from .verify_artifact import canonical, digest, read_json, resource_path, validate
 except ImportError:
-    from verify_artifact import canonical, digest, read_json, safe_path, validate
+    from verify_artifact import canonical, digest, read_json, resource_path, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
 PACKAGE = re.compile(r"[a-z][a-z0-9.-]{0,126}[a-z0-9]\Z")
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\Z")
+
+
+def _resource(name, size):
+    parts = resource_path(name)
+    if len(name) > 255 or len(parts) > 9:
+        raise ValueError("invalidSource")
+    if name not in {"plugin.json", "README.md"} and parts[0] != "skills":
+        raise ValueError("invalidSource")
+    if Path(name).suffix.casefold() in {".exe", ".dll", ".pyd", ".so", ".dylib", ".zip", ".yak"}:
+        raise ValueError("invalidSource")
+    if name.endswith("/SKILL.md") and size > 512 * 1024:
+        raise ValueError("invalidSource")
 
 
 def capture(root):
@@ -30,18 +42,12 @@ def capture(root):
         if not path.is_file():
             raise ValueError("invalidSource")
         name = path.relative_to(root).as_posix()
-        safe_path(name)
-        if name.casefold() in folded or len(name) > 255 or len(name.split("/")) > 9:
-            raise ValueError("invalidSource")
-        if name not in {"plugin.json", "README.md"} and not name.startswith("skills/"):
-            raise ValueError("invalidSource")
-        if path.suffix.lower() in {".exe", ".dll", ".pyd", ".so", ".dylib", ".zip", ".yak", ".key", ".pem"}:
+        size = path.stat().st_size
+        _resource(name, size)
+        total += size
+        if name.casefold() in folded or total > 8 * 1024 * 1024 or len(pending) >= 256:
             raise ValueError("invalidSource")
         folded.add(name.casefold())
-        size = path.stat().st_size
-        total += size
-        if size > 8 * 1024 * 1024 or (name.endswith("/SKILL.md") and size > 512 * 1024) or total > 8 * 1024 * 1024 or len(pending) >= 256:
-            raise ValueError("invalidSource")
         pending.append((name, path, size))
     files = {}
     for name, path, size in sorted(pending):
@@ -57,13 +63,7 @@ def validate_files(files):
     if "plugin.json" not in files or not 0 < len(files) <= 256 or sum(map(len, files.values())) > 8 * 1024 * 1024:
         raise ValueError("invalidSource")
     for name, content in files.items():
-        safe_path(name)
-        if len(name) > 255 or len(name.split("/")) > 9 or (name not in {"plugin.json", "README.md"} and not name.startswith("skills/")):
-            raise ValueError("invalidSource")
-        if Path(name).suffix.lower() in {".exe", ".dll", ".pyd", ".so", ".dylib", ".zip", ".yak", ".key", ".pem"}:
-            raise ValueError("invalidSource")
-        if name.endswith("/SKILL.md") and len(content) > 512 * 1024:
-            raise ValueError("invalidSource")
+        _resource(name, len(content))
     identity = read_json(files["plugin.json"])
     validate(identity, read_json((ROOT / "schemas/agent-plugins-1.0.0.schema.json").read_bytes()))
     if not PACKAGE.fullmatch(identity.get("name", "")) or not VERSION.fullmatch(identity.get("version", "")) or "io.github.xiaoyugan666.native" in identity.get("extensions", {}):

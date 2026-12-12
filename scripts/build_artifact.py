@@ -4,15 +4,16 @@ from pathlib import Path
 import subprocess
 import os
 import re
+import shutil
 import time
 import zipfile
 
 try:
     from .presentation_assets import validate_assets
-    from .verify_artifact import canonical, digest, discover, read_json, release_identity, safe_error_category
+    from .verify_artifact import canonical, digest, discover, file_digest, read_json, release_identity, resource_path, safe_error_category, safe_path
 except ImportError:
     from presentation_assets import validate_assets
-    from verify_artifact import canonical, digest, discover, read_json, release_identity, safe_error_category
+    from verify_artifact import canonical, digest, discover, file_digest, read_json, release_identity, resource_path, safe_error_category, safe_path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/fixture-engineering"
@@ -23,42 +24,78 @@ def generated_input(plugin_root, *, release_sequence):
     return {"generatedFrom": "../plugin.json", "rootSha256": digest(data), "releaseIdentity": release_identity(read_json(data), release_sequence=release_sequence)}
 
 
+def _check_path(path):
+    if path.is_symlink() or path.is_junction():
+        raise ValueError("reparseSource")
+    if not path.is_dir() and not path.is_file():
+        raise ValueError("missingSource")
+
+
+def _walk(root):
+    """Check each folder before descending into it, including Windows junctions."""
+    _check_path(root)
+    pending = [root]
+    while pending:
+        for path in pending.pop().iterdir():
+            _check_path(path)
+            if path.is_dir():
+                pending.append(path)
+            yield path
+
+
 def check_source_closure(plugin_root):
-    def check(path):
-        if path.is_symlink() or path.is_junction():
-            raise ValueError("reparseSource")
-        if not path.exists():
-            raise ValueError("missingSource")
-    for path in (plugin_root, plugin_root / "plugin.json", plugin_root / "connector"):
-        check(path)
+    connector = plugin_root / "connector"
+    for path in (plugin_root, plugin_root / "plugin.json", connector):
+        _check_path(path)
     identity = read_json((plugin_root / "plugin.json").read_bytes())
-    validate_assets(plugin_root, identity)
     module = identity["extensions"]["io.github.xiaoyugan666.native"]["module"].split(".")
     if any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", part) for part in module):
         raise ValueError("unsafeProviderModule")
-    connector = plugin_root / "connector"
     source_root = connector / "src"
     if source_root.exists() or source_root.is_symlink() or source_root.is_junction():
-        check(source_root)
+        _check_path(source_root)
         if (connector / module[0]).exists():
             raise ValueError("ambiguousProviderSource")
     else:
         source_root = connector
-    copied = [source_root / module[0], connector / "pyproject.toml", connector / "uv.lock"]
-    for directory in ("skills", "agents"):
-        component = plugin_root / directory
+    for path in _walk(source_root / module[0]):
+        safe_path(path.relative_to(source_root).as_posix())
+    for name in ("pyproject.toml", "uv.lock"):
+        _check_path(connector / name)
+    for name in ("skills", "agents", "assets", "LICENSE.upstream"):
+        component = plugin_root / name
         if component.exists() or component.is_symlink() or component.is_junction():
-            copied.append(component)
-    if (plugin_root / "assets").exists():
-        copied.append(plugin_root / "assets")
-    notice = plugin_root / "LICENSE.upstream"
-    if notice.exists() or notice.is_symlink() or notice.is_junction():
-        copied.append(notice)
-    for source in copied:
-        check(source)
-        if source.is_dir():
-            for path in source.rglob("*"):
-                check(path)
+            if name == "LICENSE.upstream":
+                _check_path(component)
+                continue
+            for path in _walk(component):
+                resource_path(path.relative_to(plugin_root).as_posix())
+    validate_assets(plugin_root, identity)
+
+
+def _staged_files(root):
+    files = []
+    folded = set()
+    for path in _walk(root):
+        name = path.relative_to(root).as_posix()
+        parts = safe_path(name)
+        if parts[0] in {"skills", "agents", "assets"}:
+            resource_path(name)
+        if name.casefold() in folded:
+            raise ValueError("invalidFileInventory")
+        folded.add(name.casefold())
+        if path.is_file() and name not in {"files.json", "release.json"}:
+            files.append(path)
+    return sorted(files)
+
+
+def _write_archive(path, root, sources):
+    with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for source in sorted(sources):
+            name = source.relative_to(root).as_posix()
+            with source.open("rb") as stream, archive.open(name, "w") as target:
+                shutil.copyfileobj(stream, target, 256 * 1024)
+            archive.getinfo(name).external_attr = 0o100644 << 16
 
 
 def check_release_inputs(plugin_root: Path, *, release_sequence: int):
@@ -74,9 +111,10 @@ def check_release_inputs(plugin_root: Path, *, release_sequence: int):
 
 
 def build_artifact(plugin_root: Path, output_dir: Path, *, release_sequence: int, cache_dir: Path | None = None) -> Path:
+    _check_path(plugin_root)
     plugin_root = plugin_root.resolve(strict=True)
     output_dir = output_dir.resolve()
-    if output_dir.is_relative_to(ROOT) or output_dir.exists():
+    if output_dir.is_relative_to(ROOT) or output_dir.is_relative_to(plugin_root) or output_dir.exists():
         raise ValueError("outputMustBeFreshAndOutsideRepository")
     check_source_closure(plugin_root)
     check_release_inputs(plugin_root, release_sequence=release_sequence)
@@ -91,8 +129,14 @@ def build_artifact(plugin_root: Path, output_dir: Path, *, release_sequence: int
 def _finish_staged_artifact(plugin_root, output_dir, tool_python, environment, fixture, *, release_sequence):
     """One mandatory finalization path; existing stages are reused only by tests."""
     staged = output_dir / "artifact"
-    identity = read_json((staged / "plugin.json").read_bytes())
-    if (staged / "plugin.json").read_bytes() != (plugin_root / "plugin.json").read_bytes():
+    _check_path(staged)
+    for name in ("plugin.json", "release.json", "files.json", "tool-preview.json", "README.md"):
+        path = staged / name
+        if path.is_symlink() or path.is_junction():
+            raise ValueError("reparseSource")
+    manifest = (staged / "plugin.json").read_bytes()
+    identity = read_json(manifest)
+    if manifest != (plugin_root / "plugin.json").read_bytes():
         raise ValueError("rootChangedDuringBuild")
     release = release_identity(identity, release_sequence=release_sequence)
     release["connectorBuildId"] = read_json((staged / ("fixture-build.json" if fixture else "connector-build.json")).read_bytes())["connectorBuildId"]
@@ -105,25 +149,23 @@ def _finish_staged_artifact(plugin_root, output_dir, tool_python, environment, f
     (staged / "tool-preview.json").write_bytes(canonical(preview))
     if fixture:
         (staged / "README.md").write_bytes(
-        ("# Internal fixture\n\nSynthetic test artifact only; never authorizes Stable publication.\n"
-         "Standard clients may read workflow skills. Native MCP tools require the compatible Windows Host; "
-         "metadata mode lists tools and refuses execution. No engineering software or credential is used.\n").encode()
-    )
-    files = [{"path": p.relative_to(staged).as_posix(), "byteLength": p.stat().st_size, "sha256": digest(p.read_bytes())} for p in sorted(staged.rglob("*")) if p.is_file() and p.relative_to(staged).as_posix() not in {"files.json", "release.json"}]
+            ("# Internal fixture\n\nSynthetic test artifact only; never authorizes Stable publication.\n"
+             "Standard clients may read workflow skills. Native MCP tools require the compatible Windows Host; "
+             "metadata mode lists tools and refuses execution. No engineering software or credential is used.\n").encode()
+        )
+    sources = _staged_files(staged)
+    files = [
+        {"path": p.relative_to(staged).as_posix(), "byteLength": p.stat().st_size, "sha256": file_digest(p)}
+        for p in sources
+    ]
     inventory = canonical({"schemaVersion": 1, "files": files})
     (staged / "files.json").write_bytes(inventory)
-    release.update(toolCatalogDigest=digest(canonical(preview)), filesDigest=digest(inventory), sbomDigest=digest((staged / "sbom.spdx.json").read_bytes()))
+    release.update(toolCatalogDigest=digest(canonical(preview)), filesDigest=digest(inventory), sbomDigest=file_digest(staged / "sbom.spdx.json"))
     (staged / "release.json").write_bytes(canonical(release))
     archive_path = output_dir / f"{identity['name']}-{identity['version']}-{release['artifactVariantId']}.zip"
-    with zipfile.ZipFile(archive_path, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for path in sorted(staged.rglob("*")):
-            if path.is_file():
-                info = zipfile.ZipInfo(path.relative_to(staged).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = 0o100644 << 16
-                archive.writestr(info, path.read_bytes(), compresslevel=9)
+    _write_archive(archive_path, staged, [*sources, staged / "files.json", staged / "release.json"])
     now = int(time.time())
-    candidate = {"release": release, "archive": {"url": "https://example.invalid/internal-fixture/" + archive_path.name, "byteLength": archive_path.stat().st_size, "sha256": digest(archive_path.read_bytes())}, "publisherKeyId": "internal-fixture-test", "notBefore": now - 60, "expiresAt": now + 3600, "revoked": False}
+    candidate = {"release": release, "archive": {"url": "https://example.invalid/internal-fixture/" + archive_path.name, "byteLength": archive_path.stat().st_size, "sha256": file_digest(archive_path)}, "publisherKeyId": "internal-fixture-test", "notBefore": now - 60, "expiresAt": now + 3600, "revoked": False}
     receipt = output_dir / "unsigned-receipt.json"
     receipt.write_bytes(canonical(candidate))
     # Independently extract final bytes in the fixture's tool environment.

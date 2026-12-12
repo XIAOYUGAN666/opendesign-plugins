@@ -15,10 +15,10 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 try:
     from .sign_envelope import sign_envelope
-    from .verify_artifact import canonical, read_json, verify_artifact
+    from .verify_artifact import canonical, file_digest, read_json, verify_artifact
 except ImportError:
     from sign_envelope import sign_envelope
-    from verify_artifact import canonical, read_json, verify_artifact
+    from verify_artifact import canonical, file_digest, read_json, verify_artifact
 
 
 # Only current publisher identities may sign; historical IDs are not fallbacks.
@@ -116,7 +116,7 @@ def sign_draft_candidate(archive, candidate, schema_bundle, context, signer):
         raise ValueError("invalidDraftContext")
     # Only the existing verifier executes metadata discovery, with secrets removed.
     verified = verify_artifact(archive, candidate, schema_bundle, unsigned_candidate=True)
-    if candidate.read_bytes() != before or "sha256:" + hashlib.sha256(archive.read_bytes()).hexdigest() != context["archiveDigest"]:
+    if candidate.read_bytes() != before or file_digest(archive) != context["archiveDigest"]:
         raise ValueError("candidateChangedDuringSigning")
     payload["publisherKeyId"] = TARGETS[package][0]
     payload["archive"]["url"] = url
@@ -281,12 +281,12 @@ def sign_market_candidate(entries, schema_bundle, host_policy, signer, market_ke
         from .generate_stable_view import generate_stable_view, regular_directory
         from .generate_marketplace import generate_marketplace, verified_views
         from .sign_marketplace import sign_marketplace, sign_portable_market
-        from .verify_artifact import extract, digest
+        from .verify_artifact import extract_verified, digest
     except ImportError:
         from generate_stable_view import generate_stable_view, regular_directory
         from generate_marketplace import generate_marketplace, verified_views
         from sign_marketplace import sign_marketplace, sign_portable_market
-        from verify_artifact import extract, digest
+        from verify_artifact import extract_verified, digest
 
     output = regular_directory(output.absolute())
     repository = Path(__file__).resolve().parents[1]
@@ -357,9 +357,7 @@ def sign_market_candidate(entries, schema_bundle, host_policy, signer, market_ke
                     trusted_keys={receipt["publisherKeyId"]: bytes.fromhex(publishers[receipt["publisherKeyId"]]["publicKey"])})
             root = temporary / "artifacts" / package
             root.mkdir(parents=True)
-            extract(Path(item["archive"]), root)
-            if digest(Path(item["archive"]).read_bytes()) != receipt["archive"]["sha256"]:
-                raise ValueError("candidateChangedDuringSigning")
+            extract_verified(Path(item["archive"]), receipt["archive"], root)
             roots[package] = root
             generate_stable_view(root, receipt, staged, trust_policy=policy, verified_context=contexts[package])
         market = staged / ".agents/plugins/marketplace.json"

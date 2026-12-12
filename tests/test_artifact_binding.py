@@ -71,7 +71,7 @@ class ReleaseInputTests(unittest.TestCase):
             (root / "packaging").mkdir()
             (root / "packaging/release-input.json").write_bytes(verifier.canonical(generated_input(root, release_sequence=1)))
             output = Path(directory) / "output"
-            with patch.dict(os.environ, {"ProgramFiles(x86)": "C:/fixture-program-files", "BUSINESS_API_KEY": "must-not-forward"}, clear=True), patch("scripts.build_artifact.check_source_closure"), patch("scripts.build_artifact.subprocess.run") as stage, patch("scripts.build_artifact._finish_staged_artifact", return_value=output):
+            with patch("scripts.build_artifact.os.environ", {"ProgramFiles(x86)": "C:/fixture-program-files", "BUSINESS_API_KEY": "must-not-forward"}), patch("scripts.build_artifact.check_source_closure"), patch("scripts.build_artifact.subprocess.run") as stage, patch("scripts.build_artifact._finish_staged_artifact", return_value=output):
                 build_artifact(root, output, release_sequence=1)
             environment = stage.call_args.kwargs["env"]
             self.assertEqual(environment.get("ProgramFiles(x86)"), "C:/fixture-program-files")
@@ -424,7 +424,7 @@ with tempfile.TemporaryDirectory(prefix='snapshot-race-') as folder:
  subject=Path(folder)/'subject.zip'; shutil.copyfile(source,subject); validated=subject.read_bytes(); real_extract=verifier.extract; seen={}
  def replacement(snapshot,root):
   with zipfile.ZipFile(subject,'a') as changed: changed.comment=b'controlled metadata-only replacement'
-  observed=snapshot.getvalue() if hasattr(snapshot,'getvalue') else Path(snapshot).read_bytes()
+  observed=snapshot.read(); snapshot.seek(0)
   seen['same']=observed==validated
   real_extract(snapshot,root)
  with patch('scripts.verify_artifact.extract',side_effect=replacement): verifier.verify_artifact(subject,receipt,Path('schemas'),unsigned_candidate=True)
