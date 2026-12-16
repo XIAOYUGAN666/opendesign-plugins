@@ -1,16 +1,45 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dlubal-rfem",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Local RFEM 6 structural modeling, calculation and results tools.",
   "author": {
     "name": "OpenDesign team"
   },
   "extensions": {
     "ai.opendesign.desktop": {
+      "fileOperations": {
+        "schemaVersion": 1,
+        "operations": [
+          {
+            "server": "rfem",
+            "tool": "open_rfem_model",
+            "parameter": "file_path",
+            "suffixes": [
+              ".rf6"
+            ],
+            "actions": [
+              "open"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "save_rfem_model",
+            "parameter": "file_path",
+            "suffixes": [
+              ".rf6"
+            ],
+            "actions": [
+              "create",
+              "update",
+              "save_as"
+            ]
+          }
+        ]
+      },
       "agents": {
         "schemaVersion": 1,
-        "files": ["agents/rfem-analyst.md"]
+        "files": ["agents/rfem-analyst.md", "agents/rfem-optimizer.md"]
       },
       "setup": {
         "command": "runtime/python/python.exe",

@@ -1,28 +1,40 @@
-# Parametric Model Standard
+# Parametric model standard
 
-Use four consistent canvas groups:
+Join existing and new work at a common register. A directly usable building can enter here. Validate the real data and repair only the missing scope. A provenance label never selects a branch of the finished definition.
 
-1. **Project & References** — units, origin, grid, levels, document pairing, intent, tolerance and base parameters.
-2. **Find & Edit** — component and joint selection by persistent ID, effective values and source, typed individual overrides, attachment controls and the affected dependency list.
-3. **Generate Geometry & Axes** — legible family branches for solids, continuous structural axes, reference surfaces and joints. Show a labeled path from controls to generated parts. Report invalid dependency cycles or incompatible values.
-4. **Preview, Check & Publish** — validated geometry, stable piece IDs, component IDs, continuous axes, reference surfaces, handoff records, and revision. Show the affected objects, validation status, and publication readiness.
+## Persistent identity and storage
 
-The register links each physical component to its names and family, applicable design and geometry inputs, source evidence, pieces, axis, material, layer and attachment references. Key data by IDs. Use data tree branches to group related outputs; join records by ID. Persist the generation inputs and editable controls in the native Grasshopper definition. Keep actual dimensional units visible.
+| Meaning | Durable representation | Rule |
+| --- | --- | --- |
+| Project and revision | Project identity, stable pair where applicable, building and definition revision, units, tolerance, origin, transforms, axes, north and level basis | Live document IDs locate the open targets. Rebind them after reopening |
+| Logical record | `RecordID` and `RecordKind` in Rhino, `id` and `kind` in the project data | One unique record for each Element, Spatial or Reference. Resolve imported collisions using source model and occurrence identity before assigning new IDs |
+| Physical identity | `ElementID` and `Name` for an element, plus `Disposition`, `CountAsElement` and `Evidence` | Prefer existing stable IDs. Use `ElementID_localized name` for an object name. Count distinct eligible physical IDs once. An explicit false excludes the representation. A reference can carry an old ID without becoming physical |
+| Piece | Persistent `GeometryID` for a geometric output role of a record, plus the Rhino object GUID and source refs | One logical record may own several unique pieces. Keep one primary counted representation and associate the others by the record and their own geometry keys |
+| Path | Full four-level leaf, `System`, `Category`, `Type`, `Subtype` | Store `Envelope` for the system in `02_Envelope::Window::ExteriorWindow::Fixed`. Keep floor, zone, material, assembly, family and phase in attributes |
+| Actual inputs | Name, semantic key, typed value, units, range, evidence, source, scope, rule, control identity, port and editable status | Read live values. Keep overrides, formulas, baselines and generation inputs in the editable project |
+| Relations and geometry | Host, parent, opening, attachment, service ports and downstream references. Axis or surface, profile, frame, stations, anchors and pieces where applicable | Record what moves, what stays fixed and when a relationship is invalidated |
+| History | Source model, occurrence, GUIDs, imported layer and records, generation key, previous path, status and evidence | Preserve many-to-many lineage. For splits, merges and retirements record predecessor, successor and disposition. Never recycle retired identity |
 
-Define a canonical A-to-B orientation and local width and depth directions for every structural axis. Preserve type and stations on a continuous physical member. Record which neighboring components meet the axis at an end or station. Publish axes separately on Structural Axes or the established equivalent layer with the same semantic role. Physical members remain continuous at intermediate joints. The analytical model owns node objects.
+Keep material and grade, shape and section type, layer sequence and thickness, product variant, spatial containment and secondary references as independent facts with units and evidence. Preserve applicable `HostID`, `AssemblyID`, `ParentID`, `BraceID`, `ConnectedPlateID`, `StartPlateID`, `EndPlateID` and related project fields. Map actual references to durable record IDs. Keep unknown values absent, including unknown booleans. Do not infer grades from display materials. Retain project-specific user text.
 
-Assign component IDs once in the persistent register, for example B-014 for a beam and J-019 for a junction. Group labels and names may change without renumbering. Derive geometry piece IDs from the component ID and its persistent output role, for example B-014/body. For repeated pieces, use a saved instance key. Preserve established identity when geometry changes. Record any deliberate split, merge or retirement. Use the piece ID when publishing an individual object and store the physical component ID separately as object metadata. Preserve conventional layers and appearance on the generated building.
+## Bind once and resolve explicitly
 
-Use stable document pairing and source revision. A Rhino preview may reflect an unsaved solution. Mark a building ready for exchange only after validating the current Grasshopper solution, publishing the intended result, and reading the native targets back.
+On the profile 3.0 template, normalize a logical record to `id, path, kind, fields, links`. Existing objects may carry `guid`. Generated work can supply `form, xyz, dims, bind`, shared variables, parent links, parts or ports. Use the template's actual input shape when present. Translate equivalents in other definitions. Consolidate related pieces before feeding one logical ID to the solver. Never append a generated record under an existing ID to replace it. Use the definition's explicit rule binding. Do not use slashes or tildes inside record or part tokens where they are separators.
 
-## Component register header
+Keep four meanings separate. `RecordID` is the logical key. `ElementID` identifies the physical item. `GeometryID` identifies a piece. A live Rhino GUID, GH instance ID, output address and RFEM object reference each locate a different thing. Map the legacy exchange field `component_id` to the persistent physical identity for elements. In the Rhino `gh_apply_outputs` route its per-item `component_id` must instead contain the unique piece key. Persist the physical ID separately. Keep existing pair keys compatible.
 
-Use this header when a project needs a component register. Keep generation inputs in the native Grasshopper definition.
+Use a canonical directed physical path, local width and depth directions, frame transport, section stations and named end or intermediate junctions where relevant. Keep physical members continuous through intermediate connections. Give derived axes independent reference records with a real four-level leaf, owner and excluded physical count. Analytical segments belong to the analysis mapping.
+
+## Make the records usable in both directions
+
+For a paired building, maintain separate logical, physical and piece lookups. For example, resolve a selected window's `RecordID` to its wall's `HostID`, its current storey and family, the effective width input, and all persistent frame and glazing piece IDs. From any picked frame piece the inverse lookup must locate the same window and its controls. Do not require a separate database. Store the relation in the project and keep it usable after reopening.
+
+Legacy registers may still have this physical-component header. Read the actual project format and preserve working records. Use that header only as a compatibility view and resolve its references from the register.
 
 ~~~csv
 component_id,name,family,layer,material_ref,axis_ref,section_ref,frame_ref,parameter_ref,attachment_ref,geometry_piece_refs,source_evidence_ref
 ~~~
 
-## What qualifies as ready for exchange
+## Reproducibility
 
-Record the persistent pair and building revision, current Rhino and GH addresses, native save and reopen evidence, effective parameters, verified piece and physical component coverage, and axes and junctions applicable to the requested scope. A revision is ready when it can regenerate its intended Rhino output with the expected geometry, identities and dependencies. If a temporary test edit was applied, restore and recheck the intended inputs and solution before reporting the production revision. Shape evidence without a usable definition is an input to reconstruction.
+Persist inputs, provenance, rule and output identity inside the editable definition or explicitly authorized, resolvable project dependencies. The first source document should not have to remain open after reconstruction. A paired definition may intentionally depend on its named Rhino companion. Record dependencies and required versions. A preview is a separate state. Formal transfer requires a reproducible solution, matching published native pieces and the saved, reopened evidence for the requested revision.

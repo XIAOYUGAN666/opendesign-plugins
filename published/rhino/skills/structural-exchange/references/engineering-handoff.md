@@ -12,23 +12,6 @@ Keep the existing record format and identifiers. Provide the record kind, packet
 
 ### Read the building's stored exchange data
 
-For object UserText, use get_object_attributes(id=...) with the bound Rhino target. For document-level exchange data, adapt this guarded read to execute_rhinocommon_csharp_code with the current rhino_target. The inputs below are illustrative.
+Use get_document_pairing for OD.RFEMHandoff and OD.HandoffRevision in the intended document. Follow next until length, verifying a constant revision. For authorized writes only, have the modeler call set_document_pairing with that key's expected_revision digest and the complete value (at most 12000 UTF-16 units). Never truncate a larger record. Read back before updating the revision marker. Check paired receipts separately. Keep per-object attributes distinct.
 
-    uint documentSerial = 42;
-    string key = "OD.RFEMHandoff";
-    int offset = 0;
-    int pageSize = 8000;
-
-    if (doc.RuntimeSerialNumber != documentSerial)
-        throw new InvalidOperationException("The Rhino document changed.");
-    if (string.IsNullOrWhiteSpace(key) || offset < 0 || pageSize < 1 || pageSize > 12000)
-        throw new ArgumentException("Supply an exact document key and a bounded page.");
-    var value = doc.Strings.GetValue(key);
-    if (value == null || offset > value.Length)
-        throw new InvalidOperationException("The document key or page is missing.");
-
-    int count = Math.Min(pageSize, value.Length - offset);
-    output.AppendLine($"length={value.Length} offset={offset} next={offset + count}");
-    output.Append(value.Substring(offset, count));
-
-Use the returned length and next offset until coverage is complete. Validate the assembled data using its actual stored format. Read the revision marker before the first page and again after the last page. If it changed, reread the current revision. Missing data, invalid format and absent coverage remain explicit.
+Send the persistent physical identity, piece list and owner relationship separately. An uncounted reference axis can describe one physical record. It must not create a second analytical member merely because it is present as geometry. Mark openings, secondary surfaces and items with no physical transfer role explicitly. Missing history permits a present-state report but never an invented paired baseline.

@@ -1,13 +1,66 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rhino",
-  "version": "0.1.46",
+  "version": "0.1.47",
   "description": "Rhino 8 local engineering tools and workflow skills.",
   "author": {
     "name": "OpenDesign team"
   },
   "extensions": {
     "ai.opendesign.desktop": {
+      "fileOperations": {
+        "schemaVersion": 1,
+        "operations": [
+          {
+            "server": "rhino",
+            "tool": "open_rhino_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".3dm"
+            ],
+            "actions": [
+              "open"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "save_rhino_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".3dm"
+            ],
+            "actions": [
+              "create",
+              "update",
+              "save_as"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_open_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".gh"
+            ],
+            "actions": [
+              "open"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_save_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".gh"
+            ],
+            "actions": [
+              "create",
+              "update",
+              "save_as"
+            ]
+          }
+        ]
+      },
       "agents": {
         "schemaVersion": 1,
         "files": [
@@ -211,14 +264,14 @@
       "configurationSchemaPath": "configuration.schema.json",
       "secretSlots": [],
       "native": {
-        "capabilityDigest": "sha256:41d6a092a8efdc69e20e6ce74c5ecdb8dff715765c3fc244d6314749f995b697",
-        "contractDigest": "sha256:bfbb5f03c89558f848fa57e399a067cf986b60da3c7bd47f6e87e7df35871ffa",
+        "capabilityDigest": "sha256:b7191cc7cbb5f2f866edc2bc5c9b3ed9bff20490e49418ac9405a2c525be0a4a",
+        "contractDigest": "sha256:3a3cca934e3209ac97a103dcbc52eab41239b8e632c8604d96b755cc14779dcf",
         "contractVersion": 1,
         "packageId": "rhino-mcp-bridge",
         "pluginId": "74a1e8f4-1134-4686-a3e5-ee8bf393dec9",
-        "relativePath": "native/rhino-mcp-bridge-0.1.46-rh8-win.yak",
-        "sha256": "sha256:b029eaf2fbc51c585303a4ac412d7b771dc5b0f1d4f344ee2c87e81da26471af",
-        "version": "0.1.46"
+        "relativePath": "native/rhino-mcp-bridge-0.1.47-rh8-win.yak",
+        "sha256": "sha256:16be883595a15a29e843feedf40f9aaffd17d5c9b64e4d5a9542f992b1f3cab3",
+        "version": "0.1.47"
       }
     },
     "com.openai": {
