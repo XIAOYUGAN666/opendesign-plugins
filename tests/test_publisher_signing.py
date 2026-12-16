@@ -121,6 +121,40 @@ with tempfile.TemporaryDirectory() as folder:
                 self.assertEqual(result.returncode, 0, result.stderr.decode())
                 self.assertEqual(result.stdout.strip(), ("PASS " + scenario).encode())
 
+    def test_paired_file_cutover_revokes_only_reviewed_versions(self):
+        script = r'''
+from scripts.publisher_signing import apply_file_cutover, TARGETS
+from scripts.sign_envelope import sign_envelope
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+keys = {name: Ed25519PrivateKey.generate() for name in TARGETS}
+new = {'rhino':'0.1.47', 'dlubal-rfem':'0.2.10'}
+old = {}
+for name in keys:
+    for v in ('old',new[name]):
+        old[name,v] = sign_envelope(dict(packageId=name,pluginVersion=v,publisherKeyId=TARGETS[name][0],revoked=False),keys[name])
+old['another','1'] = {'revoked':False}
+for prior, proposed, seq in [({},new,39), ({},{'rhino':'0.1.47'},38), ({},{'dlubal-rfem':'0.2.10'},38)]:
+    try: apply_file_cutover(old.copy(),proposed,keys,'a09691bfe432abf28797299f8ad986f70d550c6138c724cf075dcb0a23e5b9e2',prior,seq)
+    except ValueError: pass
+    else: raise AssertionError('unexpected baseline or incomplete pair')
+unchanged = old.copy()
+apply_file_cutover(unchanged,new,keys,'later',new,39)
+assert unchanged==old
+for digest in ('wrong', 'a09691bfe432abf28797299f8ad986f70d550c6138c724cf075dcb0a23e5b9e2'):
+    result = old.copy()
+    if digest=='wrong':
+        try: apply_file_cutover(result,new,keys,digest,{},38)
+        except ValueError: continue
+        raise AssertionError('wrong baseline')
+    apply_file_cutover(result,new,keys,digest,{},38)
+    for name in keys:
+        assert result[name,'old']==sign_envelope(dict(packageId=name,pluginVersion='old',publisherKeyId=TARGETS[name][0],revoked=True),keys[name])
+        assert result[name,new[name]]==old[name,new[name]]
+    assert result['another','1']==old['another','1']
+'''
+        result = subprocess.run([str(PYTHON), '-B', '-c', script], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_agent_market_binds_versions_and_rejects_revoked_recommendation(self):
         script = r'''
 import json, time

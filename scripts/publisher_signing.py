@@ -127,6 +127,28 @@ def sign_draft_candidate(archive, candidate, schema_bundle, context, signer):
     return signed, {**verified, "verification": "signed-draft-candidate", "candidateKeyId": TARGETS[package][0], "assetUrlVerification": "pending-anonymous-publication-check", "stablePublication": False}
 
 
+def apply_file_cutover(portable, recommended, signers, previous_digest, prior, previous_sequence):
+    """One reviewed migration. Only re-sign bindings from the pinned, authenticated Agent snapshot."""
+    replacements = {"rhino": "0.1.47", "dlubal-rfem": "0.2.10"}
+    entering = {name for name, version in replacements.items()
+                if recommended.get(name) == version and prior.get(name) != version}
+    if not entering:
+        return
+    if previous_sequence != 38 or entering != set(replacements):
+        raise ValueError("invalidDraftContext")
+    if previous_digest != "a09691bfe432abf28797299f8ad986f70d550c6138c724cf075dcb0a23e5b9e2":
+        raise ValueError("invalidPreviousMarket")
+    changes = {}
+    for (name, version), binding in portable.items():
+        if name not in replacements or version == replacements[name] or binding["revoked"]:
+            continue
+        if binding["publisherKeyId"] != TARGETS[name][0]:
+            raise ValueError("invalidPreviousMarket")
+        payload = {k: v for k, v in binding.items() if k != "signature"}
+        changes[name, version] = sign_envelope({**payload, "revoked": True}, signers[name])
+    portable.update(changes)
+
+
 def portable_release_binding(signed, signer):
     """Derive the Agent binding only after verifying the archive and draft."""
     release = signed["release"]
@@ -377,11 +399,13 @@ def sign_market_candidate(entries, schema_bundle, host_policy, signer, market_ke
         if release_signers:
             portable = {}
             recommended = {}
+            prior, agent_bytes = {}, b''
             previous_agent = repository / ".agents/plugins/marketplace.agent.snapshot.json"
             if previous_agent.is_file():
                 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-                old = read_json(previous_agent.read_bytes())
+                agent_bytes = previous_agent.read_bytes()
+                old = read_json(agent_bytes)
                 signature = old.pop("signature")
                 if (old["repositoryIdentity"] != REPOSITORY or old["marketplace"] != "official"
                         or old["sequence"] != previous_sequence or old["publisherKeyId"] != market_key_id):
@@ -389,6 +413,7 @@ def sign_market_candidate(entries, schema_bundle, host_policy, signer, market_ke
                 Ed25519PublicKey.from_public_bytes(bytes.fromhex(market_owner["publicKey"])).verify(
                     bytes.fromhex(signature), canonical({"signatureSchemaVersion": 1, **old}),
                 )
+                prior = old["recommended"]
                 portable.update({(item["packageId"], item["pluginVersion"]): item for item in old["releases"]})
             for receipt in bindings:
                 release = receipt["release"]
@@ -402,6 +427,8 @@ def sign_market_candidate(entries, schema_bundle, host_policy, signer, market_ke
                     raise ValueError("invalidPreviousMarket")
                 portable[identity] = binding
                 recommended[package] = release["pluginVersion"]
+            apply_file_cutover(portable, recommended, release_signers,
+                               hashlib.sha256(agent_bytes).hexdigest(), prior, previous_sequence)
             if portable:
                 owner_schema = read_json((schema_bundle / "agent-plugin-runtime.schema.json").read_bytes())
                 if owner_schema["publisherPolicy"] != host_policy:
