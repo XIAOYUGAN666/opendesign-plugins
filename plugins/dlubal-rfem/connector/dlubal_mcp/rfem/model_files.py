@@ -15,6 +15,8 @@ from dlubal_mcp.rfem.project_target import _native_path
 
 def transfer(app, model, target, action, results, mark):
     models = list(app.get_model_list().model_info)
+    previous = canonical_guid(model) if model is not None else None
+    initial = {canonical_guid(info) for info in models}
     if target.suffix.lower() != ".rf6" or target.is_symlink():
         raise ValueError("Invalid RFEM target")
     if action == "open":
@@ -44,15 +46,17 @@ def transfer(app, model, target, action, results, mark):
             raise ValueError("No computed results to preserve")
         mark()
         app.save_model(model_id=model, path=str(target), results=results)
-    guid = canonical_guid(model)
-    if not target.is_file() or not any(
-        canonical_guid(info) == guid and info.path and Path(info.path) == target
-        for info in app.get_model_list().model_info
+    matches = [canonical_guid(info) for info in app.get_model_list().model_info
+               if info.path and Path(info.path) == target]
+    if len(matches) != 1 or not target.is_file():
+        raise ExecutionUncertain("Check native model binding and disk state before retrying")
+    guid = matches[0]
+    if guid != canonical_guid(model) and (
+        action not in ("create", "save_as") or guid in initial
     ):
-        raise ExecutionUncertain(
-            "Check native model binding and disk state before retrying"
-        )
+        raise ExecutionUncertain("Unexpected target identity after file operation")
     return {
+        "previous_guid": previous,
         "model_guid": guid,
         "action": action,
         "written": action != "open",

@@ -42,3 +42,16 @@ def test_legacy_ticket_cannot_be_used_without_contract(monkeypatch):
     monkeypatch.delenv("OPENDESIGN_FILE_CONTRACT", raising=False)
     with pytest.raises(ValueError):
         _native_path("workspace-file://127.0.0.1:3333/" + str(uuid4()), ".rf6")
+
+
+def test_save_as_rebinds_replaced_guid(tmp_path):
+    before = SimpleNamespace(guid=str(uuid4()), path=str(tmp_path / "a.rf6"))
+    after = SimpleNamespace(guid=str(uuid4()), path=str(tmp_path / "b.rf6"))
+    opened = [before]
+    def save_model(**kwargs):
+        opened[:] = [after]
+        (tmp_path / "b.rf6").touch()
+    app = SimpleNamespace(get_model_list=lambda: SimpleNamespace(model_info=opened), save_model=save_model)
+    result = transfer(app, before, tmp_path / "b.rf6", "save_as", False, lambda: None)
+    assert result["model_guid"] == after.guid
+    assert result["previous_guid"] == before.guid and not result["isolation_verified"]

@@ -50,6 +50,13 @@ class FakeResults:
 
 
 class FakeRfem:
+    OBJECT_TYPE_LOAD_CASE = 1
+
+    class ObjectId:
+        def __init__(self, object_type, no):
+            self.no = no
+            self.object_type = object_type
+
     results = FakeResults()
 
 
@@ -102,6 +109,10 @@ class FakeApp:
     def has_results(self, *, model_id):
         self.model_ids.append(model_id.guid)
         return Scalar(self.has_result_value)
+
+    def get_result_table(self, *, table, loading, model_id):
+        assert table == FakeResults.ERRORS_AND_WARNINGS_TABLE
+        return FakeTable(self.rows)
 
     def get_results(self, results_type, filters, model_id):
         if self.error:
@@ -479,18 +490,18 @@ def test_additional_result_families(monkeypatch):
     for name, enum, row, key in (
         ("nodal_support_reactions", "STATIC_ANALYSIS_NODES_SUPPORT_FORCES", {"node_no":1,"force_x":12,"moment_y":4}, "force_x"),
         ("modal_mass_participation", "MODAL_ANALYSIS_EFFECTIVE_MODAL_MASSES", {"mode_no":1,"effective_mass_z":15}, "effective_mass_z"),
-        ("calculation_diagnostics", "ERRORS_AND_WARNINGS_TABLE", {"code":200}, "code"),
+        ("calculation_diagnostics", "ERRORS_AND_WARNINGS_TABLE", {"error_or_warning_number":200}, "code"),
     ):
         setattr(FakeResults, enum, 45)
         reply = read_results(FakeSession(FakeApp(rows=[dict(row, loading="LC1")])),name,[1] if "node_no" in row else None,["LC1"])
-        assert getattr(reply.rows[0], key) == row[key]
+        assert getattr(reply.rows[0], key) == row["error_or_warning_number" if key == "code" else key]
 
 
 def test_diagnostics_before_solution(monkeypatch):
     patch_rfem(monkeypatch)
     FakeResults.ERRORS_AND_WARNINGS_TABLE = 80
-    app = FakeApp(rows=[{"code": 218}], has_results=False)
-    reply = read_results(FakeSession(app), "calculation_diagnostics")
+    app = FakeApp(rows=[{"error_or_warning_number": 218}], has_results=False)
+    reply = read_results(FakeSession(app), "calculation_diagnostics", loadings=["LC1"])
     assert reply.rows[0].code == 218
     assert reply.has_results is False
 
@@ -504,3 +515,15 @@ def test_partial_reaction_not_complete(monkeypatch):
     app.get_results=lambda **_: fake
     reply=read_results(FakeSession(app),"nodal_support_reactions",[1],["LC1"])
     assert reply.status=="ok" and not reply.coverage.complete
+
+
+def test_rfem_616_support_columns(monkeypatch):
+    patch_rfem(monkeypatch)
+    FakeResults.STATIC_ANALYSIS_NODES_SUPPORT_FORCES = 81
+    row = {"loading": "LC1", "node_no": 1, "p_x": 0, "p_y": 0, "p_z": 5227.740234,
+           "m_x": 0, "m_y": -10455.480469, "m_z": 0}
+    result = read_results(FakeSession(FakeApp([row])), "nodal_support_reactions", [1], ["LC1"])
+    assert result.rows[0].force_z == row["p_z"]
+    assert result.rows[0].moment_y == row["m_y"]
+    assert result.units["force_z"] == "N" and result.units["moment_y"] == "N·m"
+    assert result.coverage.complete

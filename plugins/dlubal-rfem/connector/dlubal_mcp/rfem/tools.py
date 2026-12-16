@@ -275,8 +275,8 @@ Examples that prevent common mistakes:
         annotations={"readOnlyHint": True, "destructiveHint": False},
         description="""Reads a bounded, typed RFEM 6 result summary without executing caller-supplied Python and without changing or recalculating the model.
 
-Allowed result types only: calculation_status, member_internal_forces, node_deformations, stability_critical_load_factors, steel_member_design_ratios, timber_member_design_ratios, nodal_support_reactions, modal_mass_participation, calculation_diagnostics. Continue with next_cursor on the identical request. Coverage concerns returned rows only.
-Result queries require explicit object_nos (except stability) and loadings (LC/CO/RC/DS identifiers). They are allowlist-validated and verified again against every returned row. Results are capped at 100 rows, sorted by the governing numeric value, carry units and a canonical result_hash, and omit model paths, object names, raw warnings and raw exceptions.
+Allowed result types only: calculation_status, member_internal_forces, node_deformations, stability_critical_load_factors, steel_member_design_ratios, timber_member_design_ratios, nodal_support_reactions, modal_mass_participation, calculation_diagnostics. Request calculation_diagnostics with exactly one LC at a time. Continue with next_cursor on the identical request. Coverage concerns returned rows only.
+Result queries require explicit object_nos (except stability, modal participation and diagnostics) and loadings (LC/CO/RC/DS identifiers). They are allowlist-validated and verified again against every returned row. Results are capped at 100 rows, sorted by the governing numeric value, carry units and a canonical result_hash, and omit model paths, object names, raw warnings and raw exceptions.
 
 Pass model_guid whenever the caller is bound to a specific model. The reader resolves that exact GUID from RFEM's open-model list without changing the active model and fails closed when it is not open. Omitting model_guid retains active-model behavior for interactive compatibility.
 

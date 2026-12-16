@@ -213,7 +213,11 @@ _SPECS.update(
         governing_columns=(), governing_order="max"),
 )
 
+_REACTION_COLUMNS = dict(zip((*_FORCES, *_MOMENTS),
+                             ("p_x", "p_y", "p_z", "m_x", "m_y", "m_z"), strict=True))
 _FALLBACK_UNITS = {
+    **dict.fromkeys(_FORCES, "N"),
+    **dict.fromkeys(_MOMENTS, "N·m"),
     "location_x": "m",
     "u": "m",
     "u_x": "m",
@@ -263,6 +267,10 @@ def _normalise_row(raw: dict, spec: _ResultSpec, warning_codes: set[str]) -> dic
     row: dict = {}
     for column in spec.allowed_columns:
         source_column = column
+        if spec.enum_name == "STATIC_ANALYSIS_NODES_SUPPORT_FORCES" and column not in raw:
+            source_column = _REACTION_COLUMNS.get(column, column)
+        if column == "code":
+            source_column = "error_or_warning_number"
         if column == "mode_no" and column not in raw and "mode" in raw:
             source_column = "mode"
         if source_column not in raw:
@@ -296,6 +304,8 @@ def _units(table, spec: _ResultSpec) -> dict[str, str]:
     result = {key: unit for key, unit in _FALLBACK_UNITS.items() if key in spec.allowed_columns}
     for meta in getattr(table, "columns", []) or []:
         column_id = str(getattr(meta, "id", ""))
+        if spec.enum_name == "STATIC_ANALYSIS_NODES_SUPPORT_FORCES":
+            column_id = next((k for k,v in _REACTION_COLUMNS.items() if v == column_id), column_id)
         unit = str(getattr(meta, "unit", "")).strip()
         # RFEM's design_ratio and critical_load_factor values are canonical
         # ratios (e.g. 0.85 and 10.0). Some table metadata renders the former
@@ -337,7 +347,11 @@ def _validate_request(
     spec = _SPECS[result_type]
     if spec.object_column and not objects:
         return [], [], "object_filter_required"
-    if not loading_values and result_type != "calculation_diagnostics":
+    if result_type == "calculation_diagnostics" and (
+        len(loading_values) != 1 or not re.fullmatch(r"LC[1-9][0-9]{0,8}", loading_values[0])
+    ):
+        return [], [], "single_load_case_required"
+    if not loading_values:
         return [], [], "loading_filter_required"
     if objects and not spec.object_column:
         return [], [], "object_filter_not_supported"
@@ -484,12 +498,16 @@ def read_results(
                 ))
 
             enum_value = getattr(rfem.results, spec.enum_name)
-            table = app.get_results(
-                results_type=enum_value,
-                filters=filters,
-                model_id=model_id,
-            )
-            raw_rows = table.data.to_dict(orient="records")
+            if result_type == "calculation_diagnostics":
+                loading = rfem.ObjectId(object_type=rfem.OBJECT_TYPE_LOAD_CASE,
+                                        no=int(loading_values[0][2:]))
+                table = app.get_result_table(table=enum_value, loading=loading, model_id=model_id)
+                raw_rows = table.data.to_dict(orient="records")
+                for raw in raw_rows:
+                    raw.setdefault("loading", loading_values[0])
+            else:
+                table = app.get_results(results_type=enum_value, filters=filters, model_id=model_id)
+                raw_rows = table.data.to_dict(orient="records")
             warning_codes: set[str] = set()
             rows = [_normalise_row(dict(raw), spec, warning_codes) for raw in raw_rows]
 
