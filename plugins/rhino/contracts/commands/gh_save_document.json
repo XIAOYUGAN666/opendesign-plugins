@@ -11,10 +11,20 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 4096
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "create",
+        "update",
+        "save_as"
+      ]
     }
   },
   "required": [
-    "gh_document_id"
+    "gh_document_id",
+    "file_path",
+    "action"
   ],
   "additionalProperties": false
 }

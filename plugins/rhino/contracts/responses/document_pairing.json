@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "document_pairing.json",
+  "type": "object",
+  "required": [
+    "revision",
+    "length"
+  ],
+  "properties": {
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{64}$"
+    },
+    "length": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "page": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "next": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

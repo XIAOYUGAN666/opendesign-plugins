@@ -1,6 +1,7 @@
 from pathlib import PureWindowsPath
 import re
-from typing import Any
+from typing import Any, Literal
+import os
 
 import httpx
 from mcp.server.mcpserver import Context
@@ -11,10 +12,10 @@ _TICKET = re.compile(r"workspace-file://127\.0\.0\.1:([1-9][0-9]{0,4})/([0-9a-f-
 
 
 def _native_path(path: str, extension: str) -> str:
-    if not path.startswith("workspace-file:"):
-        return path
+    if os.getenv("OPENDESIGN_FILE_CONTRACT") != "1":
+        raise ValueError("Project file operations unavailable")
     match = _TICKET.fullmatch(path)
-    if match is not None and int(match[1]) <= 65535:
+    if match is not None and match[1] == os.getenv("OPENDESIGN_FILE_PORT") and int(match[1]) <= 65535:
         try:
             with httpx.Client(trust_env=False, follow_redirects=False, timeout=5.0) as client:
                 response = client.post(
@@ -35,25 +36,22 @@ def _native_path(path: str, extension: str) -> str:
 
 
 def save_rhino_document(
-    ctx: Context, rhino_document_id: int, file_path: str | None = None,
+    ctx: Context, rhino_document_id: int, file_path: str, action: Literal["create", "update", "save_as"],
 ) -> dict[str, Any]:
     """Save the current Rhino document identified by get_context.
 
-    Omit file_path to save the current file. For an untitled document or Save
-    As, use /workspace/<name>.3dm within the bound project or the exact .3dm
-    path explicitly selected by the user. An existing different
-    file is preserved. The response contains the file name, not its path.
+    Specify a /workspace/ target and create, update or save_as.
     """
     params: dict[str, Any] = {"rhino_document_id": rhino_document_id}
-    if file_path is not None:
-        params["file_path"] = _native_path(file_path, ".3dm")
+    params["action"] = action
+    params["file_path"] = _native_path(file_path, ".3dm")
     return get_rhino_connection(ctx).send_command("save_rhino_document", params)
 
 
 def open_rhino_document(
     ctx: Context, rhino_document_id: int, file_path: str,
 ) -> dict[str, Any]:
-    """Activate the exact user-selected .3dm file or a /workspace/ file in Rhino.
+    """Activate a /workspace/ .3dm file in Rhino.
 
     Pass the current document identity from get_context before switching.
     Unsaved changes stop the switch. opened_from_disk indicates whether
@@ -65,24 +63,22 @@ def open_rhino_document(
 
 
 def gh_save_document(
-    ctx: Context, gh_document_id: str, file_path: str | None = None,
+    ctx: Context, gh_document_id: str, file_path: str, action: Literal["create", "update", "save_as"],
 ) -> dict[str, Any]:
     """Save the active editable Grasshopper definition.
 
-    Use its ID from gh_get_document_info. Omit file_path to save its current
-    file. For a first save or Save As, use /workspace/<name>.gh in the bound
-    project or an explicitly selected path. An existing different file is preserved.
+    Specify a /workspace/ target and create, update or save_as.
     """
     params = {"gh_document_id": gh_document_id}
-    if file_path is not None:
-        params["file_path"] = _native_path(file_path, ".gh")
+    params["action"] = action
+    params["file_path"] = _native_path(file_path, ".gh")
     return get_rhino_connection(ctx).send_command("gh_save_document", params)
 
 
 def gh_open_document(
     ctx: Context, rhino_document_id: int, file_path: str,
 ) -> dict[str, Any]:
-    """Read an exact user-selected .gh or /workspace/ file into Grasshopper.
+    """Read a /workspace/ .gh file into Grasshopper.
 
     Use the active Rhino document ID from get_context. A loaded definition
     of the same file with unsaved changes is preserved. Read the new
@@ -90,4 +86,23 @@ def gh_open_document(
     """
     return get_rhino_connection(ctx).send_command("gh_open_document", {
         "rhino_document_id": rhino_document_id, "file_path": _native_path(file_path, ".gh"),
+    })
+
+
+def get_document_pairing(ctx: Context, rhino_document_id: int,
+                         key: Literal["OD.RFEMHandoff", "OD.HandoffRevision"],
+                         offset: int = 0) -> dict[str, Any]:
+    """Read a handoff page. Check revision across pages. Offset counts UTF-16 units."""
+    return get_rhino_connection(ctx).send_command("get_document_pairing", {
+        "rhino_document_id": rhino_document_id, "key": key, "offset": offset,
+    })
+
+
+def set_document_pairing(ctx: Context, rhino_document_id: int,
+                         key: Literal["OD.RFEMHandoff", "OD.HandoffRevision"],
+                         expected_revision: str, value: str) -> dict[str, Any]:
+    """Replace a bounded handoff record only if the prior digest matches."""
+    return get_rhino_connection(ctx).send_command("set_document_pairing", {
+        "rhino_document_id": rhino_document_id, "key": key,
+        "expected_revision": expected_revision, "value": value,
     })

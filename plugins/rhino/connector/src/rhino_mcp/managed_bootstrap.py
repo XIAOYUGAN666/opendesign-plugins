@@ -192,7 +192,9 @@ def create_managed_server(
                 contract_root=envelope.contract_root,
             )
         )
-    return create_mcp_server(bridge), bridge
+    server = create_mcp_server(bridge)
+    server.managed_project = True
+    return server, bridge
 
 
 def _bridge_from_connector_peer(envelope: ConnectorRuntimeContext, value: dict) -> BridgeClient:

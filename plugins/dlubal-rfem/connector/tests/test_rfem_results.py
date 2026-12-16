@@ -148,7 +148,7 @@ def test_false_boolvalue_is_no_results_and_does_not_query(monkeypatch):
     assert response.status == "no_results"
     assert response.has_results is False
     assert response.result_hash and len(response.result_hash) == 64
-    assert response.schema_version == "1.1"
+    assert response.schema_version == "2.0"
     assert response.source is not None
     assert response.source.state_fingerprint is not None
     assert (
@@ -450,6 +450,10 @@ async def test_mcp_schema_is_closed_to_allowlisted_result_types(tmp_path):
         "node_deformations",
         "stability_critical_load_factors",
         "steel_member_design_ratios",
+        "timber_member_design_ratios",
+        "nodal_support_reactions",
+        "modal_mass_participation",
+        "calculation_diagnostics",
     ]
     assert tool.parameters["properties"]["limit"]["maximum"] == 100
     assert tool.parameters["properties"]["object_nos"]["anyOf"][0]["maxItems"] == 100
@@ -457,3 +461,46 @@ async def test_mcp_schema_is_closed_to_allowlisted_result_types(tmp_path):
     assert "model_path" not in output_text
     assert "object_name" not in output_text
     assert "code" not in tool.parameters["properties"]
+
+def test_snapshot_cursor(monkeypatch):
+    patch_rfem(monkeypatch)
+    FakeResults.TIMBER_DESIGN_MEMBERS_DESIGN_RATIOS = 10
+    app = FakeApp(rows=[{"member_no": 1, "loading": "DS1", "design_ratio": i/100} for i in range(101)])
+    args = (FakeSession(app), "timber_member_design_ratios", [1,2], ["DS1"])
+    first = read_results(*args, limit=100)
+    assert first.next_cursor and first.returned_count == 100
+    second = read_results(*args, limit=100, cursor=first.next_cursor)
+    assert second.returned_count == 1 and second.coverage.missing == [2]
+    app.rows.pop()
+    assert read_results(*args, limit=100, cursor=first.next_cursor).error_code == "stale_cursor"
+
+def test_additional_result_families(monkeypatch):
+    patch_rfem(monkeypatch)
+    for name, enum, row, key in (
+        ("nodal_support_reactions", "STATIC_ANALYSIS_NODES_SUPPORT_FORCES", {"node_no":1,"force_x":12,"moment_y":4}, "force_x"),
+        ("modal_mass_participation", "MODAL_ANALYSIS_EFFECTIVE_MODAL_MASSES", {"mode_no":1,"effective_mass_z":15}, "effective_mass_z"),
+        ("calculation_diagnostics", "ERRORS_AND_WARNINGS_TABLE", {"code":200}, "code"),
+    ):
+        setattr(FakeResults, enum, 45)
+        reply = read_results(FakeSession(FakeApp(rows=[dict(row, loading="LC1")])),name,[1] if "node_no" in row else None,["LC1"])
+        assert getattr(reply.rows[0], key) == row[key]
+
+
+def test_diagnostics_before_solution(monkeypatch):
+    patch_rfem(monkeypatch)
+    FakeResults.ERRORS_AND_WARNINGS_TABLE = 80
+    app = FakeApp(rows=[{"code": 218}], has_results=False)
+    reply = read_results(FakeSession(app), "calculation_diagnostics")
+    assert reply.rows[0].code == 218
+    assert reply.has_results is False
+
+
+def test_partial_reaction_not_complete(monkeypatch):
+    patch_rfem(monkeypatch)
+    FakeResults.STATIC_ANALYSIS_NODES_SUPPORT_FORCES = 81
+    fake = FakeTable([{"loading":"LC1","node_no":1,"force_x":1.2,"force_z":float("nan")}],
+                     columns=[Column("force_x","N")])
+    app=FakeApp()
+    app.get_results=lambda **_: fake
+    reply=read_results(FakeSession(app),"nodal_support_reactions",[1],["LC1"])
+    assert reply.status=="ok" and not reply.coverage.complete

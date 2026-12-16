@@ -128,6 +128,8 @@ def build_plugin_server(data: Path, *, metadata: bool = False):
         level=settings.log_level, json_output=settings.log_json, stream=sys.stderr
     )
     server = build_stdio_mcp(settings)
+    if settings.allow_scripts:
+        server.remove_tool("run_rfem_script")
     server.add_middleware(
         ConnectionGate(metadata, binding["build"] if binding else None, key, connection)
     )

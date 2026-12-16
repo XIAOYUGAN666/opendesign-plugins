@@ -10,7 +10,7 @@ Return the confirmed physical list to the building role, together with readback 
 
 ### Compare a measured multi-segment member
 
-Use the structural-modeling native read method to obtain the reference and current fields. Resolve the current native IDs from the saved ordered mapping, not from a neighboring number. Use the installed section definition or verified section properties for the physical depth. The example below is a comparison fragment for one uniform member, after pair, revision, ordered segment coverage and units have been verified. In this example the current section depths have already been normalized to millimetres.
+Use the structural-modeling native read method to obtain the reference and current fields. Resolve every current native ID from the saved ordered mapping. Do not infer adjacent IDs. Use the installed section definition or verified section properties for the physical depth. The example below is a comparison fragment for one uniform member, after pair, revision, ordered segment coverage and units have been verified. In this example the current section depths have already been normalized to millimetres.
 
     expected_members = [17, 18]
     actual_depths_mm = [(17, 280), (18, 280)]
@@ -29,3 +29,13 @@ Supply component_id and tolerance_mm from the verified pair. Emit rfem_changes w
 ### Choose the next action
 
 For a read-only request, complete with the verified difference list and evidence. For an authorized return, send confirmed physical fields to the building role with source and baseline revisions. Retain analysis-only changes and conflicted records in the report. Read the saved RFEM state before it can support a new common baseline. If the building reports a shared-parameter change, unmapped field or different current value, retain the earlier baseline for any uncommitted group until the owners reconcile it.
+
+For each blocked physical difference distinguish a missing generator or binding, an unresolved design decision and a genuine conflicting edit. Reconcile changed segmentation and new, merged or retired objects by lineage before comparison. The building side may add a supported local rule. Do not apply an average segment value or silently remove objects. Describe only the observed changes. Their author or cause needs independent evidence.
+
+## Selected revision
+
+Export the retained values of the accepted analysis or optimization result. Match the last committed building revision, even when the optimizer started before an intermediate building delivery. Distinguish trial, applied, saved, reopened and paired states. Include old and new host, piece lineage, local convention, units and reason. Do not advance the common baseline on preview, isolated solver success or partial persistence.
+
+## Scope of a commit
+
+Preview a conflicted batch by default. A separately authorized group may advance only if its dependencies are independent and both sides can persist and read a verified group receipt. Keep the last whole-pair marker until all scopes agree. For the next comparison prefer the committed group values and revisions for covered fields. Uncommitted groups inherit the earlier common values. If scoped history cannot be retained, do not partially publish.

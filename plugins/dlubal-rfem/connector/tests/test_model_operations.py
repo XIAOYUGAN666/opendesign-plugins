@@ -61,6 +61,10 @@ async def test_typed_worker_creates_once_and_calculates_only_the_exact_model(tmp
         def get_model_list(self):
             return SimpleNamespace(model_info=models)
 
+        def get_object(self, obj, model_id=None):
+            assert model_id.guid == models[0].guid
+            return rfem.types_for_nodes.NodalSupport(no=obj.no, nodes=updates[-1][0])
+
         def get_base_data(self, model_id=None):
             assert model_id.guid == models[0].guid
             return base
@@ -124,6 +128,17 @@ async def test_typed_worker_creates_once_and_calculates_only_the_exact_model(tmp
             base.general_settings.global_axes_orientation
             == BaseData.GeneralSettings.GLOBAL_AXES_ORIENTATION_ZUP
         )
+        ref = {"kind": "NodalSupport", "no": 1}
+        snapshot = await client.call_tool("read_rfem_objects", {"model_guid": guid, "refs": [ref]})
+        digest = snapshot.structured_content["result"][0]["digest"]
+        change = {**ref, "action": "update", "fields": {"nodes": [2]}, "expected_digest": digest}
+        edit = {"model_guid": guid, "changes": [change], "execution_id": str(uuid4())}
+        result = await client.call_tool("edit_rfem_objects", edit)
+        assert result.structured_content["state"] == "succeeded"
+        assert len(models) == 1 and updates[-1] == ([2], guid)
+        edit["execution_id"] = str(uuid4())
+        conflict = await client.call_tool("edit_rfem_objects", edit, raise_on_error=False)
+        assert conflict.is_error and len(updates) == 2
         calculated = await client.call_tool(
             "calculate_rfem_model", {"model_guid": guid, "execution_id": str(uuid4())}
         )

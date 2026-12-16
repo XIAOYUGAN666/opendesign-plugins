@@ -34,6 +34,10 @@ ResultKind = Literal[
     "node_deformations",
     "stability_critical_load_factors",
     "steel_member_design_ratios",
+    "timber_member_design_ratios",
+    "nodal_support_reactions",
+    "modal_mass_participation",
+    "calculation_diagnostics",
 ]
 ResultStatus = Literal["ok", "no_results", "unavailable", "invalid_request"]
 
@@ -76,6 +80,16 @@ class RFEMResultRow(BaseModel):
     m_y: float | None = None
     m_z: float | None = None
     design_check_type: str | None = None
+    force_x: float | None = None
+    force_y: float | None = None
+    force_z: float | None = None
+    moment_x: float | None = None
+    moment_y: float | None = None
+    moment_z: float | None = None
+    effective_mass_x: float | None = None
+    effective_mass_y: float | None = None
+    effective_mass_z: float | None = None
+    code: int | None = None
     design_ratio: float | None = None
     design_check_details_id: int | None = None
 
@@ -97,12 +111,23 @@ class RFEMResultSource(BaseModel):
     state_fingerprint: RFEMStateFingerprint | None = None
 
 
+class ResultCoverage(BaseModel):
+    requested_count: int | None = None
+    observed_count: int = 0
+    missing: list[int] = Field(default_factory=list)
+    excluded: list[int] = Field(default_factory=list)
+    complete: bool = False
+    reason: str | None = "unverified"
+
+
 class RFEMResultResponse(BaseModel):
     """Bounded response safe to expose as MCP structured content."""
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal["1.1"] = "1.1"
+    schema_version: Literal["2.0"] = "2.0"
+    coverage: ResultCoverage = Field(default_factory=ResultCoverage)
+    next_cursor: str | None = None
     status: ResultStatus
     error_code: str | None = None
     result_type: ResultKind
@@ -166,6 +191,27 @@ _SPECS: dict[str, _ResultSpec] = {
         governing_order="max",
     ),
 }
+
+_SPECS["timber_member_design_ratios"] = _SPECS["steel_member_design_ratios"].model_copy(
+    update={"enum_name": "TIMBER_DESIGN_MEMBERS_DESIGN_RATIOS"}
+)
+_FORCES = ("force_x", "force_y", "force_z")
+_MOMENTS = ("moment_x", "moment_y", "moment_z")
+_MASSES = ("effective_mass_x", "effective_mass_y", "effective_mass_z")
+_SPECS.update(
+    nodal_support_reactions=_ResultSpec(
+        enum_name="STATIC_ANALYSIS_NODES_SUPPORT_FORCES", object_column="node_no",
+        allowed_columns=("loading", "node_no", *_FORCES, *_MOMENTS),
+        governing_columns=_FORCES, governing_order="max_abs"),
+    modal_mass_participation=_ResultSpec(
+        enum_name="MODAL_ANALYSIS_EFFECTIVE_MODAL_MASSES",
+        allowed_columns=("loading", "mode_no", *_MASSES),
+        governing_columns=_MASSES, governing_order="max"),
+    calculation_diagnostics=_ResultSpec(
+        enum_name="ERRORS_AND_WARNINGS_TABLE",
+        allowed_columns=("loading", "code", "member_no", "node_no"),
+        governing_columns=(), governing_order="max"),
+)
 
 _FALLBACK_UNITS = {
     "location_x": "m",
@@ -291,9 +337,9 @@ def _validate_request(
     spec = _SPECS[result_type]
     if spec.object_column and not objects:
         return [], [], "object_filter_required"
-    if not loading_values:
+    if not loading_values and result_type != "calculation_diagnostics":
         return [], [], "loading_filter_required"
-    if objects and result_type == "stability_critical_load_factors":
+    if objects and not spec.object_column:
         return [], [], "object_filter_not_supported"
     return objects, loading_values, None
 
@@ -306,6 +352,8 @@ def _safe_error_code(exc: Exception) -> str:
     name = type(exc).__name__.lower()
     if "timeout" in name or rpc_deadline.is_deadline_exceeded(exc):
         return "rfem_timeout"
+    if "license" in name:
+        return "not_licensed"
     if isinstance(exc, RuntimeError):
         return "rfem_unavailable"
     return "rfem_result_query_failed"
@@ -355,6 +403,7 @@ def read_results(
     loadings: list[str] | None = None,
     limit: int = 20,
     model_guid: str | None = None,
+    *, cursor: str | None = None,
 ) -> RFEMResultResponse:
     """Read one allowlisted RFEM result set without executing caller code."""
 
@@ -396,7 +445,7 @@ def read_results(
                 exporter_version=source.application_version,
             )
             has_results = bool(app.has_results(model_id=model_id).value)
-            if result_type == "calculation_status" or not has_results:
+            if result_type == "calculation_status" or (not has_results and result_type != "calculation_diagnostics"):
                 second_state = capture_model_state(
                     app,
                     model_id=model_id,
@@ -453,7 +502,7 @@ def read_results(
                         error_code="filter_not_enforced",
                         result_type=result_type,
                         source=source,
-                        has_results=True,
+                        has_results=has_results,
                     )
             if loading_values and any(row.get("loading") not in loading_values for row in rows):
                 return RFEMResultResponse(
@@ -461,7 +510,7 @@ def read_results(
                     error_code="filter_not_enforced",
                     result_type=result_type,
                     source=source,
-                    has_results=True,
+                    has_results=has_results,
                 )
 
             reverse = spec.governing_order != "min_positive"
@@ -470,7 +519,7 @@ def read_results(
             if governing_value in (math.inf, -math.inf):
                 governing_value, governing_column = None, None
             units = _units(table, spec)
-            selected = rows[:limit]
+
             second_state = capture_model_state(
                 app,
                 model_id=model_id,
@@ -481,17 +530,52 @@ def read_results(
                     status="unavailable",
                     error_code="model_changed_during_read",
                     result_type=result_type,
-                    has_results=True,
+                    has_results=has_results,
                 )
             source.state_fingerprint = second_state
+            observed = {row[spec.object_column] for row in rows} if spec.object_column else set()
+            missing = sorted(set(objects) - observed)
+            digest = hashlib.sha256(json.dumps(
+                [source.model_dump(mode="json"), result_type, objects, loading_values,
+                 limit, units, rows, sorted(warning_codes), str(getattr(table, "warning", ""))],
+                sort_keys=True, allow_nan=False,
+            ).encode()).hexdigest()
+            offset = 0
+            if cursor is not None:
+                match = re.fullmatch(r"([1-9][0-9]{0,11}):([a-f0-9]{64})", cursor)
+                if (not match or match[2] != digest or int(match[1]) >= len(rows)
+                        or int(match[1]) % limit):
+                    return RFEMResultResponse(status="invalid_request", error_code="stale_cursor",
+                                              result_type=result_type)
+                offset = int(match[1])
+            selected = rows[offset:offset + limit]
+            more = offset + limit < len(rows)
+            if getattr(table, "warning", ""):
+                warning_codes.add("api_warning_present")
+            if result_type == "calculation_diagnostics":
+                warning_codes.update(f"native_{row['code']}" for row in rows if "code" in row)
+            required = (*_FORCES, *_MOMENTS) if result_type == "nodal_support_reactions" else spec.governing_columns
+            incomplete = any(not all(c in row for c in required) for row in rows)
+            if objects and loading_values and spec.object_column:
+                pairs = {(row.get(spec.object_column), row.get("loading")) for row in rows}
+                incomplete |= any((obj, case) not in pairs for obj in objects for case in loading_values)
+            if any(key not in units for row in rows for key in (*_FORCES, *_MOMENTS, *_MASSES) if key in row):
+                warning_codes.add("missing_unit")
+            reason = ("more_pages" if more else "unknown_scope" if not objects else
+                      "missing_objects" if missing else "missing_values" if incomplete else
+                      "warnings" if warning_codes else None)
             response = RFEMResultResponse(
                 status="ok" if rows else "no_results",
                 result_type=result_type,
                 source=source,
-                has_results=True,
+                has_results=has_results,
                 row_count=len(rows),
                 returned_count=len(selected),
-                truncated=len(rows) > len(selected),
+                truncated=more,
+                next_cursor=f"{offset+limit}:{digest}" if more else None,
+                coverage=ResultCoverage(requested_count=len(objects) or None,
+                                        observed_count=len(observed), missing=missing,
+                                        complete=reason is None, reason=reason),
                 units=units,
                 rows=[RFEMResultRow.model_validate(row) for row in selected],
                 summary=RFEMResultSummary(

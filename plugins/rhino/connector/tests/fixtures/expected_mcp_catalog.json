@@ -1828,6 +1828,94 @@
       }
     },
     {
+      "name": "get_document_pairing",
+      "description": "Read a handoff page. Check revision across pages. Offset counts UTF-16 units.",
+      "inputSchema": {
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "OD.RFEMHandoff",
+              "OD.HandoffRevision"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_document_id",
+          "key",
+          "rhino_target"
+        ],
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "get_document_pairingArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_document_summary",
       "description": "\n    Get a lightweight summary of the current Rhino document.\n\n    This returns aggregated statistics about the model without individual object details:\n    - Document metadata (name, units, tolerance, dates)\n    - Total object count\n    - Object counts grouped by type (e.g., 50 curves, 30 surfaces)\n    - Object counts grouped by layer\n    - Model-wide bounding box encompassing all objects\n    - Full layer hierarchy with parent-child relationships and per-layer object counts\n\n    Use this tool first to understand the model composition before querying specific objects.\n    For detailed object information, use get_objects with filters.\n    ",
       "inputSchema": {
@@ -5330,7 +5418,7 @@
     },
     {
       "name": "gh_open_document",
-      "description": "Read an exact user-selected .gh or /workspace/ file into Grasshopper.\n\n    Use the active Rhino document ID from get_context. A loaded definition\n    of the same file with unsaved changes is preserved. Read the new\n    definition identity and solve before depending on its outputs.\n    ",
+      "description": "Read a /workspace/ .gh file into Grasshopper.\n\n    Use the active Rhino document ID from get_context. A loaded definition\n    of the same file with unsaved changes is preserved. Read the new\n    definition identity and solve before depending on its outputs.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
@@ -5483,7 +5571,7 @@
     },
     {
       "name": "gh_save_document",
-      "description": "Save the active editable Grasshopper definition.\n\n    Use its ID from gh_get_document_info. Omit file_path to save its current\n    file. For a first save or Save As, use /workspace/<name>.gh in the bound\n    project or an explicitly selected path. An existing different file is preserved.\n    ",
+      "description": "Save the active editable Grasshopper definition.\n\n    Specify a /workspace/ target and create, update or save_as.\n    ",
       "inputSchema": {
         "properties": {
           "gh_document_id": {
@@ -5491,16 +5579,17 @@
             "type": "string"
           },
           "file_path": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "title": "File Path",
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "save_as"
             ],
-            "default": null,
-            "title": "File Path"
+            "title": "Action",
+            "type": "string"
           },
           "rhino_target": {
             "$ref": "#/$defs/EngineeringTarget"
@@ -5508,6 +5597,8 @@
         },
         "required": [
           "gh_document_id",
+          "file_path",
+          "action",
           "rhino_target"
         ],
         "type": "object",
@@ -6672,7 +6763,7 @@
     },
     {
       "name": "open_rhino_document",
-      "description": "Activate the exact user-selected .3dm file or a /workspace/ file in Rhino.\n\n    Pass the current document identity from get_context before switching.\n    Unsaved changes stop the switch. opened_from_disk indicates whether\n    there was a new read rather than activation of an already loaded file.\n    ",
+      "description": "Activate a /workspace/ .3dm file in Rhino.\n\n    Pass the current document identity from get_context before switching.\n    Unsaved changes stop the switch. opened_from_disk indicates whether\n    there was a new read rather than activation of an already loaded file.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
@@ -7107,7 +7198,7 @@
     },
     {
       "name": "save_rhino_document",
-      "description": "Save the current Rhino document identified by get_context.\n\n    Omit file_path to save the current file. For an untitled document or Save\n    As, use /workspace/<name>.3dm within the bound project or the exact .3dm\n    path explicitly selected by the user. An existing different\n    file is preserved. The response contains the file name, not its path.\n    ",
+      "description": "Save the current Rhino document identified by get_context.\n\n    Specify a /workspace/ target and create, update or save_as.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
@@ -7115,16 +7206,17 @@
             "type": "integer"
           },
           "file_path": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "title": "File Path",
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "save_as"
             ],
-            "default": null,
-            "title": "File Path"
+            "title": "Action",
+            "type": "string"
           },
           "rhino_target": {
             "$ref": "#/$defs/EngineeringTarget"
@@ -7132,6 +7224,8 @@
         },
         "required": [
           "rhino_document_id",
+          "file_path",
+          "action",
           "rhino_target"
         ],
         "type": "object",
@@ -7591,6 +7685,99 @@
           }
         },
         "title": "set_cameraArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "set_document_pairing",
+      "description": "Replace a bounded handoff record only if the prior digest matches.",
+      "inputSchema": {
+        "properties": {
+          "rhino_document_id": {
+            "title": "Rhino Document Id",
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "OD.RFEMHandoff",
+              "OD.HandoffRevision"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "expected_revision": {
+            "title": "Expected Revision",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/EngineeringTarget"
+          }
+        },
+        "required": [
+          "rhino_document_id",
+          "key",
+          "expected_revision",
+          "value",
+          "rhino_target"
+        ],
+        "type": "object",
+        "$defs": {
+          "EngineeringTarget": {
+            "additionalProperties": false,
+            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "maximum": 4294967295,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Rhino Document Id"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id"
+            ],
+            "title": "EngineeringTarget",
+            "type": "object"
+          }
+        },
+        "title": "set_document_pairingArguments"
       },
       "annotations": {
         "title": null,

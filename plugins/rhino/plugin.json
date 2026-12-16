@@ -8,6 +8,59 @@
   },
   "extensions": {
     "ai.opendesign.desktop": {
+      "fileOperations": {
+        "schemaVersion": 1,
+        "operations": [
+          {
+            "server": "rhino",
+            "tool": "open_rhino_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".3dm"
+            ],
+            "actions": [
+              "open"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "save_rhino_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".3dm"
+            ],
+            "actions": [
+              "create",
+              "update",
+              "save_as"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_open_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".gh"
+            ],
+            "actions": [
+              "open"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_save_document",
+            "parameter": "file_path",
+            "suffixes": [
+              ".gh"
+            ],
+            "actions": [
+              "create",
+              "update",
+              "save_as"
+            ]
+          }
+        ]
+      },
       "agents": {
         "schemaVersion": 1,
         "files": [

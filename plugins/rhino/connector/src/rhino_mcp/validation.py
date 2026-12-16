@@ -35,6 +35,8 @@ RESPONSE_SCHEMA_MAP: Mapping[str, str] = MappingProxyType(
         "gh_open_document": "model_document_file_result.json",
         "gh_save_document": "model_document_file_result.json",
         "open_rhino_document": "model_document_file_result.json",
+        "get_document_pairing": "document_pairing.json",
+        "set_document_pairing": "document_pairing.json",
         "save_rhino_document": "model_document_file_result.json",
         "update_object_attributes": "object_attributes.json",
         "analyze_objects": "analyze_objects_result.json",

@@ -95,6 +95,48 @@ internal static class ModelDocumentFiles
         return GrasshopperDocument(definition, true);
     }
 
+    private static string PairKey(JsonElement parameters)
+    {
+        var key = NativeFunctions.Text(parameters, "key");
+        if (key != "OD.RFEMHandoff" && key != "OD.HandoffRevision")
+            throw new NativeCommandException("invalidParameters", "Invalid pairing key.");
+        return key;
+    }
+
+    private static string Revision(string value)
+    {
+        using var hash = System.Security.Cryptography.SHA256.Create();
+        return BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(value))).Replace("-", "");
+    }
+
+    [McpCommand("get_document_pairing", ReadOnly = true, SupportsDryRun = false)]
+    internal static object ReadPair(RequestContext context, JsonElement parameters)
+    {
+        var doc = RequireRhino(context, parameters);
+        var value = doc.Strings.GetValue(PairKey(parameters)) ?? "";
+        int start = NativeFunctions.Property(parameters, "offset").GetInt32();
+        if (start < 0 || start > value.Length || (start < value.Length && char.IsLowSurrogate(value[start])))
+            throw new NativeCommandException("invalidParameters", "Invalid offset.");
+        var end = start + Math.Min(value.Length - start, 8000);
+        if (end < value.Length && char.IsLowSurrogate(value[end])) end--;
+        return new { revision = Revision(value), page = value.Substring(start, end - start), next = end, length = value.Length };
+    }
+
+    [McpCommand("set_document_pairing", ReadOnly = false, SupportsDryRun = false)]
+    internal static object WritePair(RequestContext context, JsonElement parameters)
+    {
+        var doc = RequireRhino(context, parameters);
+        var key = PairKey(parameters);
+        var value = NativeFunctions.Text(parameters, "value");
+        if (doc.IsReadOnly || string.IsNullOrEmpty(value) || value!.Length > 12000 ||
+            Revision(doc.Strings.GetValue(key) ?? "") != NativeFunctions.Text(parameters, "expected_revision"))
+            throw new NativeCommandException("pairMismatch", "Read the current handoff before writing.");
+        doc.Strings.SetString(key, value);
+        if (doc.Strings.GetValue(key) != value)
+            throw new NativeCommandException("pairUnconfirmed", "Read back the handoff.");
+        return new { revision = Revision(value), length = value.Length };
+    }
+
     private static RhinoDoc RequireRhino(RequestContext context, JsonElement parameters)
     {
         var document = context.RhinoDocument;
@@ -105,7 +147,16 @@ internal static class ModelDocumentFiles
 
     private static string SavePath(JsonElement parameters, string? current, string extension)
     {
-        var path = RequirePath(NativeFunctions.Text(parameters, "file_path") ?? current, extension);
+        var path = RequirePath(NativeFunctions.Text(parameters, "file_path"), extension);
+        var valid = NativeFunctions.Text(parameters, "action") switch
+        {
+            "update" => SamePath(current, path) && File.Exists(path),
+            "create" => string.IsNullOrWhiteSpace(current) && !File.Exists(path),
+            "save_as" => !string.IsNullOrWhiteSpace(current) && !SamePath(current, path) && !File.Exists(path),
+            _ => false
+        };
+        if (!valid)
+            throw new NativeCommandException("documentTargetMismatch", "Recheck the current document and save action.");
         if (File.Exists(path) && !SamePath(current, path))
             throw new NativeCommandException("documentFileExists", "A different document already exists at the requested location.");
         return path;

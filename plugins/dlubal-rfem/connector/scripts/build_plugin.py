@@ -315,7 +315,7 @@ def stage(plugin_root: Path, output: Path, cache: Path) -> Path:
     for name, declaration in declarations.items():
         (staging / name).write_bytes(canonical_json(declaration))
     preview = {"normalizationVersion": 1, "tools": asyncio.run(typed_declarations())}
-    if len(preview["tools"]) != 8:
+    if len(preview["tools"]) != 11:
         raise ValueError("incompleteToolCatalog")
     (staging / "tool-preview.json").write_bytes(canonical_json(preview))
     build_id = connector_build_id(site_packages / "dlubal_mcp")

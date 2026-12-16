@@ -682,6 +682,20 @@ def verify_artifact(archive: Path, receipt: Path, schema_bundle: Path, *, truste
         identity = read_json((root / "plugin.json").read_bytes())
         validate(identity, read_json((schema_bundle / "agent-plugins-1.0.0.schema.json").read_bytes()))
         desktop_extension = identity.get("extensions", {}).get("ai.opendesign.desktop", {})
+        if "fileOperations" in desktop_extension:
+            ops = desktop_extension["fileOperations"]
+            contract = read_json((schema_bundle / "agent-plugin-runtime.schema.json").read_bytes())
+            validate(ops, contract["fileOperations"])
+            servers = read_json((root / "mcp.json").read_bytes())["mcpServers"]
+            seen = set()
+            for op in ops["operations"]:
+                key = (op["server"], op["tool"])
+                if (key in seen or servers.get(key[0], {}).get("type") != "stdio"
+                        or ("open" in op["actions"] and op["actions"] != ["open"])
+                        or any(len(set(op[k])) != len(op[k]) for k in ("actions","suffixes"))
+                        or op["parameter"] == "action"):
+                    raise ValueError("invalidFileOperation")
+                seen.add(key)
         if "agents" in desktop_extension:
             agents = desktop_extension["agents"]
             agent_contract = read_json((schema_bundle / "agent-plugin-runtime.schema.json").read_bytes())

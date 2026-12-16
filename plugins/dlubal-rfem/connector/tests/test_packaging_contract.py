@@ -40,7 +40,9 @@ def test_stages_modeling_and_exchange_markdown_with_rfem_role(tmp_path, monkeypa
     staged = build_plugin.stage(root, tmp_path / "out", tmp_path / "cache")
 
     skills = {
-        "structural-modeling": {"model-mapping.md", "edit-and-verify.md"},
+        "structural-modeling": {"model-mapping.md", "edit-and-verify.md", "idealization.md"},
+        "structural-analysis": {"research-basis.md", "actions.md", "basis.md", "delivery.md", "diagnosis.md", "judgement.md"},
+        "structural-optimization": {"decision.md", "evaluation.md", "native.md", "problem.md", "search.md", "selection.md"},
         "building-exchange": {"accept-building-handoff.md", "model-changes.md"},
     }
     for name, references in skills.items():
@@ -57,6 +59,8 @@ def test_stages_modeling_and_exchange_markdown_with_rfem_role(tmp_path, monkeypa
                 root / directory / path
             ).read_bytes()
 
+    role = Path("agents/rfem-optimizer.md")
+    assert (staged / role).read_bytes() == (root / role).read_bytes()
     role = Path("agents/rfem-analyst.md")
     assert (staged / role).read_bytes() == (root / role).read_bytes()
 

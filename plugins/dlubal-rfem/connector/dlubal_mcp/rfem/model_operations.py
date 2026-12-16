@@ -77,6 +77,17 @@ def object_types(rfem):
     }
 
 
+class ObjectChange(ModelObject):
+    action: Literal["create","update"]
+    expected_digest: str | None = None
+
+
+def object_snapshot(obj):
+    from google.protobuf.json_format import MessageToDict
+    fields = MessageToDict(obj,preserving_proto_field_name=True)
+    return {"fields":fields, "digest":fingerprint(json.dumps(fields,sort_keys=True),None)}
+
+
 def register_model_operations(mcp, session, manager, control=None):
     @mcp.tool(
         annotations={"readOnlyHint": True},
@@ -213,4 +224,39 @@ def register_model_operations(mcp, session, manager, control=None):
         except ValueError as exc:
             return execution_response({"state": "rejected", "error": str(exc)[:1024]})
 
-    return ["write_rfem_model", "calculate_rfem_model", "get_rfem_application_info"]
+    @mcp.tool(annotations={"readOnlyHint":True,"destructiveHint":False},
+              description="Read up to 100 typed RFEM objects and their update digests. Specify load_case for child objects.")
+    @off_event_loop
+    def read_rfem_objects(model_guid:str, refs:Annotated[list[ModelObject],Field(min_length=1,max_length=100)]) -> list[dict]:
+        from dlubal.api import common, rfem
+        requests=prepare_objects(refs,rfem)
+        with bound_connection(session,common,canonical_guid(model_guid),lambda _:None) as app:
+            return [object_snapshot(app.get_object(obj)) for obj in requests]
+
+    @mcp.tool(description="Create or replace complete typed objects on one model. Updates require the matching digest from read_rfem_objects. Read back after partial failures.")
+    @off_event_loop
+    def edit_rfem_objects(model_guid:str,changes:Annotated[list[ObjectChange],Field(min_length=1,max_length=100)],execution_id:str,context_id:str="")->ToolResult:
+        from dlubal.api import common, rfem
+        guid=canonical_guid(model_guid)
+        objects=prepare_objects(changes,rfem)
+        key=fingerprint("edit:"+json.dumps([x.model_dump() for x in changes],sort_keys=True),guid)
+
+        def work(capture,record):
+            with bound_connection(session,common,guid,record) as app:
+                types=object_types(rfem)
+                ids={(item.object_type,item.no,item.parent_no) for item in app.get_object_id_list().object_id}
+                for change,obj in zip(changes,objects):
+                    exists=(types[change.kind],change.no,getattr(obj,"load_case",0)) in ids
+                    if exists!=(change.action=="update"):
+                        raise ValueError("Object identity conflict")
+                    if exists and object_snapshot(app.get_object(obj))["digest"]!=change.expected_digest:
+                        raise ValueError("Object changed")
+                for change,obj in zip(changes,objects):
+                    if change.action=="create":
+                        app.create_object(obj)
+                    else:
+                        app.update_object(obj)
+                    capture.print(f"{change.kind} {change.no} {object_snapshot(app.get_object(obj))['digest']}")
+        return execution_response(manager.submit(execution_id,context_id,key,work))
+
+    return ["write_rfem_model", "calculate_rfem_model", "get_rfem_application_info","read_rfem_objects","edit_rfem_objects"]

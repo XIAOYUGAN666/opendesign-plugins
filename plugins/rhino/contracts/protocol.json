@@ -28,6 +28,8 @@
             "get_context",
             "open_rhino_document",
             "save_rhino_document",
+            "get_document_pairing",
+            "set_document_pairing",
             "get_document_summary",
             "get_objects",
             "select_objects",

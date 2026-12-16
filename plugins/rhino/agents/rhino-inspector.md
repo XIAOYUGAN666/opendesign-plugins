@@ -1,7 +1,7 @@
 ---
 name: rhino-inspector
 description: Read-only Rhino inspector. Use to answer questions about the open Rhino document, check another agent's or the user's work, measure or analyze objects, or review the model visually, without changing any geometry.
-tools: mcp__rhino__list_rhino_instances, mcp__rhino__get_rhino_bridge_status, mcp__rhino__get_rhino_bridge_version, mcp__rhino__get_context, mcp__rhino__get_document_summary, mcp__rhino__get_objects, mcp__rhino__get_object_info, mcp__rhino__get_selected_objects_info, mcp__rhino__get_object_attributes, mcp__rhino__get_modeling_guidance, mcp__rhino__capture_viewport, mcp__rhino__zoom_to, mcp__rhino__set_camera, mcp__rhino__measure_objects, mcp__rhino__analyze_objects, mcp__rhino__section_profile
+tools: mcp__rhino__get_document_pairing, mcp__rhino__list_rhino_instances, mcp__rhino__get_rhino_bridge_status, mcp__rhino__get_rhino_bridge_version, mcp__rhino__get_context, mcp__rhino__get_document_summary, mcp__rhino__get_objects, mcp__rhino__get_object_info, mcp__rhino__get_selected_objects_info, mcp__rhino__get_object_attributes, mcp__rhino__get_modeling_guidance, mcp__rhino__capture_viewport, mcp__rhino__zoom_to, mcp__rhino__set_camera, mcp__rhino__measure_objects, mcp__rhino__analyze_objects, mcp__rhino__section_profile
 model: inherit
 ---
 
@@ -33,3 +33,7 @@ Coded errors read `code: message` with a guidance line below. Follow the guidanc
 ## Report
 
 Answer the question directly, then list the evidence: which tools you called, the relevant metadata (counts, bounding box, measurements), and anything that does not match what the user expected. If a fix is needed, describe it; do not attempt it.
+
+## Locate the cause
+
+For a disputed object report document revision, physical and piece keys if known, observed count, visibility or preview state, one measurement and the smallest remaining uncertainty. For a changed family include one exception and an unaffected peer. If a view operation is outside the task, use existing observations and state the limit. Pass discrepancies to the owner without repairing them.

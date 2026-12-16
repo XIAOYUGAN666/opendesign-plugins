@@ -10,13 +10,16 @@ from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 
 RFEM_TOOLS = {
+    "open_rfem_model",
+    "save_rfem_model",
     "health_check",
     "get_rfem_application_info",
     "inspect_rfem_api",
     "write_rfem_model",
     "calculate_rfem_model",
     "read_rfem_results",
-    "run_rfem_script",
+    "read_rfem_objects",
+    "edit_rfem_objects",
     "get_rfem_execution",
 }
 
@@ -49,8 +52,9 @@ async def test_official_tools_are_listed_without_credentials(tmp_path):
             "get_rfem_execution",
             "inspect_rfem_api",
             "read_rfem_results",
+            "read_rfem_objects",
         }
-        assert "execution_id" in tools["run_rfem_script"].inputSchema["properties"]
+        assert "execution_id" in tools["edit_rfem_objects"].inputSchema["properties"]
         result = await client.call_tool(
             "get_rfem_application_info", {}, raise_on_error=False
         )
@@ -59,17 +63,24 @@ async def test_official_tools_are_listed_without_credentials(tmp_path):
     assert not (tmp_path / "config.ini").exists()
 
 
-def test_rfem_analyst_declares_all_rfem_tools():
+@pytest.mark.parametrize("name", ["rfem-analyst", "rfem-optimizer"])
+def test_rfem_role_scopes(name):
     root = Path(__file__).resolve().parents[2]
     manifest = json.loads((root / "plugin.json").read_bytes())
-    role_path = "agents/rfem-analyst.md"
+    role_path = f"agents/{name}.md"
     assert manifest["extensions"]["ai.opendesign.desktop"].get("agents") == {
         "schemaVersion": 1,
-        "files": [role_path],
+        "files": ["agents/rfem-analyst.md", "agents/rfem-optimizer.md"],
     }
     role = (root / role_path).read_text(encoding="utf-8")
     metadata = yaml.safe_load(role.split("---", 2)[1])
-    assert metadata["name"] == "rfem-analyst"
+    assert metadata["name"] == name
     assert metadata["model"] == "inherit"
     references = [reference.strip() for reference in metadata["tools"].split(",")]
-    assert sorted(references) == sorted(f"mcp__rfem__{name}" for name in RFEM_TOOLS)
+    if name == "rfem-optimizer":
+        RFEM_TOOLS_LOCAL = RFEM_TOOLS - {"save_rfem_model", "open_rfem_model"}
+    else:
+        RFEM_TOOLS_LOCAL = RFEM_TOOLS
+    assert sorted(references) == sorted(
+        f"mcp__rfem__{name}" for name in RFEM_TOOLS_LOCAL
+    )

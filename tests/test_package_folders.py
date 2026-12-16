@@ -11,6 +11,26 @@ from scripts import build_artifact, build_skill_artifact, verify_artifact
 
 
 class PackageFolderTests(unittest.TestCase):
+    def test_staged_workflow_resources_match_inventory(self):
+        import hashlib
+        import shutil
+
+        for package, counts in (("rhino", (2, 3)), ("dlubal-rfem", (4, 2))):
+            source = Path(__file__).resolve().parents[1] / "plugins" / package
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                expected = {}
+                for group in ("skills", "agents"):
+                    for path in (source / group).rglob("*.md"):
+                        self.assertFalse(path.name.endswith(".zh.md"))
+                        expected[path.relative_to(source)] = hashlib.sha256(path.read_bytes()).digest()
+                    shutil.copytree(source / group, root / group)
+                staged = {file.relative_to(root): hashlib.sha256(file.read_bytes()).digest()
+                          for file in build_artifact._staged_files(root)}
+                self.assertEqual(staged, expected)
+                self.assertEqual((len(list(root.glob("skills/*/SKILL.md"))),
+                                  len(list(root.glob("agents/*.md")))), counts)
+
     def test_package_names_must_be_usable_on_the_installation_volume(self):
         for char in '<>"|?*\0\x1f':
             with self.subTest(char=char), self.assertRaises(ValueError):

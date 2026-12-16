@@ -18,38 +18,14 @@ def test_create_new_definition_preserves_the_explicit_choice(monkeypatch):
     validate_command(command, parameters)
 
 
-@pytest.mark.parametrize("name,identity,key", [
-    ("save_rhino_document", 42, "rhino_document_id"),
-    ("gh_save_document", "2ed91f73-49ac-4acb-af73-26f5e696d645", "gh_document_id"),
-])
-def test_save_without_path_targets_the_current_file(monkeypatch, name, identity, key):
-    connection = Mock()
-    monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
-    getattr(tools, name)(None, identity)
-
-    command, parameters = connection.send_command.call_args.args
-    assert command == name
-    assert parameters == {key: identity}
-    validate_command(command, parameters)
-
-
-@pytest.mark.parametrize("name,extension", [
-    ("open_rhino_document", ".3dm"),
-    ("gh_open_document", ".gh"),
-])
-def test_open_forwards_the_exact_selected_file(monkeypatch, name, extension):
-    connection = Mock()
-    monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
-    path = "D:/Project/工作模型" + extension
-    getattr(tools, name)(None, 42, path)
-
-    command, parameters = connection.send_command.call_args.args
-    assert command == name
-    assert parameters == {"rhino_document_id": 42, "file_path": path}
-    validate_command(command, parameters)
+def test_rejects_untrusted_path():
+    with pytest.raises(ValueError):
+        tools._native_path("C:/external.gh", ".gh")
 
 
 def test_gh_save_redeems_a_local_target_before_dispatch(monkeypatch):
+    monkeypatch.setenv("OPENDESIGN_FILE_CONTRACT", "1")
+    monkeypatch.setenv("OPENDESIGN_FILE_PORT", "12345")
     connection = Mock()
     monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
     ticket = "workspace-file://127.0.0.1:12345/27619135-a21e-4bd9-ad98-8534f77684f6"
@@ -62,7 +38,17 @@ def test_gh_save_redeems_a_local_target_before_dispatch(monkeypatch):
     }
     monkeypatch.setattr("httpx.Client", Mock(return_value=client))
 
-    tools.gh_save_document(None, "2ed91f73-49ac-4acb-af73-26f5e696d645", ticket)
+    tools.gh_save_document(None, "2ed91f73-49ac-4acb-af73-26f5e696d645", ticket, "create")
 
     assert connection.send_command.call_args.args[1]["file_path"] == target
     assert client.post.call_args.args[0] == "http://127.0.0.1:12345/workspace-files"
+
+
+def test_bad_port_not_redeemed(monkeypatch):
+    monkeypatch.setenv("OPENDESIGN_FILE_CONTRACT", "1")
+    monkeypatch.setenv("OPENDESIGN_FILE_PORT", "7777")
+    client = Mock()
+    monkeypatch.setattr("httpx.Client", client)
+    with pytest.raises(ValueError):
+        tools._native_path("workspace-file://127.0.0.1:8888/27619135-a21e-4bd9-ad98-8534f77684f6", ".gh")
+    client.assert_not_called()

@@ -477,6 +477,10 @@ class RhinoConnectorServer(MCPServer):
         # MCPServer supplies the official request Context here even when the
         # registered function has no Context parameter. Direct Python calls
         # without a request retain the SDK's existing behavior.
+        if getattr(self,"managed_project",False) and name in {
+            "execute_rhinocommon_csharp_code","execute_rhinoscript_python_code"
+        }:
+            raise ValueError("Arbitrary scripts are unavailable in the managed project session")
         _check_request_dispatch_state(context)
         # Use the SDK connection identity, never an identifier supplied in tool arguments.
         session = None
@@ -778,6 +782,8 @@ _TOOL_REGISTRATION_SOURCES: tuple[tuple[str, str], ...] = (
     ("project_curve", "rhino_mcp.tools.curve_operations"),
     ("redo", "rhino_mcp.tools.undo"),
     ("run_command", "rhino_mcp.tools.run_command"),
+    ("get_document_pairing", "rhino_mcp.tools.model_document_files"),
+    ("set_document_pairing", "rhino_mcp.tools.model_document_files"),
     ("save_rhino_document", "rhino_mcp.tools.model_document_files"),
     ("search_rhinoscript_functions", "rhino_mcp.tools.rhinoscript_docs"),
     ("section_profile", "rhino_mcp.tools.section_profile"),
@@ -798,7 +804,7 @@ def _load_tool_registrations() -> tuple[ToolRegistration, ...]:
         (name, getattr(import_module(module_name), name))
         for name, module_name in _TOOL_REGISTRATION_SOURCES
     )
-    if len(registrations) != 80:
+    if len(registrations) != 82:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
     return registrations + tuple((tool.__name__, tool) for tool in (
         instance_tools.list_rhino_instances, instance_tools.start_rhino_bridge,
@@ -824,6 +830,7 @@ READ_ONLY_TOOL_NAMES = frozenset(
         "get_commands",
         "get_context",
         "get_document_summary",
+        "get_document_pairing",
         "get_modeling_guidance",
         "get_rhino_bridge_status",
         "get_rhino_bridge_version",
@@ -951,6 +958,7 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         instructions=SERVER_INSTRUCTIONS,
         version=server_version() or "0+unknown",
     )
+    server.managed_project = stdio_bridge is not None
     server.connector_bridge_slot = bridge_slot
     server.command_sessions = WeakKeyDictionary()
     registered_names: set[str] = set()
@@ -960,7 +968,7 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         registered_names.add(name)
         registered_tool = tool if name in _NON_ENGINEERING_TOOLS else _targeted_tool(tool, name)
         server.add_tool(registered_tool, name=name, annotations=_tool_annotations(name))
-    if len(registered_names) != 86:
+    if len(registered_names) != 88:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
 
     for uri, resource, mime_type in RESOURCE_REGISTRATIONS:

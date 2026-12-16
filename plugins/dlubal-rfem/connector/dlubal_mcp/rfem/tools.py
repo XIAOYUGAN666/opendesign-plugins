@@ -7,7 +7,7 @@ import sqlite3
 import time
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastmcp import FastMCP
 from fastmcp.tools.tool import ToolResult
@@ -25,7 +25,7 @@ from dlubal_mcp.rfem.execution import (
     result_text,
 )
 from dlubal_mcp.rfem.model_binding import BoundApplication, canonical_guid
-from dlubal_mcp.rfem.results import RFEMResultResponse, read_results
+from dlubal_mcp.rfem.results import ResultKind, RFEMResultResponse, read_results
 from dlubal_mcp.rfem.session import RFEMSession
 
 logger = logging.getLogger("dlubal_mcp.rfem")
@@ -275,7 +275,7 @@ Examples that prevent common mistakes:
         annotations={"readOnlyHint": True, "destructiveHint": False},
         description="""Reads a bounded, typed RFEM 6 result summary without executing caller-supplied Python and without changing or recalculating the model.
 
-Allowed result types only: calculation_status, member_internal_forces, node_deformations, stability_critical_load_factors, steel_member_design_ratios.
+Allowed result types only: calculation_status, member_internal_forces, node_deformations, stability_critical_load_factors, steel_member_design_ratios, timber_member_design_ratios, nodal_support_reactions, modal_mass_participation, calculation_diagnostics. Continue with next_cursor on the identical request. Coverage concerns returned rows only.
 Result queries require explicit object_nos (except stability) and loadings (LC/CO/RC/DS identifiers). They are allowlist-validated and verified again against every returned row. Results are capped at 100 rows, sorted by the governing numeric value, carry units and a canonical result_hash, and omit model paths, object names, raw warnings and raw exceptions.
 
 Pass model_guid whenever the caller is bound to a specific model. The reader resolves that exact GUID from RFEM's open-model list without changing the active model and fails closed when it is not open. Omitting model_guid retains active-model behavior for interactive compatibility.
@@ -286,13 +286,7 @@ error_code rfem_timeout means RFEM did not answer within 120 s, typically becaus
     )
     @off_event_loop
     def read_rfem_results(
-        result_type: Literal[
-            "calculation_status",
-            "member_internal_forces",
-            "node_deformations",
-            "stability_critical_load_factors",
-            "steel_member_design_ratios",
-        ],
+        result_type: ResultKind,
         object_nos: Annotated[
             list[Annotated[int, Field(ge=1)]],
             Field(max_length=100),
@@ -309,6 +303,7 @@ error_code rfem_timeout means RFEM did not answer within 120 s, typically becaus
         ]
         | None = None,
         context_id: str = "",
+        cursor: str | None = None,
     ) -> RFEMResultResponse:
         from dlubal_mcp.core.logging_config import log_tool_call
 
@@ -338,6 +333,7 @@ error_code rfem_timeout means RFEM did not answer within 120 s, typically becaus
             response = read_results(
                 session=ContextSession() if context_id else session,
                 result_type=result_type,
+                cursor=cursor,
                 object_nos=object_nos,
                 loadings=loadings,
                 limit=limit,
@@ -351,11 +347,13 @@ error_code rfem_timeout means RFEM did not answer within 120 s, typically becaus
         )
         return response
 
+    from dlubal_mcp.rfem.model_files import register_file_tools
     from dlubal_mcp.rfem.model_operations import register_model_operations
 
     model_tools = register_model_operations(mcp, session, executions, control)
     return [
         *model_tools,
+        *register_file_tools(mcp,session,executions),
         "run_rfem_script",
         "get_rfem_execution",
         "inspect_rfem_api",

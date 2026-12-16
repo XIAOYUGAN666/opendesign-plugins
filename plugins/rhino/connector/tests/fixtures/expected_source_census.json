@@ -1,12 +1,12 @@
 {
-  "mcpTools": 86,
+  "mcpTools": 88,
   "mcpResources": 4,
   "mcpPrompts": 2,
   "pythonToolModuleCount": 44,
-  "nativeRoutineCount": 74,
-  "nativeCommandHandlerCount": 75,
-  "commandSchemaCount": 75,
-  "responseSchemaCount": 25,
+  "nativeRoutineCount": 76,
+  "nativeCommandHandlerCount": 77,
+  "commandSchemaCount": 77,
+  "responseSchemaCount": 26,
   "baselineTestCount": 14,
   "pythonToolModules": [
     "_grasshopper_common.py",
@@ -164,6 +164,8 @@
     "redo.json",
     "run_command.json",
     "save_rhino_document.json",
+    "get_document_pairing.json",
+    "set_document_pairing.json",
     "section_profile.json",
     "select_objects.json",
     "set_camera.json",
@@ -174,6 +176,7 @@
     "zoom_to.json"
   ],
   "responseSchemas": [
+    "document_pairing.json",
     "analyze_objects_result.json",
     "begin_undo_group_result.json",
     "boolean_result.json",

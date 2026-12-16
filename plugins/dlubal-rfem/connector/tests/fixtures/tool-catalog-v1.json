@@ -1,13 +1,11 @@
 {
   "normalizationVersion": 1,
-  "sourceSha256": "947fac2c183061a79bdb59ddab053a30aebd8ea7d23702202bf516c42c20b0b7",
+  "sourceSha256": "1b95edfb15c77f3e99c386c9835906ebe13799157acd481f5e98cfd0852d7203",
   "tools": [
     {
       "name": "calculate_rfem_model",
       "description": "Calculate all loadings of one explicitly identified RFEM model. No Python or file access. Does not suppress RFEM warnings. A returned running/unknown status is not success; query get_rfem_execution by the exact execution_id. Read engineering results separately.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
         "properties": {
           "model_guid": {
             "type": "string"
@@ -30,16 +28,98 @@
         },
         "required": [
           "model_guid"
-        ]
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "edit_rfem_objects",
+      "description": "Create or replace complete typed objects on one model. Updates require the matching digest from read_rfem_objects. Read back after partial failures.",
+      "inputSchema": {
+        "properties": {
+          "model_guid": {
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "Material",
+                    "CrossSection",
+                    "Node",
+                    "Line",
+                    "Member",
+                    "NodalSupport",
+                    "StaticAnalysisSettings",
+                    "LoadCase",
+                    "NodalLoad",
+                    "MemberLoad"
+                  ],
+                  "type": "string"
+                },
+                "no": {
+                  "maximum": 1000000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "fields": {
+                  "additionalProperties": {},
+                  "maxProperties": 128,
+                  "type": "object"
+                },
+                "action": {
+                  "enum": [
+                    "create",
+                    "update"
+                  ],
+                  "type": "string"
+                },
+                "expected_digest": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                }
+              },
+              "required": [
+                "kind",
+                "no",
+                "action"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          },
+          "execution_id": {
+            "type": "string"
+          },
+          "context_id": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_guid",
+          "changes",
+          "execution_id"
+        ],
+        "type": "object"
       }
     },
     {
       "name": "get_rfem_application_info",
       "description": "Verify the live RFEM API connection and read its version. No model or Python script is required. Does not disclose license identities.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {}
+        "properties": {},
+        "type": "object"
       },
       "outputSchema": {
         "additionalProperties": true,
@@ -51,10 +131,8 @@
     },
     {
       "name": "get_rfem_execution",
-      "description": "Read the durable status and bounded output of an RFEM execution by execution_id. Does not connect to RFEM, wait for the session lock, or repeat a script. running is not a completed calculation; unknown requires operator inspection before further scripts.",
+      "description": "Read the durable status and bounded output of an RFEM execution by execution_id. A successful lookup can return state=failed with the original error and model_guid. Does not connect to RFEM, wait for the session lock, or repeat a script. running is not a completed calculation; unknown requires operator inspection before further scripts.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
         "properties": {
           "execution_id": {
             "type": "string"
@@ -62,7 +140,8 @@
         },
         "required": [
           "execution_id"
-        ]
+        ],
+        "type": "object"
       },
       "annotations": {
         "readOnlyHint": true,
@@ -71,13 +150,13 @@
     },
     {
       "name": "health_check",
-      "description": "Returns server health: installed products, running state, active tools, and auth status.",
+      "description": "Returns the MCP server version, installed products, running state, active tools and auth status. The MCP server version is the upstream runtime version.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {}
+        "properties": {},
+        "type": "object"
       },
       "outputSchema": {
+        "description": "Generic wrapper for non-object return types.",
         "properties": {
           "result": {
             "type": "string"
@@ -88,24 +167,41 @@
         ],
         "type": "object",
         "x-fastmcp-wrap-result": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false
       }
     },
     {
       "name": "inspect_rfem_api",
-      "description": "Look up the EXACT RFEM API field names, types, enum values, AND app method signatures from the INSTALLED RFEM build — copy them verbatim into run_rfem_script. Deterministic and version-exact; works even when RFEM is NOT running (no connection needed).\n\nUse this to find the precise identifier/signature to type. For how a field is USED, worked examples, or what it MEANS in prose, use search_dlubal_apidocs instead.\n\nQuery forms:\n- Object:            inspect_rfem_api(\"LoadCase\")              -> fields with types, enums, relations\n- Object (filtered): inspect_rfem_api(\"LoadCase weight\")       -> only fields matching the term(s)\n- Enum (filtered):   inspect_rfem_api(\"ActionCategory office\") -> matching enum value names (never dumps all 400+)\n- Method:            inspect_rfem_api(\"set_base_data\")         -> the app.* method signature (e.g. keyword-only args)\n- Keyword search:    inspect_rfem_api(\"concrete addon\")        -> ranked matches across classes/fields/enums/methods\n\nExamples that prevent common mistakes:\n- inspect_rfem_api(\"concrete addon\")  -> base_data.addons.concrete_design_active\n- inspect_rfem_api(\"stress\")          -> stress_strain_analysis_active  (NOT stress_analysis_active)\n- inspect_rfem_api(\"set_base_data\")   -> set_base_data(*, base_data=..., ...) — base_data is KEYWORD-only\n- inspect_rfem_api(\"ActionCategory office\") -> the exact enum value to assign to LoadCase.action_category\n",
+      "description": "Look up the EXACT RFEM API field names, types, enum values, AND app method signatures from the INSTALLED RFEM build — copy them verbatim into run_rfem_script. Deterministic and version-exact; works even when RFEM is NOT running (no connection needed).\n\nUse this to find the precise identifier/signature to type. The Dlubal API documentation describes how to use those fields and methods.\n\nQuery forms:\n- Object:            inspect_rfem_api(\"LoadCase\")              -> fields with types, enums, relations\n- Object (filtered): inspect_rfem_api(\"LoadCase weight\")       -> only fields matching the term(s)\n- Field family:      inspect_rfem_api(\"LoadCase wind_*\")       -> only fields starting with the prefix\n- Enum (filtered):   inspect_rfem_api(\"ActionCategory office\") -> matching enum value names (never dumps all 400+)\n- Method:            inspect_rfem_api(\"set_base_data\")         -> the app.* method signature (e.g. keyword-only args)\n- Keyword search:    inspect_rfem_api(\"concrete addon\")        -> ranked matches across classes/fields/enums/methods\n- More of a list:    inspect_rfem_api(\"ActionCategory\", offset=15) -> the next page of whatever the answer listed\n\nWhen an answer ends with \"... (+N more; call with offset=X)\", repeat the SAME query with that offset\nto continue the list — do not rephrase the query to try to see the rest. offset/limit page whichever\nlist the answer is made of (fields, enum values, or ranked matches); limit can only narrow a page,\nnever widen it past the built-in cap.\n\nExamples that prevent common mistakes:\n- inspect_rfem_api(\"concrete addon\")  -> base_data.addons.concrete_design_active\n- inspect_rfem_api(\"stress\")          -> stress_strain_analysis_active  (NOT stress_analysis_active)\n- inspect_rfem_api(\"set_base_data\")   -> set_base_data(*, base_data=..., ...) — base_data is KEYWORD-only\n- inspect_rfem_api(\"ActionCategory office\") -> the exact enum value to assign to LoadCase.action_category\n",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
         "properties": {
           "query": {
             "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many entries of the list the answer shows.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "limit": {
+            "default": 0,
+            "description": "Max entries to show; 0 uses the default page size.",
+            "maximum": 40,
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
           "query"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
+        "description": "Generic wrapper for non-object return types.",
         "properties": {
           "result": {
             "type": "string"
@@ -116,14 +212,115 @@
         ],
         "type": "object",
         "x-fastmcp-wrap-result": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "open_rfem_model",
+      "description": "Open a closed /workspace/ .rf6 file. Verify contents and results separately.",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "type": "string"
+          },
+          "execution_id": {
+            "type": "string"
+          },
+          "context_id": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_path",
+          "execution_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "read_rfem_objects",
+      "description": "Read up to 100 typed RFEM objects and their update digests. Specify load_case for child objects.",
+      "inputSchema": {
+        "properties": {
+          "model_guid": {
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "Material",
+                    "CrossSection",
+                    "Node",
+                    "Line",
+                    "Member",
+                    "NodalSupport",
+                    "StaticAnalysisSettings",
+                    "LoadCase",
+                    "NodalLoad",
+                    "MemberLoad"
+                  ],
+                  "type": "string"
+                },
+                "no": {
+                  "maximum": 1000000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "fields": {
+                  "additionalProperties": {},
+                  "maxProperties": 128,
+                  "type": "object"
+                }
+              },
+              "required": [
+                "kind",
+                "no"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_guid",
+          "refs"
+        ],
+        "type": "object"
+      },
+      "outputSchema": {
+        "description": "Generic wrapper for non-object return types.",
+        "properties": {
+          "result": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false
       }
     },
     {
       "name": "read_rfem_results",
-      "description": "Reads a bounded, typed RFEM 6 result summary without executing caller-supplied Python and without changing or recalculating the model.\n\nAllowed result types only: calculation_status, member_internal_forces, node_deformations, stability_critical_load_factors, steel_member_design_ratios.\nResult queries require explicit object_nos (except stability) and loadings (LC/CO/RC/DS identifiers). They are allowlist-validated and verified again against every returned row. Results are capped at 100 rows, sorted by the governing numeric value, carry units and a canonical result_hash, and omit model paths, object names, raw warnings and raw exceptions.\n\nPass model_guid whenever the caller is bound to a specific model. The reader resolves that exact GUID from RFEM's open-model list without changing the active model and fails closed when it is not open. Omitting model_guid retains active-model behavior for interactive compatibility.\n\nUse calculation_status first when you only need to know whether the bound model has results. A no_results or unavailable status is not a successful engineering check and must never be treated as completed.",
+      "description": "Reads a bounded, typed RFEM 6 result summary without executing caller-supplied Python and without changing or recalculating the model.\n\nAllowed result types only: calculation_status, member_internal_forces, node_deformations, stability_critical_load_factors, steel_member_design_ratios, timber_member_design_ratios, nodal_support_reactions, modal_mass_participation, calculation_diagnostics. Continue with next_cursor on the identical request. Coverage concerns returned rows only.\nResult queries require explicit object_nos (except stability) and loadings (LC/CO/RC/DS identifiers). They are allowlist-validated and verified again against every returned row. Results are capped at 100 rows, sorted by the governing numeric value, carry units and a canonical result_hash, and omit model paths, object names, raw warnings and raw exceptions.\n\nPass model_guid whenever the caller is bound to a specific model. The reader resolves that exact GUID from RFEM's open-model list without changing the active model and fails closed when it is not open. Omitting model_guid retains active-model behavior for interactive compatibility.\n\nUse calculation_status first when you only need to know whether the bound model has results. A no_results or unavailable status is not a successful engineering check and must never be treated as completed.\n\nerror_code rfem_timeout means RFEM did not answer within 120 s, typically because a dialog is open in RFEM or RFEM is still busy with another task: ask the user to check RFEM, then retry.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
         "properties": {
           "result_type": {
             "enum": [
@@ -131,7 +328,11 @@
               "member_internal_forces",
               "node_deformations",
               "stability_critical_load_factors",
-              "steel_member_design_ratios"
+              "steel_member_design_ratios",
+              "timber_member_design_ratios",
+              "nodal_support_reactions",
+              "modal_mass_participation",
+              "calculation_diagnostics"
             ],
             "type": "string"
           },
@@ -188,20 +389,89 @@
           "context_id": {
             "default": "",
             "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
           "result_type"
-        ]
+        ],
+        "type": "object"
       },
       "outputSchema": {
-        "additionalProperties": false,
         "description": "Bounded response safe to expose as MCP structured content.",
         "properties": {
           "schema_version": {
-            "const": "1.1",
-            "default": "1.1",
+            "const": "2.0",
+            "default": "2.0",
             "type": "string"
+          },
+          "coverage": {
+            "properties": {
+              "requested_count": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "observed_count": {
+                "default": 0,
+                "type": "integer"
+              },
+              "missing": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "excluded": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "complete": {
+                "default": false,
+                "type": "boolean"
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": "unverified"
+              }
+            },
+            "type": "object"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "status": {
             "enum": [
@@ -229,14 +499,17 @@
               "member_internal_forces",
               "node_deformations",
               "stability_critical_load_factors",
-              "steel_member_design_ratios"
+              "steel_member_design_ratios",
+              "timber_member_design_ratios",
+              "nodal_support_reactions",
+              "modal_mass_participation",
+              "calculation_diagnostics"
             ],
             "type": "string"
           },
           "source": {
             "anyOf": [
               {
-                "additionalProperties": false,
                 "properties": {
                   "product": {
                     "const": "RFEM 6",
@@ -252,7 +525,6 @@
                   "state_fingerprint": {
                     "anyOf": [
                       {
-                        "additionalProperties": false,
                         "description": "Opaque proof of one complete, versioned RFEM model-input snapshot.",
                         "properties": {
                           "algorithm": {
@@ -328,7 +600,6 @@
           },
           "rows": {
             "items": {
-              "additionalProperties": false,
               "description": "Fixed row shape shared by the allowlisted result kinds.",
               "properties": {
                 "loading": {
@@ -551,6 +822,116 @@
                   ],
                   "default": null
                 },
+                "force_x": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "force_y": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "force_z": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "moment_x": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "moment_y": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "moment_z": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "effective_mass_x": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "effective_mass_y": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "effective_mass_z": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
+                "code": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null
+                },
                 "design_ratio": {
                   "anyOf": [
                     {
@@ -579,7 +960,6 @@
             "type": "array"
           },
           "summary": {
-            "additionalProperties": false,
             "properties": {
               "governing_column": {
                 "anyOf": [
@@ -640,56 +1020,56 @@
           "result_type"
         ],
         "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false
       }
     },
     {
-      "name": "run_rfem_script",
-      "description": "Executes Python code against RFEM 6. Use this as the FIRST tool for any RFEM interaction — it connects internally and returns a clear error if RFEM is unreachable.\n\nAvailable objects: 'app' (RFEM Application), 'rfem' (dlubal.api.rfem module), 'math'.\nNo imports or 'with' blocks needed.\n\nexecution_id is an optional caller-generated UUID. Reusing it retrieves the same operation; changed input is rejected. context_id is an optional caller-owned chat scope. model_guid explicitly selects a model; otherwise the context reuses its remembered GUID. A 120-second wait can return running: query get_rfem_execution by ID, never replay the code. Busy/unknown operations block further scripts. Earlier changes are not rolled back on failure.\n\nCRITICAL DATA TYPES (Protobuf gRPC):\n- definition_nodes, nodes, members: ALWAYS int lists e.g. [1, 2] — NEVER strings!\n- Enum fields: full label string e.g. \"ANALYSIS_TYPE_GEOMETRICALLY_LINEAR\", \"TYPE_BEAM\"\n- load_direction: \"LOAD_DIRECTION_GLOBAL_Z_OR_USER_DEFINED_W_TRUE_LENGTH\"\n\nExample — populate a model you are authorized to modify. Inspect existing objects first; never delete them merely to recover from a failed script:\n  app.create_object(rfem.structure_core.Material(no=1, name=\"S235\"))\n  app.create_object(rfem.structure_core.CrossSection(no=1, name=\"IPE 240\", material=1))\n  app.create_object(rfem.structure_core.Node(no=1, coordinate_1=0.0, coordinate_2=0.0, coordinate_3=0.0))\n  app.create_object(rfem.structure_core.Node(no=2, coordinate_1=6.0, coordinate_2=0.0, coordinate_3=0.0))\n  app.create_object(rfem.structure_core.Line(no=1, definition_nodes=[1, 2]))\n  app.create_object(rfem.structure_core.Member(no=1, line=1, cross_section_start=1))\n  app.create_object(rfem.types_for_nodes.NodalSupport(no=1, nodes=[1], spring_x=float('inf'), spring_y=float('inf'), spring_z=float('inf')))\n  app.create_object(rfem.types_for_nodes.NodalSupport(no=2, nodes=[2], spring_y=float('inf'), spring_z=float('inf')))\n  app.create_object(rfem.loading.StaticAnalysisSettings(no=1, analysis_type=\"ANALYSIS_TYPE_GEOMETRICALLY_LINEAR\"))\n  app.create_object(rfem.loading.LoadCase(no=1, name=\"LC1\", static_analysis_settings=1, to_solve=True))\n  app.create_object(rfem.loads.MemberLoad(no=1, load_type=\"LOAD_TYPE_FORCE\", members=[1], load_case=1, load_distribution=\"LOAD_DISTRIBUTION_UNIFORM\", load_direction=\"LOAD_DIRECTION_GLOBAL_Z_OR_USER_DEFINED_W_TRUE_LENGTH\", magnitude=-10000))\n",
+      "name": "save_rfem_model",
+      "description": "Save a bound RFEM model to an explicit /workspace/ target. Check execution and reopen before claiming result retention.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
         "properties": {
-          "code": {
+          "model_guid": {
             "type": "string"
           },
-          "execution_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "file_path": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "save_as"
             ],
-            "default": null
+            "type": "string"
+          },
+          "include_results": {
+            "type": "boolean"
+          },
+          "execution_id": {
+            "type": "string"
           },
           "context_id": {
             "default": "",
             "type": "string"
-          },
-          "model_guid": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
           }
         },
         "required": [
-          "code"
-        ]
+          "model_guid",
+          "file_path",
+          "action",
+          "include_results",
+          "execution_id"
+        ],
+        "type": "object"
       }
     },
     {
       "name": "write_rfem_model",
-      "description": "Create a NEW RFEM model from bounded typed objects in dependency order. Does not execute Python, open files, delete objects or modify existing models. Use inspect_rfem_api for installed field names; fields use SDK SI units. z_axis explicitly sets and verifies the NEW model's axis before any objects are written. The resulting model_guid identifies the new model. Partial writes remain on failure; query get_rfem_execution with the same caller-owned execution_id, never replay. Rigid support fields accept the SDK JSON string 'Infinity'.",
+      "description": "Create a NEW RFEM model from bounded typed objects in dependency order. Does not execute Python, open files, delete objects or modify existing models. Use inspect_rfem_api for installed field names; fields use SDK SI units. z_axis explicitly sets and verifies the NEW model's axis before any objects are written. Requested objects matching RFEM defaults update those defaults within the new model only. The resulting model_guid identifies the new model. Partial writes remain on failure; query get_rfem_execution with the same caller-owned execution_id, never replay. Rigid support fields accept the SDK JSON string 'Infinity'. A CrossSection name RFEM rejects leaves no section behind; [cross-section] output lines report what RFEM stored. Ask the user before substituting a rejected or changed section.",
       "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
         "properties": {
           "model_name": {
             "maxLength": 128,
@@ -698,7 +1078,6 @@
           },
           "objects": {
             "items": {
-              "additionalProperties": false,
               "properties": {
                 "kind": {
                   "enum": [
@@ -763,7 +1142,8 @@
           "model_name",
           "objects",
           "z_axis"
-        ]
+        ],
+        "type": "object"
       }
     }
   ]
