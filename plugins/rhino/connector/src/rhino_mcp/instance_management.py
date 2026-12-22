@@ -80,12 +80,11 @@ def _failure(reason: str, message: str) -> dict:
 
 def _open_management(pid: int, created: str, expected):
     import msvcrt
-    import win32api
     import win32con
     import win32file
     import win32pipe
 
-    from rhino_mcp.stdio_bridge import _process_image
+    from rhino_mcp.stdio_bridge import _owned_process, _process_image
 
     path = rf"\\.\pipe\rhino-mcp-management-v{MANAGEMENT_PROTOCOL}-{pid}-{created}"
     win32pipe.WaitNamedPipe(path, 2000)
@@ -97,13 +96,13 @@ def _open_management(pid: int, created: str, expected):
         query.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.ULONG))
         if not query(int(handle), ctypes.byref(peer)) or peer.value != pid:
             raise OSError("unexpectedRhinoInstance")
-        process = win32api.OpenProcess(0x1000, False, pid)
+        process = _owned_process(pid)
         try:
             if _process_image(process) != expected:
                 raise OSError("unexpectedRhinoExecutable")
         finally:
             process.Close()
-        fd = msvcrt.open_osfhandle(handle.Detach(), os.O_BINARY | os.O_RDWR)
+        fd = msvcrt.open_osfhandle(int(handle.Detach()), os.O_BINARY | os.O_RDWR)
         return os.fdopen(fd, "r+b", buffering=0)
     finally:
         handle.Close()
@@ -165,6 +164,8 @@ def run_action(action: str, arguments: dict, expected) -> dict:
     if action == "status":
         return _status(instances())
     identity = arguments.get("instanceId")
+    if not isinstance(identity, str) or not identity:
+        return _failure("rhinoInstanceUnavailable", "请先选择当前 Rhino 实例。")
     if action == "locate":
         import win32con
         import win32gui

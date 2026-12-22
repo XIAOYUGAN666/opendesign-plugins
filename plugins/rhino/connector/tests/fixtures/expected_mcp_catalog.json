@@ -703,7 +703,7 @@
     },
     {
       "name": "create_layer",
-      "description": "\n    Create a new layer in the Rhino document.\n\n    Parameters:\n    - name: The name of the new layer. If omitted, Rhino automatically generates the layer name.\n    - color: Optional [r, g, b] color values (0-255) for the layer\n    - parent: Optional parent reference. Use an exact full path such as \"Assembly::Left\"\n      when names repeat; a simple name is accepted only when it identifies exactly one\n      nondeleted layer. Missing or ambiguous parents and duplicate sibling names return errors.\n\n    Returns:\n    A message indicating the created layer name, or a clear creation error.\n\n    Examples of params:\n    - name: \"Layer 1\"\n    - color: [255, 0, 0]\n    - parent: \"Assembly::Left\"\n    ",
+      "description": "\n    Create a new layer in the Rhino document.\n\n    Parameters:\n    - name: The name of the new layer. If omitted, Rhino automatically generates the layer name.\n    - color: Optional [r, g, b] color values (0-255) for the layer\n    - parent: Omit for a top-level layer. Empty or whitespace-only references\n      also create a top-level layer. Use an exact full path such as \"Assembly::Left\"\n      when names repeat; a simple name is accepted only when it identifies exactly one\n      nondeleted layer. Missing or ambiguous parents and duplicate sibling names return errors.\n\n    Returns:\n    A message indicating the created layer name, or a clear creation error.\n\n    Examples of params:\n    - name: \"Layer 1\"\n    - color: [255, 0, 0]\n    - parent: \"Assembly::Left\"\n    ",
       "inputSchema": {
         "properties": {
           "name": {
@@ -1434,7 +1434,7 @@
     },
     {
       "name": "execute_rhinocommon_csharp_code",
-      "description": "\n    Execute RhinoCommon C# code directly in Rhino.\n\n    This tool allows you to execute C# code that uses the RhinoCommon API directly.\n    The code is compiled and executed at runtime using Roslyn.\n\n    IMPORTANT NOTES:\n    ================\n    1. The code runs in a scripting context with the following globals available:\n       - `doc`: The active RhinoDoc (Rhino.RhinoDoc)\n       - `output`: A StringBuilder to capture output (use output.AppendLine(\"...\"))\n\n    2. Common namespaces are pre-imported:\n       - System, System.Collections.Generic, System.Linq\n       - Rhino, Rhino.Geometry, Rhino.DocObjects, Rhino.Commands\n\n    3. Use `output.AppendLine()` to return results to the caller (like print() in Python)\n\n    Parameters:\n    - code: The C# code to execute\n\n    Example Usage:\n    --------------\n    Task: \"Create a sphere at the origin\"\n\n    ```csharp\n    var sphere = new Sphere(Point3d.Origin, 5.0);\n    var brep = sphere.ToBrep();\n    doc.Objects.AddBrep(brep);\n    doc.Views.Redraw();\n    output.AppendLine($\"Created sphere with radius 5 at origin\");\n    ```\n\n    Task: \"List all curves in the document\"\n\n    ```csharp\n    var curves = doc.Objects.FindByObjectType(ObjectType.Curve);\n    output.AppendLine($\"Found {curves.Length} curves:\");\n    foreach (var obj in curves)\n    {\n        output.AppendLine($\"  - {obj.Id}: {obj.Name ?? \"(unnamed)\"}\");\n    }\n    ```\n\n    Task: \"Create a line between two points\"\n\n    ```csharp\n    var start = new Point3d(0, 0, 0);\n    var end = new Point3d(10, 10, 0);\n    var line = new Line(start, end);\n    doc.Objects.AddLine(line);\n    doc.Views.Redraw();\n    output.AppendLine($\"Created line from {start} to {end}\");\n    ```\n\n    Common Mistakes to Avoid:\n    - Forgetting to use `output.AppendLine()` to return results\n    - Not calling `doc.Views.Redraw()` after adding objects\n    - Using types without their namespace (use Point3d, not Rhino.Geometry.Point3d)\n\n    Returns:\n    - success: Whether the code executed successfully\n    - output: Any output from output.AppendLine() calls\n    - message: Error message if failed (includes compilation errors)\n\n    A script failure can leave partial document changes in the Rhino undo record.\n    Check the returned change receipt, if enabled, and verify the document before\n    attempting another write. A script or external side effect is never replayed automatically.\n\n    Safety: this tool compiles+runs arbitrary C# inside Rhino. Gated by the\n    RHINO_MCP_ENABLE_CSHARP env var (default on for local dev). Set to \"0\"\n    to refuse calls — recommended when the MCP server is exposed to\n    untrusted clients.\n    ",
+      "description": "Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.\n\n    Supply code and the instance_id and rhino_document_id verified with get_context\n    in rhino_target. Globals are doc (RhinoDoc), output (StringBuilder) and gh\n    (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,\n    System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.\n\n    Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());\n    For mutations check return values and report IDs for independent readback.\n\n    Code has Rhino's document, file and network privileges. No dry run, sandbox\n    or guaranteed rollback. Use compilationError line and column to correct code.\n    After runtimeError or cancellation, inspect get_context and the changed IDs\n    for partial writes. Never replay an unconfirmed operation.\n    ",
       "inputSchema": {
         "properties": {
           "code": {
@@ -1442,7 +1442,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/ProgramTarget"
           }
         },
         "required": [
@@ -1451,9 +1451,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "ProgramTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and the active working document from get_context.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1462,18 +1462,10 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1490,9 +1482,10 @@
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "ProgramTarget",
             "type": "object"
           }
         },
@@ -1508,7 +1501,7 @@
     },
     {
       "name": "execute_rhinoscript_python_code",
-      "description": "\n    Execute RhinoScript Python code in Rhino.\n\n    CRITICAL - BEFORE USING THIS TOOL:\n    =================================\n    You MUST call get_rhinoscript_docs() or search_rhinoscript_functions() first\n    to find the correct function signatures. DO NOT guess function names or parameters.\n\n    Required Workflow:\n    1. Call get_rhinoscript_docs(\"your goal\") to find relevant functions\n    2. Read the documentation carefully - note exact signatures and parameter types\n    3. Write code using ONLY the documented signatures\n    4. Call this tool with the code\n\n    Parameters:\n    - code: The RhinoScript Python code to execute\n\n    Code Requirements:\n    - Import rhinoscriptsyntax: `import rhinoscriptsyntax as rs`\n    - Use print() to return output/results to the caller\n    - Use EXACT function signatures from documentation\n    - Handle None returns from functions that might fail\n\n    Example Workflow:\n    -----------------\n    Task: \"Create a loft surface between two curves\"\n\n    Step 1: get_rhinoscript_docs(\"loft surface curves\")\n            -> Returns AddLoftSrf documentation with exact signature\n\n    Step 2: Read that AddLoftSrf takes object_ids (list of curve GUIDs)\n\n    Step 3: Write and execute:\n    ```python\n    import rhinoscriptsyntax as rs\n\n    # Get the curves (assumes they exist)\n    curves = rs.GetObjects(\"Select curves for loft\", rs.filter.curve)\n    if curves:\n        loft = rs.AddLoftSrf(curves)\n        print(f\"Created loft: {loft}\")\n    ```\n\n    Common Mistakes to Avoid:\n    - Using non-existent functions (ALWAYS verify with docs first)\n    - Wrong parameter order (check signature carefully)\n    - Wrong parameter types (e.g., passing Point3d when list expected)\n    - Forgetting to import rhinoscriptsyntax\n\n    Returns:\n    - success: Whether the code executed successfully\n    - output: Any print() output from the script\n    - message: Error message if failed\n\n    Any changes made to the document will be undone if the script fails.\n\n    Safety: this tool runs arbitrary Python inside Rhino. Gated by the\n    RHINO_MCP_ENABLE_RHINOSCRIPT env var (default on for local dev). Set to\n    \"0\" to refuse calls — recommended when the MCP server is exposed to\n    untrusted clients.\n    ",
+      "description": "Run Python inside Rhino on the working document selected by rhino_target.\n\n    Supply code and the instance_id and rhino_document_id verified with get_context.\n    Bind gh_document_id for the verified GH_Document variable gh. Use this for custom inspection,\n    grouped edits or Grasshopper automation. Check uncertain rhinoscriptsyntax\n    signatures with get_rhinoscript_docs or search_rhinoscript_functions.\n\n    Example: import scriptcontext as sc; print(sc.doc.RuntimeSerialNumber)\n    Use print for output. Report affected IDs and check return values.\n\n    This code can write documents and access files or the network with Rhino's\n    privileges. No dry run, sandbox or guaranteed rollback. Check success, output,\n    category and any source location. After failure, check get_context and read\n    affected objects before continuing. Never replay an unconfirmed edit.\n    ",
       "inputSchema": {
         "properties": {
           "code": {
@@ -1516,7 +1509,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/ProgramTarget"
           }
         },
         "required": [
@@ -1525,9 +1518,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "ProgramTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and the active working document from get_context.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1536,18 +1529,10 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1564,9 +1549,10 @@
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "ProgramTarget",
             "type": "object"
           }
         },
@@ -1760,7 +1746,7 @@
     },
     {
       "name": "get_context",
-      "description": "\n    Get a bounded snapshot of where you stand in Rhino. Call this first.\n\n    Returns, for the active document and active viewport only:\n    - document_name (null when untitled) and document_path (withheld)\n    - units, absolute_tolerance, angle_tolerance (degrees)\n    - current_layer (full path) and layer_count\n    - object_count and objects_by_type (top 8 types by count, descending)\n    - selection_count and selected_ids (first 20)\n    - viewport: name (also as viewport_name), projection (\"perspective\" or\n      \"parallel\"), display_mode, camera_location and camera_target as\n      [x, y, z], camera_up and lens_length\n    - scene_bounding_box {min, max}, null when the document is empty\n    - grasshopper_definition_count (open Grasshopper definitions)\n\n    Reading the context changes nothing. For the layer hierarchy and\n    per-layer counts use get_document_summary; for objects use get_objects.\n    ",
+      "description": "\n    Get a bounded snapshot of where you stand in Rhino. Call this first.\n\n    Returns, for the active document and active viewport only:\n    - rhino_document_id, is_read_only and is_modified. Recheck after a save or switch.\n      Bind the verified working identity in rhino_target for later operations.\n    - document_name (null when untitled) and document_path (withheld)\n    - units, absolute_tolerance, angle_tolerance (degrees)\n    - current_layer (full path) and layer_count\n    - object_count and objects_by_type (top 8 types by count, descending)\n    - selection_count and selected_ids (first 20)\n    - viewport: name (also as viewport_name), projection (\"perspective\" or\n      \"parallel\"), display_mode, camera_location and camera_target as\n      [x, y, z], camera_up and lens_length\n    - scene_bounding_box {min, max}, null when the document is empty\n    - grasshopper_definition_count (open Grasshopper definitions)\n\n    Reading the context changes nothing. For the layer hierarchy and\n    per-layer counts use get_document_summary; for objects use get_objects.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_target": {
@@ -2492,7 +2478,7 @@
     },
     {
       "name": "get_rhinoscript_docs",
-      "description": "\n    Get comprehensive RhinoScript documentation for a topic.\n\n    This is the PRIMARY tool to use before writing any RhinoScript Python code.\n    It searches for relevant functions and returns complete documentation including\n    signatures, parameters, return values, and examples.\n\n    Parameters:\n    - topic: What you want to accomplish (e.g., \"loft surface between curves\", \"boolean operations\", \"extrude curve\")\n    - include_examples: Whether to include code examples (default: True)\n    - max_functions: Maximum number of function docs to return (default: 5)\n\n    Returns:\n    - Comprehensive documentation for the most relevant functions\n\n    CRITICAL: You MUST call this tool before using execute_rhinoscript_python_code.\n    Using functions without checking their documentation leads to syntax errors.\n\n    Example usage:\n    1. User asks: \"Create a loft surface between two curves\"\n    2. Call: get_rhinoscript_docs(\"loft surface curves\")\n    3. Read the returned documentation carefully\n    4. Write code using ONLY the exact signatures shown\n    ",
+      "description": "\n    Get comprehensive RhinoScript documentation for a topic.\n\n    Consult this tool for unfamiliar RhinoScript Python functions.\n    It searches for relevant functions and returns complete documentation including\n    signatures, parameters, return values, and examples.\n\n    Parameters:\n    - topic: What you want to accomplish (e.g., \"loft surface between curves\", \"boolean operations\", \"extrude curve\")\n    - include_examples: Whether to include code examples (default: True)\n    - max_functions: Maximum number of function docs to return (default: 5)\n\n    Returns:\n    - Comprehensive documentation for the most relevant functions\n\n    Confirm the signatures and return types of the functions you plan to use.\n\n    Example usage:\n    1. User asks: \"Create a loft surface between two curves\"\n    2. Call: get_rhinoscript_docs(\"loft surface curves\")\n    3. Read the returned documentation carefully\n    4. Write code using ONLY the exact signatures shown\n    ",
       "inputSchema": {
         "properties": {
           "topic": {
@@ -2802,9 +2788,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -3387,9 +3373,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -3533,9 +3519,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -3614,7 +3600,7 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -3698,7 +3684,7 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -3861,9 +3847,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -4045,7 +4031,7 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -4213,9 +4199,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -4331,9 +4317,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -5079,9 +5065,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -5413,7 +5399,7 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -5490,14 +5476,14 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
       "name": "gh_run_solution",
-      "description": "Run a Grasshopper solution and report runtime warnings/errors.",
+      "description": "Run the selected Grasshopper definition and report component errors.\n\n    Solving can run embedded code, write to Rhino or access external resources.\n    Check the definition and enabled writeback before solving. Treat errors as\n    possible partial execution and inspect affected components before a new solve.\n    ",
       "inputSchema": {
         "properties": {
           "expire_all": {
@@ -5564,9 +5550,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -5923,9 +5909,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -6067,9 +6053,9 @@
       "annotations": {
         "title": null,
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     },
     {
@@ -7119,7 +7105,7 @@
     },
     {
       "name": "run_command",
-      "description": "\n    Execute a Rhino command string and return whatever the command window prints.\n\n    This is the escape hatch for Rhino commands that do not yet have a typed MCP tool.\n    Anything you can type into the Rhino command line works here, including aliases and\n    macros. Prefix the command name with an underscore to force the English name (e.g.\n    \"_Box 0,0,0 10,10,10\"). Multiple commands can be chained with newlines.\n\n    Pair this with `get_commands` to discover what command names are available before\n    invoking. Prefer the typed tools (create_object, boolean_union, etc.) when one\n    exists — they are validated and return structured data.\n\n    Parameters:\n    - command: Rhino command string to execute, e.g. \"_Box 0,0,0 10,10,10\".\n    - echo: If True, the command is echoed in the Rhino command window as it runs.\n            Default False to keep the output focused on diagnostics.\n\n    Returns the captured command-window output as a string. Failed commands are\n    prefixed with \"Command failed:\" so the agent can distinguish failure from\n    silent success without parsing JSON.\n\n    Safety: this tool is gated by the RHINO_MCP_ENABLE_RUN_COMMAND env var\n    (default on for local dev). Set it to \"0\" to refuse calls before they\n    reach Rhino — recommended whenever the MCP server is exposed to\n    untrusted clients.\n    ",
+      "description": "Run a single-line Rhino command or macro in the selected document.\n\n    Pass rhino_target with instance_id and rhino_document_id from get_context.\n    Use get_commands to check names. Example command is \"_SelNone\". Limit the\n    command to 2048 characters without newlines or NUL. Set echo to show it\n    in Rhino's command window. Read success and output, then verify effects.\n\n    Macros can edit documents and trigger external actions with Rhino's\n    privileges. Permission is separate from Python and C# execution.\n    No rollback guarantee. Check the target before retrying a failed command.\n    ",
       "inputSchema": {
         "properties": {
           "command": {
@@ -7132,7 +7118,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/ProgramTarget"
           }
         },
         "required": [
@@ -7141,9 +7127,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "ProgramTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and the active working document from get_context.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7152,18 +7138,10 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7180,9 +7158,10 @@
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "ProgramTarget",
             "type": "object"
           }
         },

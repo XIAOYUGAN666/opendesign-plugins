@@ -17,7 +17,11 @@ reusable modeling practices, not a recipe for a particular object.
    create_planar_region for a planar face with optional holes, extrude_curve for a
    profile extrusion, loft or sweep1 for their respective constructions, and boolean
    tools for solid combinations. Read the actual schemas before supplying arguments.
-   For scripts, consult get_rhinoscript_docs instead of guessing API signatures.
+   For grouped inspection or edits consider execute_rhinoscript_python_code or
+   execute_rhinocommon_csharp_code. Bind the verified instance and document.
+   Check unfamiliar RhinoScript signatures with get_rhinoscript_docs. Scripts,
+   command macros and Grasshopper recomputation can run code and write files
+   with Rhino's privileges. Check authorization and writeback before running.
 4. Plan transforms explicitly. Creation anchors and rotation pivots vary by tool.
    Retrieve the transforms topic before composing rotations, scales or world poses.
 5. Keep returned object IDs and distinguish construction geometry from final objects.

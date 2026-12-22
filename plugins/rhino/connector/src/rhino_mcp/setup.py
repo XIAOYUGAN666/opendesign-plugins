@@ -119,7 +119,7 @@ def remove_bridge(step: str, executable: Path | None, binding: Path) -> dict:
     state = json.loads(binding.read_bytes()) if binding.exists() else {}
     current = _bridge_version(executable) if executable is not None and executable.with_name("Yak.exe").is_file() else None
     removable = current is not None and state == {"executable": str(executable), "version": current, "owned": True}
-    if not removable:
+    if executable is None or not removable:
         return {"type": "completed", "components": [], "retained": [
             {"label": "Rhino Bridge", "reason": "componentOwnershipUnconfirmed"},
         ] if current is not None else []}

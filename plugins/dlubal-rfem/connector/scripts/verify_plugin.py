@@ -10,18 +10,7 @@ import tempfile
 from pathlib import Path
 
 from dlubal_mcp.core.catalog import canonical_json
-from scripts.build_plugin import extract_verified_zip
-
-EXPECTED_TOOLS = {
-    "health_check",
-    "get_rfem_application_info",
-    "inspect_rfem_api",
-    "write_rfem_model",
-    "calculate_rfem_model",
-    "run_rfem_script",
-    "get_rfem_execution",
-    "read_rfem_results",
-}
+from scripts.build_plugin import extract_verified_zip, verify_tool_catalog
 
 
 def digest(data: bytes) -> str:
@@ -72,13 +61,7 @@ def verify(archive: Path) -> dict:
         preview = json.loads((root / "tool-preview.json").read_text("utf-8"))
         if release["toolCatalogDigest"] != digest(canonical_json(preview)):
             raise ValueError("toolCatalogDigestMismatch")
-        names = {tool["name"] for tool in preview["tools"]}
-        if (
-            preview["normalizationVersion"] != 1
-            or names != EXPECTED_TOOLS
-            or len(preview["tools"]) != 8
-        ):
-            raise ValueError("incompleteToolCatalog")
+        verify_tool_catalog(preview)
         if release["sbomDigest"] != digest((root / "sbom.spdx.json").read_bytes()):
             raise ValueError("sbomDigestMismatch")
         python = root / "runtime/python/python.exe"

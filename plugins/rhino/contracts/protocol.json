@@ -117,11 +117,7 @@
           "description": "Command-specific parameters"
         }
       },
-      "required": ["type", "params"],
-      "anyOf": [
-        { "required": ["request_id"] },
-        { "required": ["target"] }
-      ]
+      "required": ["type", "params", "target"]
     },
 
     "lastCommandResult": {

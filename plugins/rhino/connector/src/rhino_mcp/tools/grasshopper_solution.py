@@ -11,7 +11,12 @@ def gh_run_solution(
     ctx: Context,
     expire_all: bool = False,
 ) -> Dict[str, Any]:
-    """Run a Grasshopper solution and report runtime warnings/errors."""
+    """Run the selected Grasshopper definition and report component errors.
+
+    Solving can run embedded code, write to Rhino or access external resources.
+    Check the definition and enabled writeback before solving. Treat errors as
+    possible partial execution and inspect affected components before a new solve.
+    """
     return send_grasshopper_command(ctx, "gh_run_solution", {"expire_all": expire_all})
 
 

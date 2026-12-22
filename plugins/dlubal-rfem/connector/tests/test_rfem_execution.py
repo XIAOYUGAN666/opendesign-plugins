@@ -120,6 +120,29 @@ def test_restart_or_other_process_cannot_replay_unfinished_work(tmp_path):
             assert worker[0].wait(1)
 
 
+def test_status_preserves_completion_during_the_worker_liveness_check(tmp_path, monkeypatch):
+    manager = ExecutionManager(tmp_path / "state.db")
+    finish = threading.Event()
+    execution_id = str(uuid4())
+
+    def work(capture, record):
+        assert finish.wait(5)
+        capture.print("complete")
+
+    started = manager.submit(execution_id, "chat", "code", work, wait_seconds=0)
+    assert started["state"] == "running"
+    original = manager._has_live_worker
+
+    def finish_before_check(identifier):
+        finish.set()
+        assert manager._workers[identifier][0].wait(2)
+        return original(identifier)
+
+    monkeypatch.setattr(manager, "_has_live_worker", finish_before_check)
+    status = manager.status(execution_id)
+    assert status["state"] == "succeeded" and status["output"] == "complete\n"
+
+
 @pytest.mark.parametrize(
     "error", [ExecutionUncertain("cleanup failed"), KeyboardInterrupt()]
 )
@@ -295,6 +318,18 @@ def test_another_rfem_endpoint_cannot_silently_rebind_the_chat(tmp_path):
     second = ExecutionManager(tmp_path / "state.db", "127.0.0.1:9001")
     with pytest.raises(RuntimeError, match="another RFEM endpoint"):
         second.binding("chat")
+
+
+def test_execution_identity_binds_the_endpoint_and_uses_canonical_uuid(tmp_path):
+    first = ExecutionManager(tmp_path / "state.db", "127.0.0.1:9000")
+    second = ExecutionManager(tmp_path / "state.db", "127.0.0.1:9001")
+    execution_id = str(uuid4())
+    calls = []
+    work = lambda *_: calls.append("write")
+    assert first.submit(execution_id, "chat", "a", work)["state"] == "succeeded"
+    assert first.status(execution_id.upper())["state"] == "succeeded"
+    assert second.submit(execution_id, "chat", "a", work)["state"] == "rejected"
+    assert calls == ["write"]
 
 
 def test_session_lock_covers_connection_cleanup(monkeypatch):

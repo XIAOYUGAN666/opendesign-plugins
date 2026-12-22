@@ -1579,7 +1579,8 @@ class TestRunCommandTool:
         assert call_args[0][0] == "run_command"
         assert call_args[0][1]["command"] == "_Box 0,0,0 10,10,10"
         assert call_args[0][1]["echo"] is False
-        assert "Box command completed" in result
+        assert result["success"] is True
+        assert "Box command completed" in result["output"]
 
     @patch("rhino_mcp.tools.run_command.get_rhino_connection")
     def test_run_command_passes_echo_flag(self, mock_get_conn):
@@ -1599,7 +1600,7 @@ class TestRunCommandTool:
         assert call_args[0][1]["echo"] is True
 
     @patch("rhino_mcp.tools.run_command.get_rhino_connection")
-    def test_run_command_empty_output_returns_done(self, mock_get_conn):
+    def test_run_command_preserves_empty_output_on_success(self, mock_get_conn):
         from rhino_mcp.tools.run_command import run_command
 
         mock_conn = MagicMock()
@@ -1611,7 +1612,8 @@ class TestRunCommandTool:
         mock_get_conn.return_value = mock_conn
 
         result = run_command(ctx=None, command="_NoOp")
-        assert result == "Done."
+        assert result["success"] is True
+        assert result["output"] == ""
 
     @patch("rhino_mcp.tools.run_command.get_rhino_connection")
     def test_run_command_handles_connection_error(self, mock_get_conn):
@@ -1635,8 +1637,8 @@ class TestRunCommandTool:
         mock_get_conn.return_value = mock_conn
 
         result = run_command(ctx=None, command="_NotARealCommand")
-        assert result.startswith("Command failed:")
-        assert "Unknown command" in result
+        assert result["success"] is False
+        assert "Unknown command" in result["output"]
 
     @patch("rhino_mcp.tools.run_command.get_rhino_connection")
     def test_run_command_failure_no_output(self, mock_get_conn):
@@ -1651,7 +1653,8 @@ class TestRunCommandTool:
         mock_get_conn.return_value = mock_conn
 
         result = run_command(ctx=None, command="_X")
-        assert result.startswith("Command failed:")
+        assert result["success"] is False
+        assert result["output"] == ""
 
 
 class TestGetCommandsTool:
@@ -1748,8 +1751,9 @@ class TestExecutionSafetyGates:
         from rhino_mcp.tools.run_command import run_command
 
         result = run_command(ctx=None, command="_Box")
-        assert "disabled" in result.lower()
-        assert "RHINO_MCP_ENABLE_RUN_COMMAND" in result
+        assert result["success"] is False
+        assert "disabled" in result["message"].lower()
+        assert "RHINO_MCP_ENABLE_RUN_COMMAND" in result["message"]
 
     @patch.dict("os.environ", {"RHINO_MCP_ENABLE_RHINOSCRIPT": "0"})
     def test_rhinoscript_disabled(self):

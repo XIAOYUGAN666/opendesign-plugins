@@ -1,6 +1,6 @@
 {
   "normalizationVersion": 1,
-  "sourceSha256": "2392eb285c58c167e075b90840084b850cef9f8d20dc37ccaa2ff281bd4f6af1",
+  "sourceSha256": "f4f52bdfa4146c6aa9d406532944fac32a38a0131bc0770d5d9ae032d24e3cfe",
   "tools": [
     {
       "name": "calculate_rfem_model",
@@ -1024,6 +1024,51 @@
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false
+      }
+    },
+    {
+      "name": "run_rfem_script",
+      "description": "Run an authorized Python program through the installed RFEM 6 SDK in the connector. Treat as a potential write, including probes. No automatic rollback or OS isolation. Use inspect_rfem_api for installed fields, enums and method signatures. Use get_rfem_application_info to check the live endpoint.\n\nAvailable objects: app (bound Application), rfem, common, math and restricted builtins. No imports, file builtins or private attributes. This is not desktop JavaScript. Use print for bounded output. For project files use open_rfem_model and save_rfem_model.\n\nPass the exact model_guid or reuse a previously bound context_id. With no target, inspect app.get_model_list().model_info or explicitly create a new authorized model in a fresh context. Do not switch an existing bound model or close the session. Verify the returned model_guid, then read actual objects and results separately.\n\nUse a unique execution_id (UUID) for one operation. Changed input is rejected for the same ID. A running receipt requires get_rfem_execution with that ID. Do not replay unknown or partially applied writes. For busy use active_execution_id. Earlier changes can persist after failure.\n\nUse integer lists for nodes and members, full enum labels and SDK SI units. Cross-section writes report stored fields and differences. Never substitute a different size or type without permission.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "context_id": {
+            "default": "",
+            "type": "string"
+          },
+          "model_guid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true
       }
     },
     {

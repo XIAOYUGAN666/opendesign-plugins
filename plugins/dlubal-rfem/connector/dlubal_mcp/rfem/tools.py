@@ -1,30 +1,33 @@
 """RFEM MCP tools."""
 
-import ast
+import hashlib
 import json
 import logging
-import sqlite3
+import math
+import platform
 import time
+import uuid
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Annotated
 
 from fastmcp import FastMCP
 from fastmcp.tools.tool import ToolResult
-from mcp.types import CallToolResult, TextContent
+from mcp.types import TextContent
 from pydantic import Field
 
 from dlubal_mcp.core import rpc_deadline
 from dlubal_mcp.core.off_loop import off_event_loop
-from dlubal_mcp.core.sandbox import execute_script, script_builtins, validate_code_ast
-from dlubal_mcp.rfem.execution import (
-    ExecutionManager,
-    ExecutionUncertain,
-    default_state_path,
-    fingerprint,
-    result_text,
+from dlubal_mcp.core.product_execution import execution_response
+from dlubal_mcp.core.sandbox import compile_script, run_compiled_script, script_builtins
+from dlubal_mcp.rfem.config import ManagedRFEMConfig
+from dlubal_mcp.rfem.diagnostics import diagnostic, public_text
+from dlubal_mcp.rfem.execution import ExecutionManager, default_state_path, fingerprint
+from dlubal_mcp.rfem.model_binding import (
+    BoundApplication,
+    bound_connection,
+    canonical_guid,
 )
-from dlubal_mcp.rfem.model_binding import BoundApplication, canonical_guid
 from dlubal_mcp.rfem.results import ResultKind, RFEMResultResponse, read_results
 from dlubal_mcp.rfem.session import RFEMSession
 
@@ -32,28 +35,27 @@ logger = logging.getLogger("dlubal_mcp.rfem")
 
 
 _ORIENTATION_PREAMBLE = """\
-try:
-    _bd_orient = app.get_base_data()
-    z_up = (_bd_orient.general_settings.global_axes_orientation ==
-            rfem.BaseData.GeneralSettings.GLOBAL_AXES_ORIENTATION_ZUP)
-except Exception:
-    z_up = False
-gravity_sign = -1 if z_up else 1
-z = (lambda h: h) if z_up else (lambda h: -h)
-print("[Z-axis: " + ("UP" if z_up else "DOWN") + ", gravity_sign=" + str(gravity_sign) + "]")
-
 def refresh_orientation():
-    global z_up, gravity_sign, z
+    global z_up, gravity_sign
     try:
-        _bd2 = app.get_base_data()
-        z_up = (_bd2.general_settings.global_axes_orientation ==
-                rfem.BaseData.GeneralSettings.GLOBAL_AXES_ORIENTATION_ZUP)
+        orientation = app.get_base_data().general_settings.global_axes_orientation
+        axes = rfem.BaseData.GeneralSettings
+        if orientation not in (axes.GLOBAL_AXES_ORIENTATION_ZUP, axes.GLOBAL_AXES_ORIENTATION_ZDOWN):
+            raise ValueError("Unknown orientation")
+        z_up = orientation == axes.GLOBAL_AXES_ORIENTATION_ZUP
     except Exception:
-        z_up = False
+        z_up = gravity_sign = None
+        print("[Z-axis unavailable. Verify the model and call refresh_orientation().]")
+        return
     gravity_sign = -1 if z_up else 1
-    z = (lambda h: h) if z_up else (lambda h: -h)
-    print("[Orientation refreshed: Z-" + ("UP" if z_up else "DOWN") + "]")
+    print("[Z-axis: " + ("UP" if z_up else "DOWN") + ", gravity_sign=" + str(gravity_sign) + "]")
 
+def z(height):
+    if z_up is None:
+        raise RuntimeError("Verify the model and call refresh_orientation() before using z().")
+    return height if z_up else -height
+
+refresh_orientation()
 """
 
 
@@ -62,27 +64,18 @@ def register_tools(
 ) -> list[str]:
     """Register RFEM tools on the shared FastMCP instance. Returns list of registered tool names."""
 
+    managed = isinstance(config, ManagedRFEMConfig)
     executions = ExecutionManager(
         Path(config.execution_state_file)
         if config.execution_state_file
         else default_state_path(),
         endpoint=f"{getattr(config, 'url', '127.0.0.1')}:{getattr(config, 'api_port', 9000)}",
         control=control,
+        # Return a journal reference well before the host's 120-second transport
+        # deadline. This wait never cancels a solve or releases its connection.
+        initial_wait=1 if managed else 120,
+        secret=config.api_key if managed else None,
     )
-
-    class ExecutionResult(ToolResult):
-        def to_mcp_result(self):
-            return CallToolResult(
-                content=self.content,
-                structuredContent=self.structured_content,
-                isError=self.structured_content["state"] != "succeeded",
-            )
-
-    def response(result):
-        return ExecutionResult(
-            content=[TextContent(type="text", text=result_text(result))],
-            structured_content=result,
-        )
 
     @mcp.tool(
         annotations={"readOnlyHint": True, "destructiveHint": False},
@@ -99,33 +92,16 @@ def register_tools(
         )
 
     @mcp.tool(
-        description="""Executes Python code against RFEM 6 for operations without a typed tool. For input inspection, pass the exact model_guid and use only read methods such as get_object_id_list, get_object_list and has_results.
+        annotations={"readOnlyHint": False, "destructiveHint": True},
+        description="""Run an authorized Python program through the installed RFEM 6 SDK in the connector. Treat as a potential write, including probes. No automatic rollback or OS isolation. Use inspect_rfem_api for installed fields, enums and method signatures. Use get_rfem_application_info to check the live endpoint.
 
-Available objects: 'app' (RFEM Application), 'rfem' (dlubal.api.rfem module), 'math'.
-No imports or 'with' blocks needed.
+Available objects: app (bound Application), rfem, common, math and restricted builtins. No imports, file builtins or private attributes. This is not desktop JavaScript. Use print for bounded output. For project files use open_rfem_model and save_rfem_model.
 
-execution_id is an optional caller-generated UUID. Reusing it retrieves the same operation; changed input is rejected. context_id is an optional caller-owned chat scope. model_guid explicitly selects a model; otherwise the context reuses its remembered GUID. A 120-second wait can return running: query get_rfem_execution by ID, never replay the code. Busy/unknown operations block further scripts. Earlier changes are not rolled back on failure.
+Pass the exact model_guid or reuse a previously bound context_id. With no target, inspect app.get_model_list().model_info or explicitly create a new authorized model in a fresh context. Do not switch an existing bound model or close the session. Verify the returned model_guid, then read actual objects and results separately.
 
-CROSS-SECTIONS: every cross-section write prints a [cross-section] line with the name, type and manufacturing type RFEM actually stored, and flags fields that differ from the request; report these to the user. A name RFEM rejects leaves no section behind. Never substitute a different size, standard or parametric section for a rejected or changed one without asking the user.
+Use a unique execution_id (UUID) for one operation. Changed input is rejected for the same ID. A running receipt requires get_rfem_execution with that ID. Do not replay unknown or partially applied writes. For busy use active_execution_id. Earlier changes can persist after failure.
 
-CRITICAL DATA TYPES (Protobuf gRPC):
-- definition_nodes, nodes, members: ALWAYS int lists e.g. [1, 2] — NEVER strings!
-- Enum fields: full label string e.g. "ANALYSIS_TYPE_GEOMETRICALLY_LINEAR", "TYPE_BEAM"
-- load_direction: "LOAD_DIRECTION_GLOBAL_Z_OR_USER_DEFINED_W_TRUE_LENGTH"
-
-Example — populate a model you are authorized to modify. Read existing identifiers first. The example updates support 1, support 2, analysis settings 1 and load case 1 after confirming RFEM already created them. Use create_object only for identifiers that are absent:
-  app.create_object(rfem.structure_core.Material(no=1, name="S235"))
-  app.create_object(rfem.structure_core.CrossSection(no=1, name="IPE 240", material=1))
-  app.create_object(rfem.structure_core.Node(no=1, coordinate_1=0.0, coordinate_2=0.0, coordinate_3=0.0))
-  app.create_object(rfem.structure_core.Node(no=2, coordinate_1=6.0, coordinate_2=0.0, coordinate_3=0.0))
-  app.create_object(rfem.structure_core.Line(no=1, definition_nodes=[1, 2]))
-  app.create_object(rfem.structure_core.Member(no=1, line=1, cross_section_start=1))
-  app.update_object(rfem.types_for_nodes.NodalSupport(no=1, nodes=[1], spring_x=float('inf'), spring_y=float('inf'), spring_z=float('inf')))
-  app.update_object(rfem.types_for_nodes.NodalSupport(no=2, nodes=[2], spring_y=float('inf'), spring_z=float('inf')))
-  app.update_object(rfem.loading.StaticAnalysisSettings(no=1, analysis_type="ANALYSIS_TYPE_GEOMETRICALLY_LINEAR"))
-  app.update_object(rfem.loading.LoadCase(no=1, name="LC1", static_analysis_settings=1, to_solve=True))
-  app.create_object(rfem.loads.MemberLoad(no=1, load_type="LOAD_TYPE_FORCE", members=[1], load_case=1, load_distribution="LOAD_DISTRIBUTION_UNIFORM", load_direction="LOAD_DIRECTION_GLOBAL_Z_OR_USER_DEFINED_W_TRUE_LENGTH", magnitude=-10000))
-"""
+Use integer lists for nodes and members, full enum labels and SDK SI units. Cross-section writes report stored fields and differences. Never substitute a different size or type without permission.""",
     )
     @off_event_loop
     def run_rfem_script(
@@ -134,79 +110,73 @@ Example — populate a model you are authorized to modify. Read existing identif
         context_id: str = "",
         model_guid: str | None = None,
     ) -> ToolResult:
-        """execution_id is a UUID: reusing it only reads that same operation; changed input is rejected.
-        context_id binds subsequent calls to the same model even if RFEM's UI active model changes.
-        Explicit model_guid, create_model or open_model intentionally selects and remembers another model.
-        After 120 seconds get_rfem_execution retrieves progress without repeating code.
-        """
         from dlubal_mcp.core.logging_config import log_tool_call
 
         start = time.monotonic()
-        error = validate_code_ast(code, available_objects="app, rfem, common, math")
-        if not error:
-            for node in ast.walk(ast.parse(code)):
-                if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
-                    error = "Access to private attributes is not allowed."
-                    break
-        if error:
-            return response({"state": "rejected", "error": error})
+        details = {
+            "tool": "run_rfem_script",
+            "program_sha256": hashlib.sha256(code.encode()).hexdigest(),
+            "runtime": f"Python {platform.python_version()}",
+        }
+        if managed:
+            details.update(
+                sdk_version=config.sdk_version, application_build=config.build
+            )
 
         def work(capture, record):
             from dlubal.api import common, rfem
 
-            # The worker owns admission, the connection and cleanup. A returned
-            # HTTP timeout never leaves a thread using a closed/unlocked session.
-            bound_app = None
-            try:
-                with session.connection() as active_app:
-                    guid = model_guid or executions.binding(context_id)
-                    bound_app = BoundApplication(
-                        active_app, common, guid, record, capture.print
-                    )
-                    safe_builtins = script_builtins(capture.print)
-                    safe_globals = {
-                        "__builtins__": safe_builtins,
+            # The worker owns the connection until completion, including after a
+            # running receipt. Never infer a managed write target from the UI.
+            guid = model_guid or executions.binding(context_id)
+            with bound_connection(
+                session, common, guid, record, capture.print, managed_script=managed
+            ) as bound:
+                if managed and guid:
+                    bound._model()  # Fail closed before even a pure script on a stale target.
+                run_compiled_script(
+                    compiled,
+                    {
+                        "__builtins__": script_builtins(capture.print),
                         "rfem": rfem,
                         "common": common,
-                        "app": bound_app,
-                        "math": __import__("math"),
-                    }
-                    try:
-                        execute_script(
-                            code, safe_globals, preamble=_ORIENTATION_PREAMBLE
-                        )
-                    finally:
-                        bound_app._check_write_outcome()
-            except ExecutionUncertain:
-                raise
-            except Exception as exc:
-                logger.debug("RFEM execution failed", exc_info=True)
-                if bound_app is None or not bound_app._mutation_attempted:
-                    # Startup and read-only RPC failures cannot leave one of
-                    # this script's model changes running. Keep readiness retryable.
-                    raise RuntimeError(str(exc)) from exc
-                if isinstance(exc, sqlite3.Error):
-                    raise ExecutionUncertain(
-                        "Execution journal failed after a model operation."
-                    ) from exc
-                raise
+                        "app": bound,
+                        "math": math,
+                    },
+                    preamble=_ORIENTATION_PREAMBLE,
+                )
 
+        operation_id = None
         try:
-            if model_guid:
+            if execution_id or (managed and execution_id is not None):
+                operation_id = str(uuid.UUID(execution_id))
+            if model_guid is not None:
                 model_guid = canonical_guid(model_guid)
-            result = executions.submit(
-                execution_id, context_id, fingerprint(code, model_guid), work
+            compiled = compile_script(code, available_objects="app, rfem, common, math")
+            key = fingerprint(
+                "run_rfem_script:" + code if managed else code, model_guid
             )
-        except Exception as exc:
-            logger.debug("RFEM tool failed", exc_info=True)
-            result = {"state": "rejected", "error": str(exc)}
+            result = executions.submit(
+                operation_id, context_id, key, work, details=details
+            )
+        except (SyntaxError, ValueError) as error:
+            text = error.msg if isinstance(error, SyntaxError) else str(error)
+            result = {
+                **details,
+                "state": "rejected",
+                "error": public_text(text, config.api_key if managed else None),
+                "mutation_attempted": False,
+                "diagnostic": diagnostic(error, text),
+            }
+            if operation_id:
+                result["execution_id"] = operation_id
         log_tool_call(
             "run_rfem_script",
             "server",
             (time.monotonic() - start) * 1000,
             result["state"] == "succeeded",
         )
-        return response(result)
+        return execution_response(result)
 
     @mcp.tool(
         annotations={"readOnlyHint": True, "destructiveHint": False},
@@ -233,7 +203,7 @@ Examples that prevent common mistakes:
 - inspect_rfem_api("stress")          -> stress_strain_analysis_active  (NOT stress_analysis_active)
 - inspect_rfem_api("set_base_data")   -> set_base_data(*, base_data=..., ...) — base_data is KEYWORD-only
 - inspect_rfem_api("ActionCategory office") -> the exact enum value to assign to LoadCase.action_category
-"""
+""",
     )
     @off_event_loop
     def inspect_rfem_api(
@@ -282,7 +252,7 @@ Pass model_guid whenever the caller is bound to a specific model. The reader res
 
 Use calculation_status first when you only need to know whether the bound model has results. A no_results or unavailable status is not a successful engineering check and must never be treated as completed.
 
-error_code rfem_timeout means RFEM did not answer within 120 s, typically because a dialog is open in RFEM or RFEM is still busy with another task: ask the user to check RFEM, then retry."""
+error_code rfem_timeout means RFEM did not answer within 120 s, typically because a dialog is open in RFEM or RFEM is still busy with another task: ask the user to check RFEM, then retry.""",
     )
     @off_event_loop
     def read_rfem_results(
@@ -350,10 +320,10 @@ error_code rfem_timeout means RFEM did not answer within 120 s, typically becaus
     from dlubal_mcp.rfem.model_files import register_file_tools
     from dlubal_mcp.rfem.model_operations import register_model_operations
 
-    model_tools = register_model_operations(mcp, session, executions, control)
+    model_tools = register_model_operations(mcp, session, executions, control, managed=managed)
     return [
         *model_tools,
-        *register_file_tools(mcp,session,executions),
+        *register_file_tools(mcp, session, executions),
         "run_rfem_script",
         "get_rfem_execution",
         "inspect_rfem_api",

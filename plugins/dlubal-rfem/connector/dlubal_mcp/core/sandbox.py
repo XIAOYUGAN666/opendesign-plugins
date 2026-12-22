@@ -2,6 +2,7 @@
 
 import ast
 
+SCRIPT_SOURCE = "<rfem-script>"
 FORBIDDEN_AST_NODES = (ast.Import, ast.ImportFrom)
 
 FORBIDDEN_NAMES = frozenset(
@@ -67,26 +68,38 @@ SAFE_BUILTINS: dict = {
 }
 
 
-def validate_code_ast(code: str, available_objects: str = "app, math") -> str | None:
-    """
-    Parse code and reject forbidden constructs.
-    Returns an error string if unsafe, None if safe.
-    """
-    try:
-        tree = ast.parse(code)
-    except SyntaxError as e:
-        return f"SyntaxError: {e}"
+class ScriptRestriction(ValueError):
+    def __init__(self, message, node):
+        super().__init__(message)
+        self.lineno = node.lineno
+        self.offset = node.col_offset + 1
 
+
+def compile_script(code: str, available_objects: str = "app, math"):
+    """Reject invalid code before the connector admits an operation."""
+    tree = ast.parse(code, filename=SCRIPT_SOURCE)
     for node in ast.walk(tree):
         if isinstance(node, FORBIDDEN_AST_NODES):
-            return f"Import statements are disabled. Use the pre-injected objects: {available_objects}."
+            raise ScriptRestriction(
+                f"Import statements are disabled. Use the pre-injected objects: {available_objects}.",
+                node,
+            )
         if isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
-            return f"Access to '{node.id}' is not allowed."
+            raise ScriptRestriction(f"Access to '{node.id}' is not allowed.", node)
         if isinstance(node, ast.Attribute) and (
             node.attr.startswith("_") or node.attr in {"format", "format_map"}
         ):
-            return f"Access to '{node.attr}' is not allowed."
+            raise ScriptRestriction(f"Access to '{node.attr}' is not allowed.", node)
+    return compile(tree, SCRIPT_SOURCE, "exec")
 
+
+def validate_code_ast(code: str, available_objects: str = "app, math") -> str | None:
+    try:
+        compile_script(code, available_objects)
+    except SyntaxError as error:
+        return f"SyntaxError: {error}"
+    except ScriptRestriction as error:
+        return str(error)
     return None
 
 
@@ -122,7 +135,11 @@ def execute_script(code, namespace, *, preamble=""):
     Consolidates the existing product executors. AST checks reduce accidental
     misuse but are not an OS sandbox; script tools require explicit enablement.
     """
-    error = validate_code_ast(code)
-    if error:
-        raise ValueError(error)
-    exec(preamble + code, namespace, namespace)  # noqa: S102
+    run_compiled_script(compile_script(code), namespace, preamble=preamble)
+
+
+def run_compiled_script(compiled, namespace, *, preamble=""):
+    # Give caller code its own line numbers, independent of the helper preamble.
+    if preamble:
+        exec(compile(preamble, "<orientation>", "exec"), namespace, namespace)  # noqa: S102
+    exec(compiled, namespace, namespace)  # noqa: S102

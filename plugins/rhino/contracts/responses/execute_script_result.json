@@ -9,6 +9,20 @@
       "type": "boolean",
       "description": "Whether execution succeeded"
     },
+    "category": {
+      "type": "string",
+      "enum": ["completed", "compilationError", "runtimeError", "cancelled"]
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "One-based source line when reported by the script engine."
+    },
+    "column": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "One-based source column when reported by the script engine."
+    },
     "message": {
       "type": "string",
       "description": "Output or error message"

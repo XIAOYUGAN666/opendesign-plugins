@@ -18,6 +18,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 from dlubal_mcp.rfem import stale_release
+from dlubal_mcp.rfem.diagnostics import diagnostic, public_text
 from dlubal_mcp.rfem.stale_release import worker_lock
 
 logger = logging.getLogger("dlubal_mcp.rfem")
@@ -114,6 +115,8 @@ def _failure_details(exc, mutation_attempted):
             "CANCELLED",
             "UNAVAILABLE",
         }
+        if mutation_attempted and isinstance(exc, (TimeoutError, ConnectionError)):
+            uncertain = True
         details = getattr(exc, "details", None)
         error = (details() if callable(details) else None) or str(exc)
         if RFEM_BUSY_MARKER in error.lower():
@@ -166,13 +169,22 @@ class Capture:
 
 class ExecutionManager:
     def __init__(
-        self, path: Path, endpoint: str = "127.0.0.1:9000", control=None, product="rfem"
+        self,
+        path: Path,
+        endpoint: str = "127.0.0.1:9000",
+        control=None,
+        product="rfem",
+        *,
+        initial_wait: float = 120,
+        secret: str | None = None,
     ):
         path.parent.mkdir(parents=True, exist_ok=True)
         self.endpoint = endpoint
         self.path = path
         self.control = control
         self.product = product
+        self.initial_wait = initial_wait
+        self._secret = secret
         self.owner = str(uuid.uuid4())
         self._lock = threading.Lock()
         self._workers = {}
@@ -185,6 +197,10 @@ class ExecutionManager:
                 "CREATE TABLE IF NOT EXISTS bindings (context TEXT PRIMARY KEY, guid TEXT NOT NULL, endpoint TEXT NOT NULL)"
             )
             columns = {row[1] for row in db.execute("PRAGMA table_info(executions)")}
+            if "details" not in columns:
+                db.execute(
+                    "ALTER TABLE executions ADD COLUMN details TEXT NOT NULL DEFAULT '{}'"
+                )
             if "mutated" not in columns:
                 db.execute(
                     "ALTER TABLE executions ADD COLUMN mutated INTEGER NOT NULL DEFAULT 0"
@@ -340,10 +356,18 @@ class ExecutionManager:
             return False
 
     def status(self, execution_id):
-        with self._db() as db:
-            row = db.execute(
-                "SELECT * FROM executions WHERE id=?", (execution_id,)
-            ).fetchone()
+        execution_id = str(uuid.UUID(execution_id))
+        live_output = None
+        with self._lock, self._db() as db:
+            query = "SELECT * FROM executions WHERE id=?"
+            row = db.execute(query, (execution_id,)).fetchone()
+            if row and row["state"] == "running" and row["owner"] == self.owner:
+                if self._has_live_worker(execution_id):
+                    live_output = self._workers[execution_id][1].text()
+                else:
+                    # A worker commits its terminal state before signalling.
+                    # It may have finished after the first SELECT.
+                    row = db.execute(query, (execution_id,)).fetchone()
         if row is None:
             return {"execution_id": execution_id, "state": "not_found"}
         result = {
@@ -360,23 +384,45 @@ class ExecutionManager:
         }
         result["execution_id"] = execution_id
         result["model_guid"] = row["model_guid"]
-        result["error"] = _stored_error_text(result["error"])
+        result["mutation_attempted"] = bool(row["mutated"])
+        result.update(json.loads(row["details"]))
+        result["error"] = public_text(_stored_error_text(result["error"]), self._secret)
         if row["state"] == "running":
-            with self._lock:
-                worker = self._workers.get(execution_id)
-                if row["owner"] == self.owner and self._has_live_worker(execution_id):
-                    result["output"] = worker[1].text()
-                else:
-                    result["state"] = "unknown"
-                    result["error"] = (
-                        "Execution owner is unavailable. Do not replay. Operator verification of RFEM is required."
-                    )
+            if live_output is not None:
+                result["output"] = live_output
+            else:
+                result["state"] = "unknown"
+                result["error"] = (
+                    "Execution owner is unavailable. Do not replay. Operator verification of RFEM is required."
+                )
+        result["output"] = public_text(result["output"], self._secret)
+        if result["state"] == "running":
+            result["next_step"] = (
+                "Query get_rfem_execution with this execution_id. Do not replay."
+            )
+        elif result["state"] == "unknown" or (
+            result["state"] == "failed" and result["mutation_attempted"]
+        ):
+            result["next_step"] = (
+                "Do not replay. Inspect the recorded model for partial changes and "
+                "verify execution status before any further writes."
+            )
         return result
 
-    def submit(self, execution_id, context, fingerprint, work, wait_seconds=120):
+    def submit(
+        self,
+        execution_id,
+        context,
+        fingerprint,
+        work,
+        wait_seconds=None,
+        *,
+        details=None,
+    ):
         execution_id = (
             str(uuid.UUID(execution_id)) if execution_id else str(uuid.uuid4())
         )
+        details = dict(details or {})
         if len(context) > 128:
             raise ValueError("context_id exceeds 128 characters")
         # Also here, not only at startup: the connector's server is long-lived,
@@ -390,13 +436,14 @@ class ExecutionManager:
             with self._db() as db:
                 db.execute("BEGIN IMMEDIATE")
                 existing = db.execute(
-                    "SELECT fingerprint, context FROM executions WHERE id=?",
+                    "SELECT fingerprint, context, endpoint FROM executions WHERE id=?",
                     (execution_id,),
                 ).fetchone()
                 if existing:
                     if (
                         existing["fingerprint"] != fingerprint
                         or existing["context"] != context
+                        or existing["endpoint"] != self.endpoint
                     ):
                         return {
                             "execution_id": execution_id,
@@ -423,7 +470,7 @@ class ExecutionManager:
                             "error": _blocked_reason(active),
                         }
                     db.execute(
-                        "INSERT INTO executions (id, fingerprint, owner, context, state, started, endpoint) VALUES (?, ?, ?, ?, 'running', ?, ?)",
+                        "INSERT INTO executions (id, fingerprint, owner, context, state, started, endpoint, details) VALUES (?, ?, ?, ?, 'running', ?, ?, ?)",
                         (
                             execution_id,
                             fingerprint,
@@ -431,6 +478,7 @@ class ExecutionManager:
                             context,
                             time.time(),
                             self.endpoint,
+                            json.dumps(details),
                         ),
                     )
             if not existing:
@@ -454,9 +502,11 @@ class ExecutionManager:
                                 )
                             work(capture, record)
                         state, error = "succeeded", ""
-                    except Exception as exc:
-                        logger.debug("RFEM script failed", exc_info=True)
+                    except Exception as exc:  # noqa: BLE001 - all worker failures require a terminal journal state
+                        logger.debug("RFEM execution failed")
                         state, error = _failure_details(exc, record.mutation_attempted)
+                        error = public_text(_stored_error_text(error), self._secret)
+                        details["diagnostic"] = diagnostic(exc, error)
                     except BaseException:
                         logger.debug("RFEM worker interrupted", exc_info=True)
                         state, error = (
@@ -467,12 +517,13 @@ class ExecutionManager:
                         try:
                             with self._db() as db:
                                 db.execute(
-                                    "UPDATE executions SET state=?, output=?, error=?, finished=? WHERE id=?",
+                                    "UPDATE executions SET state=?, output=?, error=?, finished=?, details=? WHERE id=?",
                                     (
                                         state,
-                                        capture.text(),
+                                        public_text(capture.text(), self._secret),
                                         error,
                                         time.time(),
+                                        json.dumps(details),
                                         execution_id,
                                     ),
                                 )
@@ -505,7 +556,7 @@ class ExecutionManager:
                     self._workers.pop(execution_id, None)
                     finished.set()
         if not existing:
-            finished.wait(wait_seconds)
+            finished.wait(self.initial_wait if wait_seconds is None else wait_seconds)
         return self.status(execution_id)
 
 

@@ -1,80 +1,36 @@
 {
-  "fileOperations": {
-    "$defs": {
-      "FileOperation": {
-        "additionalProperties": false,
-        "properties": {
-          "actions": {
-            "items": {
-              "enum": [
-                "open",
-                "create",
-                "update",
-                "save_as"
-              ],
-              "type": "string"
-            },
-            "minItems": 1,
-            "title": "Actions",
-            "type": "array"
-          },
-          "parameter": {
-            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
-            "title": "Parameter",
-            "type": "string"
-          },
-          "server": {
-            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
-            "title": "Server",
-            "type": "string"
-          },
-          "suffixes": {
-            "items": {
-              "pattern": "^[.][a-z0-9]{1,16}$",
-              "type": "string"
-            },
-            "minItems": 1,
-            "title": "Suffixes",
-            "type": "array"
-          },
-          "tool": {
-            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
-            "title": "Tool",
+  "guidance": {
+    "additionalProperties": false,
+    "description": "Plain display strings. Only a verified installed package can contribute these.",
+    "properties": {
+      "errors": {
+        "maxProperties": 64,
+        "patternProperties": {
+          "^[a-zA-Z0-9_.-]{1,96}$": {
+            "maxLength": 400,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
             "type": "string"
           }
         },
-        "required": [
-          "server",
-          "tool",
-          "parameter",
-          "suffixes",
-          "actions"
-        ],
-        "title": "FileOperation",
+        "title": "Errors",
+        "type": "object"
+      },
+      "lifecycle": {
+        "maxProperties": 64,
+        "patternProperties": {
+          "^[a-zA-Z0-9_.-]{1,96}$": {
+            "maxLength": 400,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f]+$",
+            "type": "string"
+          }
+        },
+        "title": "Lifecycle",
         "type": "object"
       }
     },
-    "additionalProperties": false,
-    "properties": {
-      "operations": {
-        "items": {
-          "$ref": "#/$defs/FileOperation"
-        },
-        "minItems": 1,
-        "title": "Operations",
-        "type": "array"
-      },
-      "schemaVersion": {
-        "const": 1,
-        "title": "Schemaversion",
-        "type": "integer"
-      }
-    },
-    "required": [
-      "schemaVersion",
-      "operations"
-    ],
-    "title": "FileOperations",
+    "title": "PluginGuidance",
     "type": "object"
   },
   "market": {
@@ -232,6 +188,13 @@
   "pluginRoleMetadata": {
     "additionalProperties": false,
     "properties": {
+      "capabilities": {
+        "default": "",
+        "maxLength": 128,
+        "pattern": "^((workspace\\.(read|write|execute)|web\\.read)(, *(workspace\\.(read|write|execute)|web\\.read))*)?$",
+        "title": "Capabilities",
+        "type": "string"
+      },
       "description": {
         "maxLength": 2000,
         "minLength": 1,
@@ -452,6 +415,369 @@
       "stepId"
     ],
     "title": "SetupRequestWire",
+    "type": "object"
+  },
+  "toolCapabilities": {
+    "$defs": {
+      "ConnectorTimeouts": {
+        "additionalProperties": false,
+        "properties": {
+          "startupSeconds": {
+            "anyOf": [
+              {
+                "maximum": 86400,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Startupseconds"
+          },
+          "toolSeconds": {
+            "anyOf": [
+              {
+                "maximum": 86400,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Toolseconds"
+          }
+        },
+        "title": "ConnectorTimeouts",
+        "type": "object"
+      },
+      "Program": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[\\w #.+-]+$",
+            "title": "Language",
+            "type": "string"
+          },
+          "parameter": {
+            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+            "title": "Parameter",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parameter",
+          "language"
+        ],
+        "title": "Program",
+        "type": "object"
+      },
+      "ProjectReference": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "enum": [
+              "read",
+              "write"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
+          "document": {
+            "default": false,
+            "title": "Document",
+            "type": "boolean"
+          },
+          "parameter": {
+            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+            "title": "Parameter",
+            "type": "string"
+          },
+          "suffixes": {
+            "items": {
+              "pattern": "^[.][a-z0-9.]{1,24}$",
+              "type": "string"
+            },
+            "maxItems": 128,
+            "title": "Suffixes",
+            "type": "array"
+          },
+          "when": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ReadWhen"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "parameter",
+          "access"
+        ],
+        "title": "ProjectReference",
+        "type": "object"
+      },
+      "ReadWhen": {
+        "additionalProperties": false,
+        "properties": {
+          "parameter": {
+            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+            "title": "Parameter",
+            "type": "string"
+          },
+          "read": {
+            "items": {
+              "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Read",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parameter",
+          "read"
+        ],
+        "title": "ReadWhen",
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "busyIdField": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Busyidfield"
+          },
+          "idField": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Idfield"
+          },
+          "idParameter": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Idparameter"
+          },
+          "phases": {
+            "maxProperties": 64,
+            "patternProperties": {
+              "^[a-zA-Z0-9_.-]{1,96}$": {
+                "enum": [
+                  "unbound",
+                  "permission",
+                  "compilation",
+                  "execution",
+                  "partial",
+                  "not_dispatched"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "Phases",
+            "type": "object"
+          },
+          "queryTool": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Querytool"
+          },
+          "stateField": {
+            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+            "title": "Statefield",
+            "type": "string"
+          },
+          "states": {
+            "maxProperties": 64,
+            "patternProperties": {
+              "^[a-zA-Z0-9_.-]{1,96}$": {
+                "enum": [
+                  "succeeded",
+                  "failed",
+                  "running",
+                  "unknown",
+                  "rejected",
+                  "busy",
+                  "cancelled"
+                ],
+                "type": "string"
+              }
+            },
+            "title": "States",
+            "type": "object"
+          }
+        },
+        "required": [
+          "stateField"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
+      "ToolCapability": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/$defs/ProjectReference"
+            },
+            "maxItems": 64,
+            "title": "Files",
+            "type": "array"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Instance"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Program"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Receipt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "related": {
+            "items": {
+              "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+              "type": "string"
+            },
+            "maxItems": 24,
+            "title": "Related",
+            "type": "array"
+          },
+          "resultTargets": {
+            "items": {
+              "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Resulttargets",
+            "type": "array"
+          },
+          "server": {
+            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+            "title": "Server",
+            "type": "string"
+          },
+          "targets": {
+            "items": {
+              "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Targets",
+            "type": "array"
+          },
+          "tool": {
+            "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "tool"
+        ],
+        "title": "ToolCapability",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schemaVersion": {
+        "const": 1,
+        "title": "Schemaversion",
+        "type": "integer"
+      },
+      "timeouts": {
+        "maxProperties": 256,
+        "patternProperties": {
+          "^[a-zA-Z0-9_.-]{1,96}$": {
+            "$ref": "#/$defs/ConnectorTimeouts"
+          }
+        },
+        "title": "Timeouts",
+        "type": "object"
+      },
+      "tools": {
+        "items": {
+          "$ref": "#/$defs/ToolCapability"
+        },
+        "maxItems": 1024,
+        "title": "Tools",
+        "type": "array"
+      }
+    },
+    "required": [
+      "schemaVersion"
+    ],
+    "title": "ToolCapabilities",
     "type": "object"
   }
 }

@@ -159,10 +159,14 @@ def test_native_bridge_client_interoperates_with_native_server_process(delay_com
                 (ready["host"], ready["port"]),
                 connector_build_id=ready["connectorBuildId"],
             ), timeout_seconds=5), recover_timeouts=True)
-            assert bridge.call("delete_layer", {"name": "E2E Layer"}) == {
-                "name": "E2E Layer", "deleted": True, "count": 1,
-            }
-            assert bridge.call("describe_capabilities", {})["version"] == "0.1.2"
+            token = engineering_target.set(EngineeringTarget(instance_id="si_" + "0" * 64, rhino_document_id=1))
+            try:
+                assert bridge.call("delete_layer", {"name": "E2E Layer"}) == {
+                    "name": "E2E Layer", "deleted": True, "count": 1,
+                }
+                assert bridge.call("describe_capabilities", {})["version"] == "0.1.2"
+            finally:
+                engineering_target.reset(token)
     finally:
         if bridge is not None:
             bridge.disconnect()

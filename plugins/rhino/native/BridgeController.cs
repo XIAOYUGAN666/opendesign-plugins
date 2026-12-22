@@ -575,9 +575,15 @@ internal sealed class NativeBridgeCommandExecutor
                 CancellationToken.None
             ) with { CommandOwner = commandOwner, UndoGroupService = _undoGroups };
             var command = _registry.Get(commandType);
-            target?.Validate(context.RhinoDocument.RuntimeSerialNumber, context.GrasshopperDocument?.DocumentID,
-                commandType, command.ReadOnly, InstanceStatusFile.Identity);
-            context = context with { InUndoGroup = _undoGroups.PrepareCommand(context, commandType, command.ReadOnly) };
+            if (target is null)
+                throw new NativeCommandException("rhinoDocumentRequired", "Read get_context and supply the selected target.");
+            target.Validate(context.RhinoDocument.RuntimeSerialNumber, context.GrasshopperDocument?.DocumentID,
+                commandType, command.ReadOnly, InstanceStatusFile.Identity, context.RhinoDocument.IsReadOnly);
+            context = context with
+            {
+                InUndoGroup = _undoGroups.PrepareCommand(context, commandType, command.ReadOnly),
+                ScriptDefinition = target.GrasshopperDocumentId.HasValue ? context.GrasshopperDocument : null,
+            };
             HashSet<Guid>? before = null;
             if (!command.ReadOnly && (includeDelta || includeHealth))
             {

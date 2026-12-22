@@ -55,6 +55,8 @@ RESPONSE_SCHEMA_MAP: Mapping[str, str] = MappingProxyType(
         "delete_layer": "delete_result.json",
         "get_or_set_current_layer": "layer_info.json",
         "execute_rhinoscript_python_code": "execute_script_result.json",
+        "execute_rhinocommon_csharp_code": "execute_script_result.json",
+        "run_command": "execute_script_result.json",
         "capture_viewport": "capture_viewport_result.json",
         "describe_capabilities": "capabilities.json",
         "boolean_union": "boolean_result.json",
@@ -66,7 +68,6 @@ RESPONSE_SCHEMA_MAP: Mapping[str, str] = MappingProxyType(
 NO_RESULT_SCHEMA_COMMANDS = frozenset(
     {
         "create_objects",
-        "execute_rhinocommon_csharp_code",
         "extrude_curve",
         "get_commands",
         "get_selected_objects_info",
@@ -104,7 +105,6 @@ NO_RESULT_SCHEMA_COMMANDS = frozenset(
         "pipe",
         "project_curve",
         "redo",
-        "run_command",
         "split_curve",
         "sweep1",
         "undo",

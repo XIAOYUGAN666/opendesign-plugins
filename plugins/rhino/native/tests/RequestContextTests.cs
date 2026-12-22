@@ -8,6 +8,24 @@ namespace RhinoMcpBridge.Tests;
 public sealed class RequestContextTests
 {
     [Fact]
+    public void Program_writes_to_read_only_documents_are_rejected_before_execution()
+    {
+        using var native = NativeTestAssembly.Load();
+        var type = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.BridgeCommandTarget");
+        var target = Activator.CreateInstance(type, "instance-a", 14u, null);
+        var validate = type.GetMethod("Validate", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        foreach (var command in new[] { "execute_rhinoscript_python_code", "execute_rhinocommon_csharp_code", "run_command", "update_object_attributes", "gh_apply_outputs" })
+        {
+            var rejected = Assert.Throws<TargetInvocationException>(() =>
+                validate.Invoke(target, [14u, null, command, false, "instance-a", true]));
+            Assert.Equal("documentReadOnly", BridgeTestSupport.Property(rejected.InnerException!, "Category"));
+            validate.Invoke(target, [14u, null, command, false, "instance-a", false]);
+        }
+        validate.Invoke(target, [14u, null, "get_objects", true, "instance-a", true]);
+        validate.Invoke(target, [14u, null, "save_rhino_document", false, "instance-a", true]);
+    }
+
+    [Fact]
     public void Target_rejects_changed_Rhino_and_Grasshopper_documents_before_dispatch()
     {
         using var native = NativeTestAssembly.Load();
@@ -16,12 +34,12 @@ public sealed class RequestContextTests
         var target = Activator.CreateInstance(type, "instance-a", 14u, definition);
         var validate = type.GetMethod("Validate", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var wrongRhino = Assert.Throws<TargetInvocationException>(() =>
-            validate.Invoke(target, [15u, definition, "gh_mutate_graph", false, "instance-a"]));
+            validate.Invoke(target, [15u, definition, "gh_mutate_graph", false, "instance-a", false]));
         Assert.Equal("rhinoDocumentChanged", BridgeTestSupport.Property(wrongRhino.InnerException!, "Category"));
         var wrongDefinition = Assert.Throws<TargetInvocationException>(() =>
-            validate.Invoke(target, [14u, Guid.NewGuid(), "gh_mutate_graph", false, "instance-a"]));
+            validate.Invoke(target, [14u, Guid.NewGuid(), "gh_mutate_graph", false, "instance-a", false]));
         Assert.Equal("grasshopperDocumentChanged", BridgeTestSupport.Property(wrongDefinition.InnerException!, "Category"));
-        validate.Invoke(target, [14u, definition, "gh_mutate_graph", false, "instance-a"]);
+        validate.Invoke(target, [14u, definition, "gh_mutate_graph", false, "instance-a", false]);
     }
 
     [Fact]

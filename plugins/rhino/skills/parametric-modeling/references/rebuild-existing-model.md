@@ -1,6 +1,6 @@
 # Rebuild an Existing Model
 
-Read [classification](building-classification.md) for inventory and disposition. For organization alone, use the survey and register, then stop after the requested native edits and readback. For a completed standard model validate and reuse existing identities. Do not force normalization again. For reconstruction recover the rule behind the geometry.
+Use [classification](building-classification.md) for decisions and the [workflow](classification-workflow.md) for inventory, trial edits, readback and resumption. Finish the supported Rhino organization before depending on a complete GH generator. Reuse verified identities from a standard model. Reconstruct design rules only where the request needs them.
 
 1. Bind the authorized source and record unit system, origin, tolerance, layers and object attributes. Inspect nested instances, independent solids, surfaces, curves and annotations. Resolve instance transforms and record source object identities. Use the current original and authorized project details as evidence.
 2. Map architectural intent to physical components. Classify by function, section, shape, position, connections and construction details. One source object may contain several physical components, and several source objects may represent one physical component. Record the evidence for each grouping and each separation.
@@ -20,7 +20,7 @@ Bind the Rhino target obtained from get_context. List candidates with get_object
 
 Inspect all returned loops. A closed loop provides area and centroid. An open loop, several loops or a cavity requires interpretation before assigning a profile. Recheck at other stations as needed. Use observed construction and connection evidence to infer physical members.
 
-If the task needs section curves or oriented width and depth, write an admitted read-only RhinoCommon snippet for the current selection. In this example worldBrep has already been transformed from its instance and localPlane carries the intended width and depth axes. The code handles one successful section with a single closed planar loop. Report other results for project-specific handling.
+For section curves or oriented width and depth an authorized writer can use RhinoCommon on the verified working copy. The calculation below only measures geometry. The scripting tool can modify the document. Here worldBrep already includes its instance transform and localPlane carries the intended width and depth axes. The code handles one successful section with a single closed planar loop. Report other results for project-specific handling.
 
     bool cut = Rhino.Geometry.Intersect.Intersection.BrepPlane(
         worldBrep, localPlane, tolerance, out Curve[] curves, out _);

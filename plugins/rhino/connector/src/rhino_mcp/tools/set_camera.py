@@ -1,7 +1,6 @@
 from typing import Any, Dict, List, Literal, Optional
 
 from mcp.server.mcpserver import Context
-from mcp.types import ToolAnnotations
 
 from rhino_mcp.server import get_rhino_connection
 from rhino_mcp.tools._params import given

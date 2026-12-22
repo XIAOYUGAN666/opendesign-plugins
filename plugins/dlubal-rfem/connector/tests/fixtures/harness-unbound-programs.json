@@ -1,0 +1,17 @@
+{
+  "package": "dlubal-rfem",
+  "server": "rfem",
+  "probes": [
+    {
+      "tool": "run_rfem_script",
+      "roles": ["rfem-analyst", "rfem-optimizer"],
+      "args": {
+        "code": "print(42)",
+        "execution_id": "aff1bac1-8274-41df-b30a-52a7958e6898"
+      },
+      "error": "softwarePreparationRequired",
+      "preparedError": "credentialMissing",
+      "phase": "not_dispatched"
+    }
+  ]
+}

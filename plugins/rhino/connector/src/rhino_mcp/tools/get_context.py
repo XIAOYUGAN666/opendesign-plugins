@@ -10,6 +10,8 @@ def get_context(ctx: Context) -> Dict[str, Any]:
     Get a bounded snapshot of where you stand in Rhino. Call this first.
 
     Returns, for the active document and active viewport only:
+    - rhino_document_id, is_read_only and is_modified. Recheck after a save or switch.
+      Bind the verified working identity in rhino_target for later operations.
     - document_name (null when untitled) and document_path (withheld)
     - units, absolute_tolerance, angle_tolerance (degrees)
     - current_layer (full path) and layer_count

@@ -130,7 +130,7 @@ def get_rhinoscript_docs(
     """
     Get comprehensive RhinoScript documentation for a topic.
 
-    This is the PRIMARY tool to use before writing any RhinoScript Python code.
+    Consult this tool for unfamiliar RhinoScript Python functions.
     It searches for relevant functions and returns complete documentation including
     signatures, parameters, return values, and examples.
 
@@ -142,8 +142,7 @@ def get_rhinoscript_docs(
     Returns:
     - Comprehensive documentation for the most relevant functions
 
-    CRITICAL: You MUST call this tool before using execute_rhinoscript_python_code.
-    Using functions without checking their documentation leads to syntax errors.
+    Confirm the signatures and return types of the functions you plan to use.
 
     Example usage:
     1. User asks: "Create a loft surface between two curves"

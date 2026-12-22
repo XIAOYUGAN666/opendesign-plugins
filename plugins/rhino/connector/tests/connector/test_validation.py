@@ -23,6 +23,21 @@ from rhino_mcp.validation import (
 GUID = "12345678-1234-1234-1234-123456789012"
 
 
+def test_working_copy_context_reports_read_only_and_unsaved_state_without_a_path():
+    context = {
+        "rhino_document_id": 1, "document_name": "fixture.3dm", "document_path": None,
+        "is_read_only": True, "is_modified": False,
+        "units": "Millimeters", "absolute_tolerance": 0.01, "angle_tolerance": 1,
+        "current_layer": "Default", "layer_count": 1, "object_count": 0, "objects_by_type": {},
+        "selection_count": 0, "selected_ids": [], "scene_bounding_box": None, "grasshopper_definition_count": 0,
+        "viewport": {"name": "Top", "projection": "parallel", "display_mode": "Wireframe",
+                     "camera_location": [0, 0, 5], "camera_target": [0, 0, 0]},
+    }
+    assert validate_response("get_context", context)
+    with pytest.raises(jsonschema.ValidationError):
+        validate_response("get_context", {**context, "is_modified": "false"})
+
+
 class TestCrossFileRefResolution:
     """$refs into common/definitions.json must resolve and be enforced."""
 
@@ -162,8 +177,8 @@ class TestContractRootAndInventory:
         inventory = validate_contract_inventory(CONTRACTS_DIR)
 
         assert inventory.command_count == 77
-        assert inventory.response_schema_count == 34
-        assert inventory.no_result_schema_count == 43
+        assert inventory.response_schema_count == 36
+        assert inventory.no_result_schema_count == 41
 
     def test_no_result_schema_is_an_explicit_valid_response_disposition(self):
         assert validate_response(

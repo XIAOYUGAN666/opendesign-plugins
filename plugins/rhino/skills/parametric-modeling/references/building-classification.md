@@ -2,6 +2,8 @@
 
 Use one system across new, imported and rebuilt work. The deliverable is a building that people can isolate, measure and edit. Start with the current target and a read-only survey. In an organization-only task leave original geometry, placement and unrelated appearance intact.
 
+For an existing building use the [classification workflow](classification-workflow.md) to test and complete the supported scope. Continue proven groups when another group lacks evidence. Missing generation rules or analytical axes affect only work that depends on them.
+
 ## Identify before acting
 
 1. Include visible, hidden, locked and parent-layer objects, instance and definition identities, nested world transforms, curves, annotations, openings, booleans and imported fragments. Compare solids, faces and meshes in the correct units. Count actual occurrences separately from definitions and previews. A selection or visible summary cannot prove completeness.

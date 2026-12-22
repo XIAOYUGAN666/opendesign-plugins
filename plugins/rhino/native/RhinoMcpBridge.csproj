@@ -4,10 +4,10 @@
     <LangVersion>12.0</LangVersion>
     <AssemblyName>RhinoMcpBridge</AssemblyName>
     <RootNamespace>RhinoMcpBridge</RootNamespace>
-    <Version>0.1.47</Version>
-    <AssemblyVersion>0.1.47.0</AssemblyVersion>
-    <FileVersion>0.1.47.0</FileVersion>
-    <InformationalVersion>0.1.47</InformationalVersion>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <InformationalVersion>0.2.0</InformationalVersion>
     <Platforms>AnyCPU;x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <EnableDynamicLoading>true</EnableDynamicLoading>
@@ -28,7 +28,7 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
     <PackageReference Include="RhinoCommon" Version="$(RhinoCommonVersion)" ExcludeAssets="runtime" />
     <PackageReference Include="Grasshopper" Version="$(RhinoCommonVersion)" ExcludeAssets="runtime" />
-    <PackageReference Include="System.Text.Json" Version="10.0.12" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="4.8.0" />
     <PackageReference Include="System.Drawing.Common" Version="8.0.0" />

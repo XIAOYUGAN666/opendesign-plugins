@@ -26,17 +26,18 @@ public sealed class ControlPipeClientTests
         using var native = NativeTestAssembly.Load();
         var registration = BridgeTestSupport.CreateRegistration(native);
         var clientType = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.ControlPipeClient");
+        var pipeName = "rhino-bridge-test-" + Guid.NewGuid().ToString("N");
         var client = Activator.CreateInstance(
             clientType,
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
             binder: null,
-            args: null,
+            args: [pipeName],
             culture: null
         );
         Assert.NotNull(client);
 
         using var server = new NamedPipeServerStream(
-            "rhino-mcp-control-v1",
+            pipeName,
             PipeDirection.InOut,
             1,
             PipeTransmissionMode.Byte,

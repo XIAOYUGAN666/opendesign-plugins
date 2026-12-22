@@ -11,12 +11,26 @@ from ctypes import wintypes
 from pathlib import Path
 from threading import Lock
 from time import monotonic, sleep
+from typing import TYPE_CHECKING, Literal, cast
 
 from rhino_mcp.bridge import BridgeBusy, BridgeClient, BridgeConfig, BridgeRejected, BridgeUnavailable, engineering_target
 from rhino_mcp.build_identity import CONNECTOR_BUILD_ID
 from rhino_mcp.instances import Target, release_version, resolve_target
 from rhino_mcp.setup import installed_rhino
 from rhino_mcp.validation import CONTRACTS_DIR
+
+if TYPE_CHECKING:
+    import pywintypes
+    from rhino_mcp.server import RhinoConnection
+
+ValidationMode = Literal["off", "warn", "strict"]
+
+
+def _owned_process(pid: int) -> "pywintypes.HANDLEType":
+    import win32api
+
+    # pywin32 312 returns an owning PyHANDLE here. Its stub declares an int.
+    return cast("pywintypes.HANDLEType", win32api.OpenProcess(0x1000, False, pid))
 
 
 def _process_image(process) -> Path:
@@ -71,10 +85,9 @@ def _release_bridge(pipe, handle, generation):
 
 
 @contextmanager
-def await_bridge(target: Target, *, timeout: float = 15, validation: str = "strict"):
+def await_bridge(target: Target, *, timeout: float = 15, validation: ValidationMode = "strict"):
     import pywintypes
     import win32api
-    import win32file
     import win32pipe
     import win32security
 
@@ -111,11 +124,11 @@ def await_bridge(target: Target, *, timeout: float = 15, validation: str = "stri
                 if error.winerror != 536 or monotonic() >= deadline:
                     raise BridgeUnavailable("Start Rhino and load the Bridge before calling a Rhino tool.") from error
                 sleep(0.05)
-        win32pipe.SetNamedPipeHandleState(handle, win32pipe.PIPE_WAIT, None, None)
-        peer = win32pipe.GetNamedPipeClientProcessId(handle)
+        win32pipe.SetNamedPipeHandleState(int(handle), win32pipe.PIPE_WAIT, None, None)
+        peer = win32pipe.GetNamedPipeClientProcessId(int(handle))
         if peer != pid:
             raise ValueError("rhinoBridgeUnexpectedProcess")
-        process = win32api.OpenProcess(0x1000, False, peer)
+        process = _owned_process(peer)
         try:
             image = _process_image(process)
         finally:
@@ -129,8 +142,9 @@ def await_bridge(target: Target, *, timeout: float = 15, validation: str = "stri
         import os
 
         current = win32api.GetCurrentProcess()
-        duplicate = win32api.DuplicateHandle(current, handle, current, 0, False, 2)
-        fd = msvcrt.open_osfhandle(duplicate.Detach(), os.O_BINARY | os.O_RDWR)
+        duplicate = cast("pywintypes.HANDLEType",
+                         win32api.DuplicateHandle(current, int(handle), current, 0, False, 2))
+        fd = msvcrt.open_osfhandle(int(duplicate.Detach()), os.O_BINARY | os.O_RDWR)
         with os.fdopen(fd, "r+b", buffering=0) as pipe:
             registration = _frame(pipe)
             contract = "sha256:" + hashlib.sha256((CONTRACTS_DIR / "protocol.json").read_bytes()).hexdigest()
@@ -168,17 +182,17 @@ def await_bridge(target: Target, *, timeout: float = 15, validation: str = "stri
                     except (OSError, ValueError, pywintypes.error):
                         logging.getLogger(__name__).debug("Rhino Bridge lease release was not confirmed.")
     finally:
-        win32file.CloseHandle(handle)
+        handle.Close()
 
 
 class StdioBridgeSlot:
     """Keep a connection to each selected Rhino for the connector's lifetime."""
 
-    def __init__(self, timeout: float = 15, validation: str = "warn"):
+    def __init__(self, timeout: float = 15, validation: ValidationMode = "warn"):
         self._timeout = timeout
         self._validation = validation
         self._lock = Lock()
-        self._connections = {}
+        self._connections: dict[str, tuple[ExitStack, "RhinoConnection"]] = {}
 
     def send_command(self, command_type, params=None):
         import pywintypes
@@ -193,19 +207,22 @@ class StdioBridgeSlot:
             try:
                 if instance_id not in self._connections:
                     with ExitStack() as lease:
-                        bridge = lease.enter_context(await_bridge(
-                            resolve_target(instance_id), timeout=self._timeout, validation=self._validation,
-                        ))
+                        try:
+                            bridge = lease.enter_context(await_bridge(
+                                resolve_target(instance_id), timeout=self._timeout, validation=self._validation,
+                            ))
+                        except ValueError as error:
+                            raise BridgeRejected("The Bridge handshake could not be verified.") from error
+                        except (OSError, pywintypes.error) as error:
+                            if getattr(error, "winerror", None) in (5, 231):
+                                raise BridgeBusy("Rhino Bridge is serving another command.") from error
+                            raise BridgeUnavailable("Rhino Bridge could not establish a connection.") from error
                         connection = RhinoConnection(bridge)
                         self._connections[instance_id] = (lease.pop_all(), connection)
                 return self._connections[instance_id][1].send_command(command_type, params)
             except (BridgeUnavailable, BridgeRejected):
                 if pair := self._connections.pop(instance_id, None):
                     pair[0].close()
-                raise
-            except pywintypes.error as error:
-                if error.winerror in (5, 231):
-                    raise BridgeBusy("Rhino Bridge is serving another command.") from error
                 raise
 
     def close(self):

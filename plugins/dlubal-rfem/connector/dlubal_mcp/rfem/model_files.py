@@ -100,7 +100,10 @@ def register_file_tools(mcp, session, manager):
                     ) from None
 
         key = fingerprint(json.dumps(["project", str(target), action, results]), guid)
-        return execution_response(manager.submit(execution_id, context_id, key, work))
+        tool = "open_rfem_model" if action == "open" else "save_rfem_model"
+        return execution_response(
+            manager.submit(execution_id, context_id, key, work, details={"tool": tool})
+        )
 
     @mcp.tool(
         description="Open a closed /workspace/ .rf6 file. Verify contents and results separately."

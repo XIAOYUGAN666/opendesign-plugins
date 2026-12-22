@@ -37,14 +37,17 @@ _PRODUCT_MODULES = {
 }
 
 
-def _register_product(mcp: FastMCP, registry: ProductRegistry, name: str) -> None:
+def _register_product(
+    mcp: FastMCP, registry: ProductRegistry, name: str, cfg=None
+) -> None:
     """Register one product's tools and state. Skipped when its API is absent."""
     import importlib
 
     package, config_class, session_class, label = _PRODUCT_MODULES[name]
     try:
         tools = importlib.import_module(f"{package}.tools")
-        cfg = getattr(importlib.import_module(f"{package}.config"), config_class)()
+        if cfg is None:
+            cfg = getattr(importlib.import_module(f"{package}.config"), config_class)()
         session_type = getattr(
             importlib.import_module(f"{package}.session"), session_class
         )
@@ -65,7 +68,9 @@ def _register_product(mcp: FastMCP, registry: ProductRegistry, name: str) -> Non
     logger.info("%s tools registered.", label)
 
 
-def _build_mcp(settings: DlubalMCPSettings, registry: ProductRegistry) -> FastMCP:
+def _build_mcp(
+    settings: DlubalMCPSettings, registry: ProductRegistry, *, configs=None
+) -> FastMCP:
     """Instantiate FastMCP and register tools for the enabled products. Mutates registry.
 
     DLUBAL_MCP_PRODUCTS limits the products (default: all). A process then serves
@@ -77,7 +82,7 @@ def _build_mcp(settings: DlubalMCPSettings, registry: ProductRegistry) -> FastMC
     mcp = FastMCP("dlubal-mcp")
     for name in _PRODUCT_MODULES:
         if name in enabled:
-            _register_product(mcp, registry, name)
+            _register_product(mcp, registry, name, (configs or {}).get(name))
         else:
             registry.register_disabled(name)
             logger.info(
@@ -138,7 +143,7 @@ def _warm_product_imports() -> None:
             logger.debug("Import warm-up skipped: %s", module, exc_info=True)
 
 
-def build_stdio_mcp(settings: DlubalMCPSettings) -> FastMCP:
+def build_stdio_mcp(settings: DlubalMCPSettings, *, configs=None) -> FastMCP:
     """Build the FastMCP server for the stdio transport.
 
     Deliberately the whole of the stdio path's server construction: it shares
@@ -162,7 +167,7 @@ def build_stdio_mcp(settings: DlubalMCPSettings) -> FastMCP:
     if not any(name.upper() == "DLUBAL_MCP_ALLOW_SCRIPTS" for name in os.environ):
         settings.allow_scripts = True
     registry = ProductRegistry(OperationControl())
-    mcp = _build_mcp(settings, registry)
+    mcp = _build_mcp(settings, registry, configs=configs)
     _warm_product_imports()
     return mcp
 

@@ -20,12 +20,16 @@ def canonical_guid(value):
 
 
 @contextmanager
-def bound_connection(session, common, guid, record, report=None):
+def bound_connection(
+    session, common, guid, record, report=None, *, managed_script=False
+):
     """Distinguish pre-write connection failures from uncertain model mutations."""
     bound = None
     try:
         with session.connection() as app:
-            bound = BoundApplication(app, common, guid, record, report)
+            bound = BoundApplication(
+                app, common, guid, record, report, managed_script=managed_script
+            )
             try:
                 yield bound
             finally:
@@ -43,7 +47,7 @@ def bound_connection(session, common, guid, record, report=None):
 
 
 class BoundApplication:
-    def __init__(self, app, common, guid, record, report=None):
+    def __init__(self, app, common, guid, record, report=None, *, managed_script=False):
         self._app = app
         self._common = common
         self._guid = canonical_guid(guid) if guid else None
@@ -53,6 +57,7 @@ class BoundApplication:
         self._record = record
         self._reporter = report
         self._section_lines = 0  # the cross-section guard's output budget
+        self._managed_script = managed_script
 
     def _report(self, text):
         """Send guard findings to the script output, where the caller reads them."""
@@ -101,6 +106,11 @@ class BoundApplication:
             # exact GUID and therefore fail if it closes, never falling back.
             # Return a fresh protobuf so caller mutation cannot retarget us.
             return self._common.ModelId(guid=self._wire_guid)
+        if self._managed_script and not self._guid:
+            raise RuntimeError(
+                "Pass model_guid or reuse a bound context_id before accessing a model. "
+                "Use get_model_list to discover models or create an authorized new model."
+            )
         models = self._app.get_model_list().model_info
         if not self._guid:
             try:
@@ -139,6 +149,11 @@ class BoundApplication:
             if name == "get_active_model":
                 return self._model()
             if name in {"create_model", "open_model"}:
+                if self._managed_script and self._guid:
+                    raise RuntimeError(
+                        "Cannot switch models during a bound script. Use a separate "
+                        "authorized operation and a new context_id."
+                    )
                 # Explicit script operations may select a new model. Persist it
                 # immediately, including when a later line in this script fails.
                 with self._mutation():
@@ -193,7 +208,16 @@ class BoundApplication:
                 )
             if not name.startswith("get_") and name != "has_results":
                 with self._mutation():
-                    return method(*bound.args, **bound.kwargs)
+                    result = method(*bound.args, **bound.kwargs)
+                    if (
+                        self._managed_script
+                        and getattr(result, "succeeded", None) is False
+                    ):
+                        message = (
+                            getattr(result, "message", "") or "operation unsuccessful"
+                        )
+                        raise RuntimeError(f"RFEM {name} failed. {message}")
+                    return result
             return method(*bound.args, **bound.kwargs)
 
         def call(*args, **kwargs):

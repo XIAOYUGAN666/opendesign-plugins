@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rhino-mcp-connector"
-version = "0.1.47"
+version = "0.2.0"
 description = "Managed MCP connector for Rhino 8"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -26,6 +26,7 @@ test = [
     "pytest-asyncio>=1,<2",
     "ruff>=0.12,<1",
     "types-jsonschema>=4.26,<4.27",
+    "types-pywin32>=312,<313 ; sys_platform == 'win32'",
 ]
 
 [tool.setuptools]

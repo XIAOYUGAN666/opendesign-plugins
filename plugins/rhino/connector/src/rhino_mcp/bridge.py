@@ -49,12 +49,22 @@ class EngineeringTarget(BaseModel):
     rhino_document_id: int | None = Field(default=None, strict=True, gt=0, le=4294967295)
     gh_document_id: UUID | None = None
 
+    def document_keys(self) -> set[tuple[str, int | UUID]]:
+        return {
+            (self.instance_id, document)
+            for document in (self.rhino_document_id, self.gh_document_id)
+            if document is not None
+        }
+
 
 engineering_target: ContextVar[EngineeringTarget | None] = ContextVar("engineering_target", default=None)
 
 _SAFE_ENVELOPE_FIELDS = frozenset({"include_delta", "include_health"})
 _RESULT_METADATA_FIELDS = frozenset({"_delta", "_health", "_undo_group"})
-_WINDOWS_PATH = re.compile(r"\b[A-Za-z]:\\[^\s\"'<>|]*")
+_WINDOWS_PATH = re.compile(r"(?<!\w)(?:[A-Za-z]:[\\/]|\\\\)[^\r\n\"'<>|]*")
+_SECRET = re.compile(
+    r"(?i)\b(?:bearer\s+|(?:api[_-]?key|access[_-]?token|password|secret)\s*[:=]\s*)[^\s,;]+"
+)
 
 
 class BridgeError(RuntimeError):
@@ -265,14 +275,17 @@ def _encode_json_frame(value: Mapping[str, Any]) -> bytes:
     return encode_frame(payload)
 
 
+def _safe_output(value: str, token: str) -> str:
+    if token:
+        value = value.replace(token, "[redacted]")
+    return _SECRET.sub("[redacted]", _WINDOWS_PATH.sub("[local path]", value))
+
+
 def _safe_rhino_message(value: Any, token: str) -> str:
     if not isinstance(value, str):
         return "Rhino command failed."
     message = " ".join("".join(ch for ch in value if ch >= " " or ch == "\t").split())
-    if token:
-        message = message.replace(token, "[redacted]")
-    message = _WINDOWS_PATH.sub("[local path]", message)
-    message = message[:512].strip()
+    message = _safe_output(message, token)[:512].strip()
     return message or "Rhino command failed."
 
 
@@ -301,6 +314,7 @@ class BridgeClient:
         self._status_lock = threading.Lock()
         self._in_flight = 0
         self._result_unknown = False
+        self._unsettled_documents: set[tuple[str, int | UUID]] = set()
         self._inventory = validate_contract_inventory(config.contract_root)
 
     @property
@@ -402,6 +416,7 @@ class BridgeClient:
         params: Mapping[str, Any] | None = None,
         *,
         envelope_fields: Mapping[str, Any] | None = None,
+        read_only: bool = False,
     ) -> Any:
         """Validate, send once, and return the matching response without replay."""
         command_params = dict(params or {})
@@ -435,7 +450,7 @@ class BridgeClient:
         request_id = uuid.uuid4().hex if self._recover_timeouts else None
         if request_id is not None:
             command["request_id"] = request_id
-        elif (target := engineering_target.get()) is not None:
+        if (target := engineering_target.get()) is not None:
             command["target"] = target.model_dump(mode="json", exclude_none=True)
         if envelope_fields:
             if not set(envelope_fields).issubset(_SAFE_ENVELOPE_FIELDS) or any(
@@ -446,6 +461,7 @@ class BridgeClient:
                 )
             command.update(envelope_fields)
         frame = _encode_json_frame(command)
+        documents = target.document_keys() if target is not None else set()
 
         with self._lock:
             with self._status_lock:
@@ -453,24 +469,37 @@ class BridgeClient:
                     raise BridgeResultUnknown(
                         "A previous Rhino result remains unknown; further dispatch is blocked."
                     )
+                if not read_only and self._unsettled_documents and (
+                    not documents or not self._unsettled_documents.isdisjoint(documents)
+                ):
+                    raise BridgeResultUnknown("A previous edit to this document remains unknown. Read back before resuming.")
                 self._in_flight = 1
             try:
                 return self._dispatch_locked(command_type, frame, request_id)
             except BridgeResultUnknown:
                 with self._status_lock:
-                    self._result_unknown = not self._recover_timeouts
+                    if self._recover_timeouts and documents:
+                        if not read_only:
+                            self._unsettled_documents.update(documents)
+                    else:
+                        self._result_unknown = True
                 self._drop_socket_locked()
                 raise
             finally:
                 with self._status_lock:
                     self._in_flight = 0
 
+    @property
+    def blocks_all_dispatch(self) -> bool:
+        with self._status_lock:
+            return self._result_unknown
+
     def lifecycle_snapshot(self) -> tuple[Literal["idle", "running", "unknown"], int]:
         """Project the same transport owner's unsettled dispatch state."""
         with self._status_lock:
             state: Literal["idle", "running", "unknown"] = (
                 "unknown"
-                if self._result_unknown
+                if self._result_unknown or self._unsettled_documents
                 else "running"
                 if self._in_flight
                 else "idle"
@@ -537,6 +566,15 @@ class BridgeClient:
 
     def _decode_result_locked(self, command_type: str, response: dict[str, Any]) -> Any:
         result = normalize_negative_zero(self._parse_command_response(response))
+        if RESPONSE_SCHEMA_MAP.get(command_type) == "execute_script_result.json":
+            if not isinstance(result, dict) or not isinstance(result.get("success"), bool):
+                raise BridgeResultUnknown("Unconfirmed execution. Do not repeat this operation.")
+            if "category" in result and (result["category"] == "completed") != result["success"]:
+                raise BridgeResultUnknown("Conflicting execution status. Do not repeat this operation.")
+            if "message" in result:
+                result["message"] = _safe_rhino_message(result["message"], self._config.token)
+            if isinstance(result.get("output"), str):
+                result["output"] = _safe_output(result["output"], self._config.token)
         validation_result = result
         if isinstance(result, dict) and any(
             key in result for key in _RESULT_METADATA_FIELDS
@@ -569,6 +607,7 @@ class BridgeClient:
             category = response.get("category")
             if (set(response) - {"status", "message", "category"}
                     or not isinstance(response.get("message"), str)
+                    or category == "completed"
                     or ("category" in response and not isinstance(category, str))):
                 self._drop_socket_locked()
                 raise BridgeResultUnknown(

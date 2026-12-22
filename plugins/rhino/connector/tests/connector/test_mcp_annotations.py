@@ -23,7 +23,25 @@ MANAGEMENT_TOOLS = {
 }
 
 
+GH_EVALUATION_TOOLS = {
+    "gh_open_document",
+    "gh_build_graph",
+    "gh_mutate_graph",
+    "gh_clear_graph",
+    "gh_add_component",
+    "gh_update_component",
+    "gh_delete_component",
+    "gh_layout_components",
+    "gh_connect_components",
+    "gh_disconnect_components",
+    "gh_set_parameter_value",
+    "gh_run_solution",
+    "gh_expire_solution",
+    "gh_capture_preview",
+    "gh_clear_canvas",
+}
 HIGH_RISK_TOOLS = {
+    *GH_EVALUATION_TOOLS,
     "run_command",
     "execute_rhinoscript_python_code",
     "execute_rhinocommon_csharp_code",
@@ -64,6 +82,7 @@ READ_ONLY_TOOLS = {
     "section_profile",
 }
 DESTRUCTIVE_TOOLS = {
+    *GH_EVALUATION_TOOLS,
     "boolean_difference",
     "boolean_intersection",
     "boolean_union",
@@ -71,10 +90,6 @@ DESTRUCTIVE_TOOLS = {
     "delete_object",
     "execute_rhinocommon_csharp_code",
     "execute_rhinoscript_python_code",
-    "gh_clear_canvas",
-    "gh_clear_graph",
-    "gh_delete_component",
-    "gh_mutate_graph",
     "redo",
     "run_command",
     "stop_rhino_bridge",

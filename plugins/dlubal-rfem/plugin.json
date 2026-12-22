@@ -1,45 +1,198 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dlubal-rfem",
-  "version": "0.2.10",
+  "version": "0.3.0",
   "description": "Local RFEM 6 structural modeling, calculation and results tools.",
   "author": {
     "name": "OpenDesign team"
   },
   "extensions": {
     "ai.opendesign.desktop": {
-      "fileOperations": {
+      "toolCapabilities": {
         "schemaVersion": 1,
-        "operations": [
+        "timeouts": {
+          "rfem": {
+            "startupSeconds": 60
+          }
+        },
+        "tools": [
           {
             "server": "rfem",
             "tool": "open_rfem_model",
-            "parameter": "file_path",
-            "suffixes": [
-              ".rf6"
+            "files": [
+              {
+                "parameter": "file_path",
+                "access": "read",
+                "suffixes": [
+                  ".rf6"
+                ],
+                "document": true
+              }
             ],
-            "actions": [
-              "open"
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            },
+            "resultTargets": [
+              "model_guid"
             ]
           },
           {
             "server": "rfem",
             "tool": "save_rfem_model",
-            "parameter": "file_path",
-            "suffixes": [
-              ".rf6"
+            "files": [
+              {
+                "parameter": "file_path",
+                "access": "write",
+                "suffixes": [
+                  ".rf6"
+                ],
+                "document": true
+              }
             ],
-            "actions": [
-              "create",
-              "update",
-              "save_as"
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            },
+            "targets": [
+              "model_guid"
+            ],
+            "resultTargets": [
+              "model_guid"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "run_rfem_script",
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            },
+            "targets": [
+              "model_guid"
+            ],
+            "program": {
+              "parameter": "code",
+              "language": "Python SDK"
+            },
+            "related": [
+              "inspect_rfem_api",
+              "read_rfem_objects",
+              "read_rfem_results"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "write_rfem_model",
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            }
+          },
+          {
+            "server": "rfem",
+            "tool": "edit_rfem_objects",
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            },
+            "targets": [
+              "model_guid"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "calculate_rfem_model",
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            },
+            "targets": [
+              "model_guid"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "read_rfem_objects",
+            "targets": [
+              "model_guid"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "read_rfem_results",
+            "targets": [
+              "model_guid"
+            ]
+          },
+          {
+            "server": "rfem",
+            "tool": "get_rfem_execution",
+            "receipt": {
+              "idParameter": "execution_id",
+              "idField": "execution_id",
+              "busyIdField": "active_execution_id",
+              "stateField": "state",
+              "queryTool": "get_rfem_execution",
+              "phases": {
+                "failed": "execution",
+                "rejected": "not_dispatched"
+              }
+            },
+            "resultTargets": [
+              "model_guid"
             ]
           }
         ]
       },
       "agents": {
         "schemaVersion": 1,
-        "files": ["agents/rfem-analyst.md", "agents/rfem-optimizer.md"]
+        "files": [
+          "agents/rfem-analyst.md",
+          "agents/rfem-optimizer.md"
+        ]
       },
       "setup": {
         "command": "runtime/python/python.exe",

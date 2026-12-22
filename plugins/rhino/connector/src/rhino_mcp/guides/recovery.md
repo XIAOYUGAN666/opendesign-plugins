@@ -5,6 +5,13 @@ known object IDs and current geometry before retrying a mutation. An interrupted
 response does not prove that Rhino did not execute the operation. Blind repetition
 can create duplicates or transform an object twice.
 
+For compilationError, correct the indicated source location. For runtimeError
+or cancellation, compare the working document and affected object or component
+IDs with their prior state. Keep completed changes and address only the gap.
+For resultUnknown, wait for a recovered receipt or reconcile by independent
+readback. The connector holds further writes to affected identities. Never
+restart or switch targets to replay a write with an uncertain outcome.
+
 Distinguish invalid inputs, unsupported operations, transport failures, incorrect
 modeling choices and suspected tool defects. Read tool errors and compare the saved
 or live geometry with the request. Keep failed artifacts or diagnostic screenshots

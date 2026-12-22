@@ -30,7 +30,7 @@ Infer technical details from the model. Ask only if unresolved priorities, permi
 
 These are examples. Choose the [method](references/selection.md) that best fits the objective, variable domain, constraints, response behavior and available evaluations. Use [native optimization](references/native.md) when it can express and return the required result. Otherwise consider [external search](references/search.md) with RFEM as evaluator. Use a combination where it adds value. Explain the choice briefly and adapt it when evidence changes.
 
-**Who runs it?** Check native controls and readback before using RFEM's all-combinations, random, particle swarm or ant colony options. For custom work, use direct reasoning or an authorized implementation. If a project program is needed and the optimizer lacks project tools, the coordinator can write and run it. Exchange scoped data and verified feedback. Keep RFEM operations with the authorized trial owner. Never change the use, design basis, structural system, spending limit or publication scope without authority.
+**Who runs it?** Verify native controls and readback before choosing RFEM optimization. The optimizer can implement a custom strategy using delegated project files and execution. Use the matched SDK through `run_rfem_script` or typed operations on the authorized trial for actual structural evaluation. If a capability is missing, share the scoped problem and available evidence with the coordinator. Respect denials. Keep the working model, design basis, structural system, budget and publication scope within the user's authority.
 
 ## Execute and judge
 

@@ -223,6 +223,47 @@ def create_lock() -> dict:
     }
 
 
+RFEM_TOOLS = {
+    "health_check",
+    "get_rfem_application_info",
+    "inspect_rfem_api",
+    "open_rfem_model",
+    "save_rfem_model",
+    "write_rfem_model",
+    "read_rfem_objects",
+    "edit_rfem_objects",
+    "calculate_rfem_model",
+    "run_rfem_script",
+    "get_rfem_execution",
+    "read_rfem_results",
+}
+
+
+def verify_tool_catalog(preview: dict) -> None:
+    """Check release requirements independently of the generated MCP preview."""
+    tools = {tool["name"]: tool for tool in preview["tools"]}
+    if (
+        preview["normalizationVersion"] != 1
+        or tools.keys() != RFEM_TOOLS
+        or len(tools) != len(preview["tools"])
+    ):
+        raise ValueError("incompleteToolCatalog")
+    script = tools["run_rfem_script"]
+    inputs = script["inputSchema"]
+    hints = script.get("annotations", {})
+    if (
+        "code" not in inputs.get("required", [])
+        or inputs["properties"].get("code", {}).get("type") != "string"
+        or not {"execution_id", "model_guid", "context_id"}
+        <= inputs["properties"].keys()
+        or hints.get("readOnlyHint") is not False
+        or hints.get("destructiveHint") is not True
+        or "execution_id"
+        not in tools["get_rfem_execution"]["inputSchema"].get("required", [])
+    ):
+        raise ValueError("invalidScriptDeclaration")
+
+
 async def typed_declarations():
     from tempfile import TemporaryDirectory
 
@@ -315,8 +356,7 @@ def stage(plugin_root: Path, output: Path, cache: Path) -> Path:
     for name, declaration in declarations.items():
         (staging / name).write_bytes(canonical_json(declaration))
     preview = {"normalizationVersion": 1, "tools": asyncio.run(typed_declarations())}
-    if len(preview["tools"]) != 11:
-        raise ValueError("incompleteToolCatalog")
+    verify_tool_catalog(preview)
     (staging / "tool-preview.json").write_bytes(canonical_json(preview))
     build_id = connector_build_id(site_packages / "dlubal_mcp")
     source_root = site_packages / "dlubal_mcp"

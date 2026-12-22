@@ -60,7 +60,7 @@ def get_objects(
     try:
         rhino = get_rhino_connection(ctx)
 
-        params = {
+        params: dict[str, object] = {
             "offset": offset,
             "limit": limit,
             "include_geometry": include_geometry,

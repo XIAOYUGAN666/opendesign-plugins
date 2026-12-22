@@ -17,7 +17,8 @@ def create_layer(
     Parameters:
     - name: The name of the new layer. If omitted, Rhino automatically generates the layer name.
     - color: Optional [r, g, b] color values (0-255) for the layer
-    - parent: Optional parent reference. Use an exact full path such as "Assembly::Left"
+    - parent: Omit for a top-level layer. Empty or whitespace-only references
+      also create a top-level layer. Use an exact full path such as "Assembly::Left"
       when names repeat; a simple name is accepted only when it identifies exactly one
       nondeleted layer. Missing or ambiguous parents and duplicate sibling names return errors.
 
@@ -39,7 +40,7 @@ def create_layer(
             command_params["name"] = name
         if color is not None:
             command_params["color"] = color
-        if parent is not None:
+        if parent is not None and parent.strip():
             command_params["parent"] = parent
 
         # Create the layer

@@ -203,6 +203,26 @@ public sealed class BridgeProtocolTests
     }
 
     [Fact]
+    public async Task Recoverable_request_id_cannot_replace_the_document_target()
+    {
+        using var native = NativeTestAssembly.Load();
+        var dispatchCount = 0;
+        using var server = (IDisposable)CreateServer(native, () => Interlocked.Increment(ref dispatchCount));
+        BridgeTestSupport.Invoke(server, "Start");
+        using var client = await BridgeTestSupport.ConnectLoopbackAsync(Port(server));
+        var stream = client.GetStream();
+        await BridgeTestSupport.WriteFrameAsync(stream, BridgeTestSupport.AuthenticationJson());
+        using var auth = await ReadWithTimeoutAsync(stream);
+        Assert.Equal("authenticated", auth!.RootElement.GetProperty("type").GetString());
+        await BridgeTestSupport.WriteFrameAsync(stream,
+            $$$"""{"type":"execute_rhinoscript_python_code","params":{"code":"print(1)"},"request_id":"{{{Guid.NewGuid():N}}}"}""");
+        using var rejected = await ReadWithTimeoutAsync(stream);
+        Assert.Equal("error", rejected!.RootElement.GetProperty("status").GetString());
+        Assert.Equal("invalidParameters", rejected.RootElement.GetProperty("category").GetString());
+        Assert.Equal(0, Volatile.Read(ref dispatchCount));
+    }
+
+    [Fact]
     public async Task Timed_out_script_reply_is_available_on_a_new_socket_without_replay()
     {
         using var native = NativeTestAssembly.Load();
@@ -226,7 +246,7 @@ public sealed class BridgeProtocolTests
         using var firstAuth = await ReadWithTimeoutAsync(first.GetStream());
         Assert.Equal("authenticated", firstAuth!.RootElement.GetProperty("type").GetString());
         await BridgeTestSupport.WriteFrameAsync(first.GetStream(),
-            $$$"""{"type":"execute_rhinoscript_python_code","params":{},"request_id":"{{{id}}}"}""");
+            $$$"""{"type":"execute_rhinoscript_python_code","params":{},"request_id":"{{{id}}}","target":{"instance_id":"{{{InstanceIdentity}}}","rhino_document_id":1}}""");
         try
         {
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
@@ -249,7 +269,7 @@ public sealed class BridgeProtocolTests
 
         var next = Guid.NewGuid().ToString("N");
         await BridgeTestSupport.WriteFrameAsync(stream,
-            $$$"""{"type":"get_document_summary","params":{},"request_id":"{{{next}}}"}""");
+            $$$"""{"type":"get_document_summary","params":{},"request_id":"{{{next}}}","target":{"instance_id":"{{{InstanceIdentity}}}","rhino_document_id":1}}""");
         using var following = await ReadWithTimeoutAsync(stream);
         Assert.Equal("success", following!.RootElement.GetProperty("status").GetString());
         Assert.Equal(2, Volatile.Read(ref dispatchCount));

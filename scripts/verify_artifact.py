@@ -90,6 +90,60 @@ def portable_stdio_commands(data: bytes) -> tuple[str, ...]:
     return tuple(commands)
 
 
+def verify_tool_capabilities(entries: list, servers: dict, tools: list, *, timeouts: dict | None = None) -> None:
+    """Cross-check signed references against the artifact's declared tools."""
+    if timeouts and not timeouts.keys() <= servers.keys():
+        raise ValueError("invalidConnectorTimeout")
+    descriptors = {item["name"]: item for item in tools}
+    capabilities = {(entry["server"], entry["tool"]): entry for entry in entries}
+    seen = set()
+    for entry in entries:
+        key = (entry["server"], entry["tool"])
+        if key in seen or key[0] not in servers or key[1] not in descriptors:
+            raise ValueError("invalidToolCapability")
+        seen.add(key)
+        props = descriptors[key[1]]["inputSchema"].get("properties", {})
+        files = entry.get("files", [])
+        names = {ref["parameter"] for ref in files}
+        if len(names) != len(files) or (files and servers[key[0]].get("type") != "stdio"):
+            raise ValueError("invalidProjectReference")
+        file_fields = names.copy()
+        for ref in files:
+            if ref.get("when"):
+                if ref["when"]["parameter"] in file_fields or ref["access"] != "write":
+                    raise ValueError("invalidProjectReference")
+                names.add(ref["when"]["parameter"])
+        if program := entry.get("program"):
+            if program["parameter"] in names:
+                raise ValueError("invalidProgramParameter")
+            names.add(program["parameter"])
+        receipt = entry.get("receipt") or {}
+        if receipt.get("idParameter"):
+            names.add(receipt["idParameter"])
+        targets = list(entry.get("targets", []))
+        if entry.get("instance"):
+            targets.append(entry["instance"])
+        for path in targets:
+            head, dot, _ = path.partition(".")
+            names.add(head)
+            if dot and props.get(head, {}).get("type") in ("string", "integer", "number", "boolean"):
+                raise ValueError("invalidToolTarget")
+        mutates = entry.get("program") or any(ref["access"] == "write" for ref in files)
+        if mutates and descriptors[key[1]].get("annotations", {}).get("readOnlyHint") is True:
+            raise ValueError("contradictoryAccess")
+        linked = set(entry.get("related", []))
+        if query := receipt.get("queryTool"):
+            other = capabilities.get((key[0], query), {}).get("receipt", {})
+            if (
+                other.get("queryTool") != query or not other.get("idParameter")
+                or descriptors.get(query, {}).get("annotations", {}).get("readOnlyHint") is not True
+            ):
+                raise ValueError("invalidStatusQuery")
+            linked.add(query)
+        if not names.issubset(props) or not linked.issubset(descriptors):
+            raise ValueError("unresolvedToolCapability")
+
+
 def validate_setup_declaration(identity: dict, files: set[str]) -> None:
     extension = identity.get("extensions", {}).get("ai.opendesign.desktop", {})
     setup = extension.get("setup")
@@ -683,22 +737,13 @@ def verify_artifact(archive: Path, receipt: Path, schema_bundle: Path, *, truste
         validate(identity, read_json((schema_bundle / "agent-plugins-1.0.0.schema.json").read_bytes()))
         desktop_extension = identity.get("extensions", {}).get("ai.opendesign.desktop", {})
         if "fileOperations" in desktop_extension:
-            ops = desktop_extension["fileOperations"]
-            contract = read_json((schema_bundle / "agent-plugin-runtime.schema.json").read_bytes())
-            validate(ops, contract["fileOperations"])
-            servers = read_json((root / "mcp.json").read_bytes())["mcpServers"]
-            seen = set()
-            for op in ops["operations"]:
-                key = (op["server"], op["tool"])
-                if (key in seen or servers.get(key[0], {}).get("type") != "stdio"
-                        or ("open" in op["actions"] and op["actions"] != ["open"])
-                        or any(len(set(op[k])) != len(op[k]) for k in ("actions","suffixes"))
-                        or op["parameter"] == "action"):
-                    raise ValueError("invalidFileOperation")
-                seen.add(key)
+            raise ValueError("obsoleteFileOperations")
+        agent_contract = read_json((schema_bundle / "agent-plugin-runtime.schema.json").read_bytes())
+        for section in ("toolCapabilities", "guidance"):
+            if section in desktop_extension:
+                validate(desktop_extension[section], agent_contract[section])
         if "agents" in desktop_extension:
             agents = desktop_extension["agents"]
-            agent_contract = read_json((schema_bundle / "agent-plugin-runtime.schema.json").read_bytes())
             validate(agents, agent_contract["pluginAgents"])
             paths = agents["files"]
             if len(set(paths)) != len(paths) or any(not root.joinpath(*safe_path(path)).is_file() for path in paths):
@@ -735,6 +780,13 @@ def verify_artifact(archive: Path, receipt: Path, schema_bundle: Path, *, truste
             raise ValueError("toolCatalogDigestMismatch")
         preview_schema = read_json((root / "tool-preview.schema.json").read_bytes())
         validate(preview, preview_schema)
+        if "toolCapabilities" in desktop_extension:
+            verify_tool_capabilities(
+                desktop_extension["toolCapabilities"].get("tools", []),
+                read_json((root / "mcp.json").read_bytes())["mcpServers"],
+                preview["tools"],
+                timeouts=desktop_extension["toolCapabilities"].get("timeouts"),
+            )
         if preview_schema["properties"]["normalizationVersion"].get("const") != 1:
             raise ValueError("unsupportedPreviewNormalization")
         configuration = read_json(root.joinpath(*safe_path(identity["extensions"][NAMESPACE]["configurationSchemaPath"])).read_bytes())

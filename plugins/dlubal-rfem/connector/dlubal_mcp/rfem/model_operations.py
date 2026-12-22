@@ -88,7 +88,7 @@ def object_snapshot(obj):
     return {"fields":fields, "digest":fingerprint(json.dumps(fields,sort_keys=True),None)}
 
 
-def register_model_operations(mcp, session, manager, control=None):
+def register_model_operations(mcp, session, manager, control=None, *, managed=False):
     @mcp.tool(
         annotations={"readOnlyHint": True},
         description="Verify the live RFEM API connection and read its version. No model or Python script is required. Does not disclose license identities.",
@@ -179,9 +179,15 @@ def register_model_operations(mcp, session, manager, control=None):
                     context_id,
                     fingerprint("write_rfem_model:" + payload, None),
                     work,
+                    details={"tool": "write_rfem_model"},
                 )
             )
         except (ValueError, TypeError, ParseError) as exc:
+            if managed and isinstance(exc, ParseError):
+                return execution_response({
+                    "state": "rejected",
+                    "error": "Invalid object fields. Check field types with inspect_rfem_api.",
+                })
             return execution_response({"state": "rejected", "error": str(exc)[:1024]})
 
     @mcp.tool(
@@ -219,6 +225,7 @@ def register_model_operations(mcp, session, manager, control=None):
                     context_id,
                     fingerprint("calculate_rfem_model:v1", guid),
                     work,
+                    details={"tool": "calculate_rfem_model"},
                 )
             )
         except ValueError as exc:
@@ -238,7 +245,15 @@ def register_model_operations(mcp, session, manager, control=None):
     def edit_rfem_objects(model_guid:str,changes:Annotated[list[ObjectChange],Field(min_length=1,max_length=100)],execution_id:str,context_id:str="")->ToolResult:
         from dlubal.api import common, rfem
         guid=canonical_guid(model_guid)
-        objects=prepare_objects(changes,rfem)
+        try:
+            objects = prepare_objects(changes, rfem)
+        except (ValueError, TypeError, ParseError):
+            if not managed:
+                raise
+            return execution_response({
+                "state": "rejected",
+                "error": "Invalid object changes. Check object numbers and fields with inspect_rfem_api.",
+            })
         key=fingerprint("edit:"+json.dumps([x.model_dump() for x in changes],sort_keys=True),guid)
 
         def work(capture,record):
@@ -257,6 +272,10 @@ def register_model_operations(mcp, session, manager, control=None):
                     else:
                         app.update_object(obj)
                     capture.print(f"{change.kind} {change.no} {object_snapshot(app.get_object(obj))['digest']}")
-        return execution_response(manager.submit(execution_id,context_id,key,work))
+        return execution_response(
+            manager.submit(
+                execution_id, context_id, key, work, details={"tool": "edit_rfem_objects"}
+            )
+        )
 
     return ["write_rfem_model", "calculate_rfem_model", "get_rfem_application_info","read_rfem_objects","edit_rfem_objects"]

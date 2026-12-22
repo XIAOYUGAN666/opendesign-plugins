@@ -24,7 +24,7 @@ internal sealed class NativeTestAssembly : IDisposable
     public Assembly LoadDependency(string assemblyName) =>
         _loadContext.LoadFromAssemblyName(new AssemblyName(assemblyName));
 
-    public static NativeTestAssembly Load()
+    public static NativeTestAssembly Load(bool collectible = true)
     {
         var nativeRoot = FindNativeRoot();
         var pluginRoot = nativeRoot.Parent?.FullName
@@ -45,11 +45,13 @@ internal sealed class NativeTestAssembly : IDisposable
 
         var loadContext = new AssemblyLoadContext(
             $"RhinoMcpBridge-tests-{Guid.NewGuid():N}",
-            isCollectible: true
+            isCollectible: collectible
         );
         loadContext.Resolving += (_, name) =>
         {
             var dependencyPath = Path.Combine(AppContext.BaseDirectory, $"{name.Name}.dll");
+            if (!File.Exists(dependencyPath) && name.Name?.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal) == true)
+                dependencyPath = Path.Combine(Path.GetDirectoryName(assemblyPath)!, $"{name.Name}.dll");
             return File.Exists(dependencyPath)
                 ? loadContext.LoadFromAssemblyPath(dependencyPath)
                 : null;
@@ -77,7 +79,11 @@ internal sealed class NativeTestAssembly : IDisposable
             .ToHashSet(StringComparer.Ordinal);
     }
 
-    public void Dispose() => _loadContext.Unload();
+    public void Dispose()
+    {
+        if (_loadContext.IsCollectible)
+            _loadContext.Unload();
+    }
 
     internal static DirectoryInfo FindNativeRoot()
     {

@@ -355,7 +355,7 @@ internal sealed class BridgeServer : IDisposable
                     {
                         await BridgeWire.WriteJsonFrameAsync(
                             stream,
-                            new { status = "error", message = "Invalid command envelope." },
+                            new { status = "error", category = "invalidParameters", message = "Invalid command envelope." },
                             BridgeWire.MaxBridgeFrameSize,
                             cancellationToken
                         ).ConfigureAwait(false);
@@ -550,9 +550,7 @@ internal sealed class BridgeServer : IDisposable
                 return false;
             requestId = id;
         }
-        if (root.TryGetProperty("target", out var targetElement)
-            ? !TryParseTarget(targetElement, out target)
-            : requestId is null)
+        if (!root.TryGetProperty("target", out var targetElement) || !TryParseTarget(targetElement, out target))
             return false;
 
         foreach (var flagName in new[] { "include_delta", "include_health" })

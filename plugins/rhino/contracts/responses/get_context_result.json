@@ -6,6 +6,8 @@
   "type": "object",
   "properties": {
     "rhino_document_id": { "type": "integer", "minimum": 1, "description": "Active Rhino document identity for this session" },
+    "is_read_only": { "type": "boolean", "description": "Rhino opened this document read-only." },
+    "is_modified": { "type": "boolean", "description": "The document contains unsaved changes." },
     "document_name": { "type": ["string", "null"], "description": "File name, null when the document is untitled" },
     "document_path": { "type": ["string", "null"], "description": "Path withheld by the managed Connector" },
     "units": { "type": "string", "description": "Model unit system, e.g. Millimeters" },

@@ -1,24 +1,33 @@
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using Grasshopper.Kernel;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Scripting;
+using Microsoft.CodeAnalysis.Scripting.Hosting;
 using Rhino;
 using Rhino.Geometry;
 
 namespace RhinoMcpBridge.Functions;
 
-public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder output)
+public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder output, GH_Document? definition)
 {
     public RhinoDoc doc { get; } = document;
 
     public StringBuilder output { get; } = output;
+
+    public GH_Document? gh { get; } = definition;
 }
 
 internal static class ExecuteRhinoCommonCSharp
 {
+    private const string ScriptName = "RhinoMcp.csx";
     private static readonly ScriptOptions Options = ScriptOptions
         .Default
+        .WithFilePath(ScriptName)
+        .WithFileEncoding(Encoding.UTF8)
+        .WithEmitDebugInformation(true)
         .WithImports(
             "System",
             "System.Collections.Generic",
@@ -34,6 +43,7 @@ internal static class ExecuteRhinoCommonCSharp
             typeof(Enumerable).Assembly,
             typeof(StringBuilder).Assembly,
             typeof(RhinoDoc).Assembly,
+            typeof(GH_Document).Assembly,
             typeof(Point3d).Assembly
         );
 
@@ -41,59 +51,72 @@ internal static class ExecuteRhinoCommonCSharp
     internal static object Execute(RequestContext context, JsonElement parameters)
     {
         var code = NativeFunctions.Text(parameters, "code");
-        if (code is null || code.Length == 0)
+        if (string.IsNullOrWhiteSpace(code))
         {
             throw new NativeCommandException("invalidParameters", "C# code is required.");
         }
 
-        var output = new StringBuilder();
         return NativeFunctions.Mutate(context, "Execute MCP RhinoCommon C# code", () =>
-        {
-            try
-            {
-                CSharpScript
-                    .RunAsync(
-                        code,
-                        Options,
-                        new RhinoCSharpScriptGlobals(context.RhinoDocument, output),
-                        cancellationToken: context.CancellationToken
-                    )
-                    .GetAwaiter()
-                    .GetResult();
-                return Result(success: true, output, "C# code executed successfully.");
-            }
-            catch (CompilationErrorException exception)
-            {
-                return Result(false, output, CompilationMessage(exception));
-            }
-            catch (OperationCanceledException)
-            {
-                return Result(false, output, "C# execution was cancelled.");
-            }
-            catch
-            {
-                return Result(false, output, "C# execution failed.");
-            }
-        });
+            RunScript(context.RhinoDocument, code!, context.CancellationToken, context.ScriptDefinition));
     }
 
-    private static string CompilationMessage(CompilationErrorException exception)
+    internal static Dictionary<string, object?> RunScript(
+        RhinoDoc document, string code, CancellationToken token, GH_Document? definition)
     {
-        var errors = exception
-            .Diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-            .Select(diagnostic => $"{diagnostic.Id}: {diagnostic.GetMessage()}")
-            .Take(8)
-            .ToArray();
-        return errors.Length == 0
-            ? "C# compilation failed."
-            : "C# compilation failed. " + string.Join(" ", errors);
-    }
-
-    private static Dictionary<string, object?> Result(bool success, StringBuilder output, string message) =>
-        new()
+        var output = new StringBuilder();
+        try
         {
-            ["success"] = success,
-            ["output"] = output.ToString(),
-            ["message"] = message,
-        };
+            token.ThrowIfCancellationRequested();
+            // Rhino may load the plug-in into its own AssemblyLoadContext. A second copy
+            // of the Bridge would give the compiled script an incompatible globals type.
+            using var loader = new InteractiveAssemblyLoader();
+            loader.RegisterDependency(typeof(RhinoCSharpScriptGlobals).Assembly);
+            loader.RegisterDependency(typeof(RhinoDoc).Assembly);
+            loader.RegisterDependency(typeof(GH_Document).Assembly);
+            CSharpScript.Create(code, Options, typeof(RhinoCSharpScriptGlobals), loader)
+                .RunAsync(new RhinoCSharpScriptGlobals(document, output, definition), cancellationToken: token)
+                .GetAwaiter().GetResult();
+            return Result("completed", "C# code executed successfully.");
+        }
+        catch (CompilationErrorException exception)
+        {
+            var errors = exception.Diagnostics
+                .Where(error => error.Severity == DiagnosticSeverity.Error).Take(8).ToArray();
+            var first = errors.FirstOrDefault(error => error.Location.IsInSource);
+            var message = string.Join(" ", errors.Select(error =>
+            {
+                var span = error.Location.GetLineSpan().StartLinePosition;
+                var where = error.Location.IsInSource ? $"({span.Line + 1},{span.Character + 1})" : "";
+                return $"{error.Id}{where}: {error.GetMessage()}";
+            }));
+            var start = first?.Location.GetLineSpan().StartLinePosition;
+            return Result("compilationError", "C# compilation failed. " + message,
+                start?.Line + 1, start?.Character + 1);
+        }
+        catch (OperationCanceledException)
+        {
+            return Result("cancelled", "C# execution was cancelled.");
+        }
+        catch (Exception exception)
+        {
+            var frame = new StackTrace(exception, true).GetFrames()?.FirstOrDefault(item =>
+                item.GetFileName() == ScriptName && item.GetFileLineNumber() > 0);
+            return Result("runtimeError", $"{exception.GetType().Name}: {exception.Message}",
+                frame?.GetFileLineNumber(), frame?.GetFileColumnNumber());
+        }
+
+        Dictionary<string, object?> Result(string category, string message, int? line = null, int? column = null)
+        {
+            var result = new Dictionary<string, object?>
+            {
+                ["success"] = category == "completed",
+                ["category"] = category,
+                ["output"] = output.ToString(),
+                ["message"] = message,
+            };
+            if (line > 0) result["line"] = line;
+            if (column > 0) result["column"] = column;
+            return result;
+        }
+    }
 }

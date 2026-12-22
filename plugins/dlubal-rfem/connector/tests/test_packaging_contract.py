@@ -39,6 +39,21 @@ def test_stages_modeling_and_exchange_markdown_with_rfem_role(tmp_path, monkeypa
 
     staged = build_plugin.stage(root, tmp_path / "out", tmp_path / "cache")
 
+    preview = json.loads((staged / "tool-preview.json").read_bytes())
+    tools = {tool["name"]: tool for tool in preview["tools"]}
+    assert "run_rfem_script" in tools and "get_rfem_execution" in tools
+    assert tools["run_rfem_script"]["inputSchema"]["properties"]["code"]["type"] == "string"
+    from scripts.verify_plugin import verify_tool_catalog
+
+    verify_tool_catalog(preview)
+    tools["run_rfem_script"]["name"] = "unused_replacement"
+    with pytest.raises(ValueError, match="incompleteToolCatalog"):
+        verify_tool_catalog(preview)
+    tools["run_rfem_script"]["name"] = "run_rfem_script"
+    tools["run_rfem_script"]["annotations"]["readOnlyHint"] = True
+    with pytest.raises(ValueError, match="invalidScriptDeclaration"):
+        verify_tool_catalog(preview)
+
     skills = {
         "structural-modeling": {"model-mapping.md", "edit-and-verify.md", "idealization.md"},
         "structural-analysis": {"research-basis.md", "actions.md", "basis.md", "delivery.md", "diagnosis.md", "judgement.md"},

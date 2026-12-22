@@ -14,12 +14,36 @@ from tests.fixtures.bridge_contract import FakeBridge, bridge_config
 from tests.fixtures.mcp_client import RHINO_TOOL_TARGET, connected_client
 
 
+def test_stdio_owns_the_handle_until_process_identity_is_verified():
+    import os
+    from pathlib import Path
+
+    win32api = pytest.importorskip("win32api")
+    process = stdio_bridge._owned_process(os.getpid())
+    try:
+        assert stdio_bridge._process_image(process) == Path(win32api.GetModuleFileName(0)).resolve()
+    finally:
+        process.Close()
+    assert int(process) == 0
+
+
 def _capabilities(_command):
     return {"status": "success", "result": {
         "version": "0.1.36", "command_count": 1,
         "commands": [{"name": "describe_capabilities", "read_only": True}],
         "perception": {"description": "fixture", "envelope_flags": []},
     }}
+
+
+@pytest.mark.parametrize("instance_id", [None, "", 0, False, []])
+def test_management_needs_a_concrete_instance_before_dispatch(monkeypatch, instance_id):
+    def unexpected(*_):
+        pytest.fail("a management command without a selected instance was dispatched")
+
+    monkeypatch.setattr(instance_management, "run_bridge_operation", unexpected)
+    result = instance_management.run_action("odstart", {"instanceId": instance_id}, None)
+    assert result["type"] == "failed"
+    assert result["reason"] == "rhinoInstanceUnavailable"
 
 
 def test_production_pipe_options_allow_two_live_instances(monkeypatch):
@@ -179,3 +203,16 @@ async def test_timeout_fetches_the_original_pairing_reply_and_continues(monkeypa
             "describe_capabilities", "set_document_pairing", "lastCommandResult", "describe_capabilities",
         ]
         assert peer.connection_count == 2
+        assert peer.command_frames[1]["target"] == RHINO_TOOL_TARGET
+
+
+async def test_conflicting_top_level_and_target_document_ids_never_dispatch(monkeypatch):
+    with FakeBridge(response=_capabilities) as peer:
+        server = create_mcp_server(BridgeClient(bridge_config(peer.endpoint)))
+        async with connected_client(server) as client:
+            result = await client.call_tool("set_document_pairing", {
+                "rhino_document_id": 2, "key":"OD.HandoffRevision", "expected_revision":"0"*64,
+                "value":"rev1", "rhino_target": RHINO_TOOL_TARGET,
+            })
+            assert result.is_error and "rhino_document_id" in str(result.content)
+        assert not peer.command_frames

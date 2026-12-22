@@ -25,7 +25,7 @@ internal sealed record BridgeCommandTarget(string InstanceId, uint? RhinoDocumen
 {
     internal void Validate(
         uint actualRhino, Guid? actualGrasshopper, string commandType, bool readOnly,
-        string actualInstance
+        string actualInstance, bool documentReadOnly
     )
     {
         if (InstanceId != actualInstance)
@@ -34,6 +34,11 @@ internal sealed record BridgeCommandTarget(string InstanceId, uint? RhinoDocumen
             throw new NativeCommandException("rhinoDocumentChanged", "The Rhino document changed. Read get_context again before proceeding.");
         if (RhinoDocumentId is null && commandType is not ("get_context" or "describe_capabilities"))
             throw new NativeCommandException("rhinoDocumentRequired", "Read get_context and pass its Rhino document identity.");
+        // File operations separately validate the source and destination so a protected
+        // document can still be copied. GH graph edits target the definition itself.
+        if (documentReadOnly && !readOnly && commandType is not ("open_rhino_document" or "save_rhino_document")
+            && (!commandType.StartsWith("gh_", StringComparison.Ordinal) || commandType == "gh_apply_outputs"))
+            throw new NativeCommandException("documentReadOnly", "The active Rhino document is read-only. Switch to an authorized working copy and verify get_context.");
         if (GrasshopperDocumentId is { } definition && definition != actualGrasshopper)
             throw new NativeCommandException("grasshopperDocumentChanged", "The Grasshopper definition changed. Read the active definition again.");
         if (GrasshopperDocumentId is null && actualGrasshopper is not null && !readOnly &&
@@ -83,6 +88,7 @@ internal sealed record RequestContext(
 )
 {
     internal IActiveDocumentSource? ActiveDocumentSource { get; init; }
+    internal GH_Document? ScriptDefinition { get; init; }
     internal Functions.UndoGroups? UndoGroupService { get; init; }
     internal string CommandOwner { get; init; } = "";
     internal bool InUndoGroup { get; init; }

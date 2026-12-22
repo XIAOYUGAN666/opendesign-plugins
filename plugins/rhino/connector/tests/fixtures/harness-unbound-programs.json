@@ -1,0 +1,45 @@
+{
+  "package": "rhino",
+  "server": "rhino",
+  "probes": [
+    {
+      "tool": "execute_rhinoscript_python_code",
+      "roles": ["rhino-modeler", "grasshopper-builder"],
+      "args": {
+        "rhino_target": {
+          "instance_id": "si_ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rhino_document_id": 1
+        },
+        "code": "print(42)"
+      },
+      "error": "bridgeUnavailable",
+      "phase": "unbound"
+    },
+    {
+      "tool": "execute_rhinocommon_csharp_code",
+      "roles": ["rhino-modeler", "grasshopper-builder"],
+      "args": {
+        "rhino_target": {
+          "instance_id": "si_ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rhino_document_id": 1
+        },
+        "code": "Rhino.RhinoApp.WriteLine(\"42\");"
+      },
+      "error": "bridgeUnavailable",
+      "phase": "unbound"
+    },
+    {
+      "tool": "run_command",
+      "roles": ["rhino-modeler", "grasshopper-builder"],
+      "args": {
+        "rhino_target": {
+          "instance_id": "si_ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rhino_document_id": 1
+        },
+        "command": "_SelNone"
+      },
+      "error": "bridgeUnavailable",
+      "phase": "unbound"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Rhino;
 using Rhino.Runtime;
 
@@ -11,7 +12,7 @@ internal static class ExecuteRhinoscript
     internal static object Execute(RequestContext context, JsonElement parameters)
     {
         var code = NativeFunctions.Text(parameters, "code");
-        if (string.IsNullOrEmpty(code))
+        if (string.IsNullOrWhiteSpace(code))
             throw new NativeCommandException("invalid_argument", "Python code is required.");
 
         return NativeFunctions.Mutate(context, "Execute MCP RhinoScript Python code", () =>
@@ -21,23 +22,23 @@ internal static class ExecuteRhinoscript
             var printed = new StringBuilder();
             script.Output = text => printed.Append(text);
             script.SetupScriptContext(context.RhinoDocument);
+            if (context.ScriptDefinition is not null)
+                script.SetVariable("gh", context.ScriptDefinition);
             var previousCapture = RhinoApp.CommandWindowCaptureEnabled;
             RhinoApp.CommandWindowCaptureEnabled = true;
             string[] commandLines;
             bool success;
-            string? message = null;
+            Exception? error = null;
             try
             {
                 try
                 {
                     success = script.ExecuteScript(code);
-                    if (!success)
-                        message = "Script execution returned false (no exception raised).";
                 }
-                catch (Exception)
+                catch (Exception exception)
                 {
                     success = false;
-                    message = "Python execution failed.";
+                    error = exception;
                 }
                 commandLines = RhinoApp.CapturedCommandWindowStrings(true) ?? Array.Empty<string>();
             }
@@ -54,11 +55,55 @@ internal static class ExecuteRhinoscript
                 printed.Append(string.Join("\n", commandOutput));
             }
 
-            var result = new Dictionary<string, object?> { ["success"] = success, ["output"] = printed.ToString() };
-            if (message is not null)
-                result["message"] = message;
-            return result;
+            string? traceback = null;
+            if (error is not null)
+            {
+                // Keep the original exception even when the hosted engine cannot
+                // format it. Never expose stack frames, imported paths or source.
+                try { traceback = script.GetStackTraceFromException(error); }
+                catch (Exception) { }
+            }
+            return Result(success, printed.ToString(), error, traceback);
         });
+    }
+
+    internal static Dictionary<string, object?> Result(
+        bool success, string output, Exception? error, string? traceback)
+    {
+        var result = new Dictionary<string, object?> { ["success"] = success, ["output"] = output };
+        if (success)
+        {
+            result["category"] = "completed";
+            return result;
+        }
+
+        var message = error is null ? "Script execution returned false (no exception raised)."
+            : $"{error.GetType().Name}: {error.Message}";
+        // IronPython lists the innermost frame first. A printed CPython traceback
+        // lists it last. Do not use arbitrary print output when an exception exists.
+        foreach (var raw in (error is null ? output : traceback ?? "").Split('\n'))
+        {
+            var text = raw.Trim();
+            var frame = Regex.Match(text, "^File \"<(?:string|script)>\", line (?<line>[0-9]+)(?:,|$)");
+            if (!frame.Success && error is not null)
+                frame = Regex.Match(text, "^(?:File \"\", line (?<line>[0-9]+)|line (?<line>[0-9]+), in .+, \"<(?:string|script)>\")$");
+            if (frame.Success && int.TryParse(frame.Groups["line"].Value, out var line) && line > 0)
+            {
+                result["line"] = line;
+                if (error is not null) break;
+            }
+            if (error is null && Regex.IsMatch(text, @"^[a-zA-Z_]\w*(?:Error|Exception):"))
+                message = text;
+        }
+        var compilation = Regex.IsMatch(message, "^(SyntaxError|IndentationError|TabError)(Exception)?:");
+        // The optional IronPython type ships with Rhino, not the SDK assemblies.
+        if (compilation && result.ContainsKey("line")
+            && error?.GetType().GetProperty("Column")?.GetValue(error) is int column && column > 0)
+            result["column"] = column;
+        result["category"] = error is OperationCanceledException ? "cancelled"
+            : compilation ? "compilationError" : "runtimeError";
+        result["message"] = message;
+        return result;
     }
 
     internal static string[] WithoutEchoedPrints(string[] commandLines, string printOutput)

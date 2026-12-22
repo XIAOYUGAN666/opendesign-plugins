@@ -1,103 +1,27 @@
-import os
+from typing import Any
 
 from mcp.server.mcpserver import Context
-from rhino_mcp.server import get_rhino_connection, logger
-from typing import Any, Dict
+
+from rhino_mcp.programs import disabled_reason
+from rhino_mcp.server import get_rhino_connection
 
 
-def _enabled() -> bool:
-    return os.getenv("RHINO_MCP_ENABLE_CSHARP", "1").lower() not in ("0", "false", "no")
+def execute_rhinocommon_csharp_code(ctx: Context, code: str) -> dict[str, Any]:
+    """Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.
 
+    Supply code and the instance_id and rhino_document_id verified with get_context
+    in rhino_target. Globals are doc (RhinoDoc), output (StringBuilder) and gh
+    (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,
+    System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.
 
-def execute_rhinocommon_csharp_code(
-    ctx: Context,
-    code: str,
-) -> Dict[str, Any]:
+    Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());
+    For mutations check return values and report IDs for independent readback.
+
+    Code has Rhino's document, file and network privileges. No dry run, sandbox
+    or guaranteed rollback. Use compilationError line and column to correct code.
+    After runtimeError or cancellation, inspect get_context and the changed IDs
+    for partial writes. Never replay an unconfirmed operation.
     """
-    Execute RhinoCommon C# code directly in Rhino.
-
-    This tool allows you to execute C# code that uses the RhinoCommon API directly.
-    The code is compiled and executed at runtime using Roslyn.
-
-    IMPORTANT NOTES:
-    ================
-    1. The code runs in a scripting context with the following globals available:
-       - `doc`: The active RhinoDoc (Rhino.RhinoDoc)
-       - `output`: A StringBuilder to capture output (use output.AppendLine("..."))
-
-    2. Common namespaces are pre-imported:
-       - System, System.Collections.Generic, System.Linq
-       - Rhino, Rhino.Geometry, Rhino.DocObjects, Rhino.Commands
-
-    3. Use `output.AppendLine()` to return results to the caller (like print() in Python)
-
-    Parameters:
-    - code: The C# code to execute
-
-    Example Usage:
-    --------------
-    Task: "Create a sphere at the origin"
-
-    ```csharp
-    var sphere = new Sphere(Point3d.Origin, 5.0);
-    var brep = sphere.ToBrep();
-    doc.Objects.AddBrep(brep);
-    doc.Views.Redraw();
-    output.AppendLine($"Created sphere with radius 5 at origin");
-    ```
-
-    Task: "List all curves in the document"
-
-    ```csharp
-    var curves = doc.Objects.FindByObjectType(ObjectType.Curve);
-    output.AppendLine($"Found {curves.Length} curves:");
-    foreach (var obj in curves)
-    {
-        output.AppendLine($"  - {obj.Id}: {obj.Name ?? "(unnamed)"}");
-    }
-    ```
-
-    Task: "Create a line between two points"
-
-    ```csharp
-    var start = new Point3d(0, 0, 0);
-    var end = new Point3d(10, 10, 0);
-    var line = new Line(start, end);
-    doc.Objects.AddLine(line);
-    doc.Views.Redraw();
-    output.AppendLine($"Created line from {start} to {end}");
-    ```
-
-    Common Mistakes to Avoid:
-    - Forgetting to use `output.AppendLine()` to return results
-    - Not calling `doc.Views.Redraw()` after adding objects
-    - Using types without their namespace (use Point3d, not Rhino.Geometry.Point3d)
-
-    Returns:
-    - success: Whether the code executed successfully
-    - output: Any output from output.AppendLine() calls
-    - message: Error message if failed (includes compilation errors)
-
-    A script failure can leave partial document changes in the Rhino undo record.
-    Check the returned change receipt, if enabled, and verify the document before
-    attempting another write. A script or external side effect is never replayed automatically.
-
-    Safety: this tool compiles+runs arbitrary C# inside Rhino. Gated by the
-    RHINO_MCP_ENABLE_CSHARP env var (default on for local dev). Set to "0"
-    to refuse calls — recommended when the MCP server is exposed to
-    untrusted clients.
-    """
-    if not _enabled():
-        return {
-            "success": False,
-            "message": "execute_rhinocommon_csharp_code is disabled. "
-            "Set RHINO_MCP_ENABLE_CSHARP=1 to enable.",
-        }
-    try:
-        logger.info("Executing RhinoCommon C# code")
-        rhino = get_rhino_connection(ctx)
-        return rhino.send_command("execute_rhinocommon_csharp_code", {"code": code})
-
-    except Exception as e:
-        logger.error(f"Error executing C# code: {str(e)}")
-        raise
+    if reason := disabled_reason("execute_rhinocommon_csharp_code"):
+        return {"success": False, "category": "disabled", "message": reason}
+    return get_rhino_connection(ctx).send_command("execute_rhinocommon_csharp_code", {"code": code})

@@ -37,7 +37,7 @@ class ContractImportTests(unittest.TestCase):
             import_agent_plugin_contract(source, out)
             copied = (out/source.name).read_bytes()
             self.assertEqual(copied, source.read_bytes())
-            self.assertEqual(json.loads(copied)["fileOperations"]["properties"]["schemaVersion"]["const"], 1)
+            self.assertEqual(json.loads(copied)["toolCapabilities"]["properties"]["schemaVersion"]["const"], 1)
 
     def test_connector_control_import_preserves_owner_schema_bytes(self):
         with tempfile.TemporaryDirectory() as folder:

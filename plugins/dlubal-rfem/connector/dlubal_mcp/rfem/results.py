@@ -366,8 +366,11 @@ def _safe_error_code(exc: Exception) -> str:
     name = type(exc).__name__.lower()
     if "timeout" in name or rpc_deadline.is_deadline_exceeded(exc):
         return "rfem_timeout"
-    if "license" in name:
+    message = str(exc).casefold()
+    if "license" in name or "license" in message or "licence" in message:
         return "not_licensed"
+    if isinstance(exc, PermissionError) or "permission_denied" in message:
+        return "permission_denied"
     if isinstance(exc, RuntimeError):
         return "rfem_unavailable"
     return "rfem_result_query_failed"

@@ -578,7 +578,7 @@ wheels = [
 
 [[package]]
 name = "rhino-mcp-connector"
-version = "0.1.47"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
@@ -599,6 +599,7 @@ test = [
     { name = "pytest-asyncio" },
     { name = "ruff" },
     { name = "types-jsonschema" },
+    { name = "types-pywin32", marker = "sys_platform == 'win32'" },
 ]
 
 [package.dev-dependencies]
@@ -623,6 +624,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'test'", specifier = ">=0.12,<1" },
     { name = "starlette", specifier = ">=1,<2" },
     { name = "types-jsonschema", marker = "extra == 'test'", specifier = ">=4.26,<4.27" },
+    { name = "types-pywin32", marker = "sys_platform == 'win32' and extra == 'test'", specifier = ">=312,<313" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30,<1" },
 ]
 provides-extras = ["test"]
@@ -736,6 +738,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/dd/46/73b6a5d61a61015c4248030a8cb07e5bdddb4041430fae9e585a68692578/types_jsonschema-4.26.0.20260518.tar.gz", hash = "sha256:e1dd53dc97a64f5eccdd6fa9839666e09bb500a8ebba2db6fdaf1789faea81a6", size = 16638, upload-time = "2026-05-18T06:06:44.106Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/d5/134f8a147dcecda10db7f60cfc6af0578a25a5c53c87b3907a64385e0184/types_jsonschema-4.26.0.20260518-py3-none-any.whl", hash = "sha256:30b30a518c7fe335df85c919fcbcc631b69c03d4a4b5b632fa916bea03065307", size = 16072, upload-time = "2026-05-18T06:06:43.264Z" },
+]
+
+[[package]]
+name = "types-pywin32"
+version = "312.0.0.20261221"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/e5/77c0751d8f61d6df2797951e118755dab96afd7b762d1a2fe042838fb409/types_pywin32-312.0.0.20261221.tar.gz", hash = "sha256:2dcc105dc181748072f1f7e40b6bbaf0c509ee2906d6ebde3e66ea0a0517dcf5", size = 360773, upload-time = "2026-12-21T08:00:11.668Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/01/da/47a7bac83b48f4a3ab89fa9099fb3039f4ff07068ef84193debea4eae1c1/types_pywin32-312.0.0.20261221-py3-none-any.whl", hash = "sha256:4c97c4be842d4e490c0d63fce9413341d18fe4e24cc510065db551fe1171736d", size = 422683, upload-time = "2026-12-21T08:00:10.276Z" },
 ]
 
 [[package]]

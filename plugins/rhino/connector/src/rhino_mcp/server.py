@@ -29,6 +29,7 @@ from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.shared.exceptions import MCPError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, InputRequiredResult, TextContent, ToolAnnotations
+from pydantic import ValidationError
 from starlette.applications import Starlette
 from starlette.middleware.authentication import AuthenticationMiddleware
 from starlette.types import Receive, Scope, Send
@@ -36,6 +37,7 @@ from starlette.types import Receive, Scope, Send
 from rhino_mcp.bridge import (
     BridgeClient,
     BridgeConfig,
+    BridgeError,
     BridgeProtocolError,
     BridgeResultUnknown,
     logical_command_session,
@@ -45,6 +47,7 @@ from rhino_mcp.bridge import (
     engineering_target,
 )
 from rhino_mcp.guidance import SERVER_INSTRUCTIONS
+from rhino_mcp.programs import PROGRAM_SWITCHES, ProgramTarget, disabled_reason, disabled_result, feedback, run_program
 from rhino_mcp.static.rhinoscriptsyntax import rhinoscriptsyntax_json
 
 # Opt-in perception: when enabled, every mutating command carries an
@@ -243,8 +246,10 @@ def unsupported_command_message(command_type: str, plugin_version: str, since) -
     )
 
 
-class UnsupportedCommandError(Exception):
+class UnsupportedCommandError(BridgeError):
     """The connected plugin cannot run this command; the socket itself is fine."""
+
+    category = "unsupportedCommand"
 
 
 def rhino_startup_error_message(
@@ -303,6 +308,7 @@ class RhinoConnection:
                 command_type,
                 command_params,
                 envelope_fields=envelope_fields or None,
+                read_only=command_type in READ_ONLY_TOOL_NAMES,
             )
         except RhinoCommandError as exc:
             if _UNKNOWN_COMMAND_ANSWER.match(str(exc)):
@@ -362,7 +368,7 @@ class RhinoConnection:
         with self._capabilities_lock:
             if self._capabilities is None:
                 try:
-                    answer = self._bridge.call(CAPABILITIES_COMMAND, {})
+                    answer = self._bridge.call(CAPABILITIES_COMMAND, {}, read_only=True)
                 except RhinoCommandError as exc:
                     if _UNKNOWN_COMMAND_ANSWER.match(str(exc)):
                         answer = {}
@@ -393,23 +399,28 @@ class RhinoConnection:
         return str(self._capabilities.get("version") or "unknown version")
 
 
-def _check_request_dispatch_state(ctx: Context | None):
+def _check_request_dispatch_state(ctx: Context | None, name: str) -> CallToolResult | None:
     # Only actual MCP requests have a lifespan context. Direct Python helpers
     # retain their own exception behavior.
     if ctx is None:
-        return
+        return None
     try:
         lifespan = ctx.request_context.lifespan_context
     except ValueError:
-        return
+        return None
     if not isinstance(lifespan, ConnectorLifespanContext):
-        return
+        return None
     if lifespan.command_client is None:
-        raise ToolError("Engineering calls are unavailable in metadata mode.")
-    if lifespan.bridge_client is not None and lifespan.bridge_client.lifecycle_snapshot()[0] == "unknown":
-        raise ToolError(
+        error: BridgeError = BridgeUnavailable("Engineering calls are unavailable in metadata mode.")
+    elif lifespan.bridge_client is not None and lifespan.bridge_client.blocks_all_dispatch:
+        error = BridgeResultUnknown(
             "A previous Rhino result remains unknown; further dispatch is blocked. Do not retry automatically."
         )
+    else:
+        return None
+    if name in PROGRAM_SWITCHES:
+        return feedback({"success": False, "category": error.category, "message": str(error)})
+    raise ToolError(str(error))
 
 
 def _reporting_errors(fn):
@@ -452,16 +463,32 @@ def _targeted_tool(fn, name: str):
 
     @functools.wraps(fn)
     def tool(*args, rhino_target: EngineeringTarget, **kwargs):
+        # File and pairing operations also bind an explicit identity in their
+        # own arguments. Never redeem a ticket for conflicting document IDs.
+        for field in ("rhino_document_id", "gh_document_id"):
+            if field not in kwargs:
+                continue
+            requested = EngineeringTarget.model_validate({**rhino_target.model_dump(), field: kwargs[field]})
+            if getattr(rhino_target, field) is not None and requested != rhino_target:
+                raise ToolError(f"Conflicting {field}. Verify the active document before continuing.")
+            rhino_target = requested
         token = engineering_target.set(rhino_target)
         try:
-            return fn(*args, **kwargs)
+            if isinstance(rhino_target, ProgramTarget):
+                return run_program(fn, rhino_target, kwargs)
+            result = fn(*args, **kwargs)
+            if isinstance(result, dict) and result.get("success") is False:
+                return feedback(result)
+            return result
         finally:
             engineering_target.reset(token)
 
-    tool.__signature__ = signature.replace(parameters=[
+    program = name in PROGRAM_SWITCHES
+    tool.__signature__ = signature.replace(parameters=[  # type: ignore[attr-defined]
         *signature.parameters.values(),
-        inspect.Parameter("rhino_target", inspect.Parameter.KEYWORD_ONLY, annotation=EngineeringTarget),
-    ])
+        inspect.Parameter("rhino_target", inspect.Parameter.KEYWORD_ONLY,
+                          annotation=ProgramTarget if program else EngineeringTarget),
+    ], return_annotation=CallToolResult if program else signature.return_annotation)
     return tool
 
 
@@ -477,11 +504,10 @@ class RhinoConnectorServer(MCPServer):
         # MCPServer supplies the official request Context here even when the
         # registered function has no Context parameter. Direct Python calls
         # without a request retain the SDK's existing behavior.
-        if getattr(self,"managed_project",False) and name in {
-            "execute_rhinocommon_csharp_code","execute_rhinoscript_python_code"
-        }:
-            raise ValueError("Arbitrary scripts are unavailable in the managed project session")
-        _check_request_dispatch_state(context)
+        if reason := disabled_reason(name):
+            return disabled_result(reason)
+        if blocked := _check_request_dispatch_state(context, name):
+            return blocked
         # Use the SDK connection identity, never an identifier supplied in tool arguments.
         session = None
         if isinstance(context, Context):
@@ -492,11 +518,31 @@ class RhinoConnectorServer(MCPServer):
             if session is None:
                 session = self.command_sessions[connection] = uuid.uuid4().hex
         token = logical_command_session.set(session)
-        receipts = [] if RHINO_PERCEPTION else None
+        receipts: list[dict] | None = [] if RHINO_PERCEPTION else None
         receipt_token = _perception_receipts.set(receipts)
         try:
-            result = await super().call_tool(name, arguments, context)
-            _check_request_dispatch_state(context)
+            try:
+                result = await super().call_tool(name, arguments, context)
+            except ToolError as error:
+                # The SDK links argument failures directly to ValidationError.
+                # Do not mislabel later execution or result conversion failures.
+                if (
+                    name not in PROGRAM_SWITCHES
+                    or type(error) is not ToolError
+                    or not isinstance(error.__cause__, ValidationError)
+                ):
+                    raise
+                return feedback({
+                    "success": False,
+                    "category": "invalid_argument",
+                    "message": (
+                        "Check the program input, rhino_target.instance_id and "
+                        "rhino_target.rhino_document_id. No command was sent."
+                    ),
+                })
+            if not isinstance(result, CallToolResult) or not result.is_error:
+                if blocked := _check_request_dispatch_state(context, name):
+                    return blocked
             if receipts and isinstance(result, CallToolResult):
                 visible_keys = _perception_keys_in_result(result)
                 additional = [{key: value for key, value in item.items() if key not in visible_keys}
@@ -653,7 +699,7 @@ class ConnectorBridgeSlot:
     def send_command(self, command_type, params=None):
         with self._lock:
             self._apply_pending()
-            if self._bridge is not None and self._bridge.lifecycle_snapshot()[0] == "unknown":
+            if self._bridge is not None and self._bridge.blocks_all_dispatch:
                 raise BridgeResultUnknown("A previous Rhino result remains unknown; further dispatch is blocked.")
             if self._connection is None:
                 raise BridgeUnavailable(rhino_startup_error_message())
@@ -859,8 +905,30 @@ READ_ONLY_TOOL_NAMES = frozenset(
         "section_profile",
     }
 )
+# Loading a definition or solving (including optional recomputation during
+# previews and edits) can run embedded code with the application's authority.
+GH_EVALUATION_TOOL_NAMES = frozenset(
+    {
+        "gh_open_document",
+        "gh_build_graph",
+        "gh_mutate_graph",
+        "gh_clear_graph",
+        "gh_add_component",
+        "gh_update_component",
+        "gh_delete_component",
+        "gh_layout_components",
+        "gh_connect_components",
+        "gh_disconnect_components",
+        "gh_set_parameter_value",
+        "gh_run_solution",
+        "gh_expire_solution",
+        "gh_capture_preview",
+        "gh_clear_canvas",
+    }
+)
 DESTRUCTIVE_TOOL_NAMES = frozenset(
     {
+        *GH_EVALUATION_TOOL_NAMES,
         "boolean_difference",
         "boolean_intersection",
         "boolean_union",
@@ -868,10 +936,6 @@ DESTRUCTIVE_TOOL_NAMES = frozenset(
         "delete_object",
         "execute_rhinocommon_csharp_code",
         "execute_rhinoscript_python_code",
-        "gh_clear_canvas",
-        "gh_clear_graph",
-        "gh_delete_component",
-        "gh_mutate_graph",
         "redo",
         "run_command",
         "stop_rhino_bridge",
@@ -881,6 +945,7 @@ DESTRUCTIVE_TOOL_NAMES = frozenset(
 )
 OPEN_WORLD_TOOL_NAMES = frozenset(
     {
+        *GH_EVALUATION_TOOL_NAMES,
         "execute_rhinocommon_csharp_code",
         "execute_rhinoscript_python_code",
         "run_command",
@@ -958,7 +1023,6 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         instructions=SERVER_INSTRUCTIONS,
         version=server_version() or "0+unknown",
     )
-    server.managed_project = stdio_bridge is not None
     server.connector_bridge_slot = bridge_slot
     server.command_sessions = WeakKeyDictionary()
     registered_names: set[str] = set()
@@ -966,6 +1030,8 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         if name in registered_names or name != tool.__name__:
             raise RuntimeError("The explicit MCP tool registration table is invalid.")
         registered_names.add(name)
+        if disabled_reason(name):
+            continue
         registered_tool = tool if name in _NON_ENGINEERING_TOOLS else _targeted_tool(tool, name)
         server.add_tool(registered_tool, name=name, annotations=_tool_annotations(name))
     if len(registered_names) != 88:

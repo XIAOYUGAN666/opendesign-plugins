@@ -31,6 +31,17 @@ def test_automatic_name_omits_optional_fields(monkeypatch):
     connection.send_command.assert_called_once_with("create_layer", {})
 
 
+@pytest.mark.parametrize("parent", [None, "", "  "])
+def test_unspecified_parent_creates_a_root_layer(monkeypatch, parent):
+    module = importlib.import_module("rhino_mcp.tools.create_layer")
+    connection = MagicMock()
+    connection.send_command.return_value = {"name": "Part"}
+    monkeypatch.setattr(module, "get_rhino_connection", lambda _ctx=None: connection)
+
+    assert module.create_layer(None, name="Part", parent=parent) == "Created layer: Part"
+    connection.send_command.assert_called_once_with("create_layer", {"name": "Part"})
+
+
 def test_parent_failure_is_reported_without_retry(monkeypatch):
     module = importlib.import_module("rhino_mcp.tools.create_layer")
     connection = MagicMock()

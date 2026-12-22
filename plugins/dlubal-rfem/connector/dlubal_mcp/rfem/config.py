@@ -38,3 +38,10 @@ class RFEMConfig(BaseSettings):
 
         self.api_key = load_api_key_from_ini(self.api_key_name)
         return self
+
+
+class ManagedRFEMConfig(RFEMConfig):
+    """An installation prepared by the local host, independent of HTTP settings."""
+
+    build: str | None
+    sdk_version: str | None

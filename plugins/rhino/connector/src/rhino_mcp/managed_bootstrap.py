@@ -190,10 +190,10 @@ def create_managed_server(
                 connector_build_id=native.connectorBuildId,
                 contract_digest=envelope.contract_digest,
                 contract_root=envelope.contract_root,
-            )
+            ),
+            recover_timeouts=True,
         )
     server = create_mcp_server(bridge)
-    server.managed_project = True
     return server, bridge
 
 
@@ -203,7 +203,7 @@ def _bridge_from_connector_peer(envelope: ConnectorRuntimeContext, value: dict) 
     native = NativeContext.model_validate(peer)
     if native.connectorBuildId != envelope.connectorBuildId or native.contractDigest != envelope.contract_digest or native.port == envelope.bind.port or hmac.compare_digest(native.token.get_secret_value(), envelope.bearerToken.get_secret_value()):
         raise StartupConfigurationError()
-    return BridgeClient(BridgeConfig(endpoint=(native.host, native.port), timeout_seconds=15.0, generation=native.generation, token=native.token.get_secret_value(), connector_build_id=native.connectorBuildId, contract_digest=envelope.contract_digest, contract_root=envelope.contract_root))
+    return BridgeClient(BridgeConfig(endpoint=(native.host, native.port), timeout_seconds=15.0, generation=native.generation, token=native.token.get_secret_value(), connector_build_id=native.connectorBuildId, contract_digest=envelope.contract_digest, contract_root=envelope.contract_root), recover_timeouts=True)
 
 
 async def _serve(envelope: ConnectorRuntimeContext) -> None:

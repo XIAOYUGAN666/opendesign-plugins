@@ -114,7 +114,7 @@ def bound_installation(data: Path) -> dict | None:
     return None
 
 
-def _diagnose_rpc_failure(error: BaseException) -> dict:
+def diagnose_rpc_failure(error: BaseException) -> dict:
     import re
 
     import grpc
@@ -194,7 +194,7 @@ def diagnose(data: Path, key: str) -> dict:
             RFEMSession("", key, connection.address, connection.port), "rfem"
         )
     except Exception as error:  # noqa: BLE001 - project only confirmed RPC categories
-        return _diagnose_rpc_failure(error)
+        return diagnose_rpc_failure(error)
     if not service_version_matches(binding["build"], result["version"]):
         return {
             "type": "failed",

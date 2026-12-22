@@ -2,22 +2,53 @@
 
 import argparse
 import asyncio
+import json
 import os
 import sys
 from pathlib import Path
 from typing import Literal
+from uuid import UUID, uuid4
 
 from fastmcp.exceptions import ToolError
 from fastmcp.server.middleware import Middleware
-from pydantic import BaseModel, ConfigDict, Field
+from fastmcp.tools.tool import ToolResult
+from mcp.types import TextContent
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from dlubal_mcp.core.config import DlubalMCPSettings
 from dlubal_mcp.core.logging_config import setup_logging
-from dlubal_mcp.core.product_execution import read_application_info
+from dlubal_mcp.core.product_execution import execution_response, read_application_info
 from dlubal_mcp.core.server import build_stdio_mcp
+from dlubal_mcp.rfem.config import ManagedRFEMConfig
+from dlubal_mcp.rfem.diagnostics import public_text
 from dlubal_mcp.rfem.session import RFEMSession
 from dlubal_mcp.sdk import activate_sdk, service_version_matches
-from dlubal_mcp.setup import bound_installation
+from dlubal_mcp.setup import bound_installation, diagnose_rpc_failure
+
+_OPTIONAL_ID = {"run_rfem_script", "write_rfem_model", "calculate_rfem_model"}
+_WRITES = _OPTIONAL_ID | {"edit_rfem_objects", "open_rfem_model", "save_rfem_model"}
+
+
+def _canonical_id(value: object) -> str | None:
+    if isinstance(value, str):
+        try:
+            return str(UUID(value))
+        except ValueError:
+            pass
+    return None
+
+
+def _refusal(tool: str, operation: str | None, reason: str, **details):
+    return execution_response(
+        {
+            **details,
+            "tool": tool,
+            "state": "rejected",
+            "mutation_attempted": False,
+            "error": reason,
+            **({"execution_id": operation} if operation else {}),
+        }
+    )
 
 
 class ConnectionSettings(BaseModel):
@@ -42,30 +73,127 @@ class ConnectionGate(Middleware):
         build: str | None,
         key: str,
         connection: ConnectionSettings,
+        *,
+        allow_scripts: bool,
     ):
         self.metadata = metadata
         self.build = build
         self.key = key
         self.connection = connection
+        self.allow_scripts = allow_scripts
         self.verified = False
         self._verification = asyncio.Lock()
 
-    async def on_call_tool(self, context, call_next):
+    async def _check_connection(self, name: str) -> None:
         if self.metadata:
             raise ToolError("metadataOnly")
-        if context.message.name in {"health_check", "get_rfem_execution"}:
-            return await call_next(context)
+        if name == "run_rfem_script" and not self.allow_scripts:
+            raise ToolError("scriptsDisabled")
+        if name in {"health_check", "get_rfem_execution"}:
+            return
         if self.build is None:
             raise ToolError("softwarePreparationRequired")
-        if context.message.name == "inspect_rfem_api":
-            return await call_next(context)
+        if name == "inspect_rfem_api":
+            return
         if not self.key:
             raise ToolError("credentialMissing")
-        if context.message.name != "get_rfem_application_info" and not self.verified:
+        if name != "get_rfem_application_info" and not self.verified:
             await self._verify_endpoint()
-        result = await call_next(context)
-        if context.message.name == "get_rfem_application_info":
-            self._verified_version(result.structured_content)
+
+    async def on_call_tool(self, context, call_next):
+        name = context.message.name
+        args = context.message.arguments or {}
+        if name not in _WRITES:
+            await self._check_connection(name)
+            if name == "get_rfem_execution":
+                operation = args.get("execution_id")
+                if (
+                    not operation
+                    or operation == self.key
+                    or _canonical_id(operation) != operation
+                ):
+                    raise ToolError(
+                        "Use the exact canonical execution_id from the receipt."
+                    )
+            result = await call_next(context)
+            if name == "get_rfem_application_info":
+                self._verified_version(result.structured_content)
+            return result
+
+        operation = args.get("execution_id")
+        if operation is None and name in _OPTIONAL_ID:
+            operation = str(uuid4())
+            context = context.copy(
+                message=context.message.model_copy(
+                    update={"arguments": {**args, "execution_id": operation}}
+                )
+            )
+        # The host compares opaque identifiers byte for byte. Never dispatch an
+        # alias and return a different identifier after native work has begun.
+        canonical = _canonical_id(operation)
+        if not canonical or canonical != operation or operation == self.key:
+            return _refusal(
+                name,
+                operation
+                if isinstance(operation, str)
+                and canonical
+                and operation != self.key
+                and len(operation) in (32, 36)
+                else None,
+                "execution_id must be a lowercase, hyphenated UUID.",
+            )
+        guid = args.get("model_guid")
+        if guid is not None and (guid == self.key or _canonical_id(guid) != guid):
+            return _refusal(name, operation, "Use the exact canonical model_guid.")
+        binding = args.get("context_id", "")
+        if (
+            not isinstance(binding, str)
+            or len(binding) > 128
+            or (binding and binding == self.key)
+        ):
+            return _refusal(
+                name, operation, "Use a context_id of at most 128 characters."
+            )
+        try:
+            await self._check_connection(name)
+        except ToolError as error:
+            return _refusal(name, operation, str(error))
+        try:
+            result = await call_next(context)
+        except ValidationError as error:
+            # FastMCP validates the tool's declared arguments before its body.
+            # Raw validation messages can contain private argument values.
+            reason = error.errors(include_input=False, include_context=False)[0]["type"]
+            return _refusal(name, operation, f"Invalid tool arguments ({reason}).")
+        receipt = result.structured_content
+        if isinstance(receipt, dict) and receipt.get("state") == "rejected":
+            return _refusal(
+                name,
+                operation,
+                public_text(receipt.get("error", "Invalid input"), self.key),
+                **{
+                    field: receipt[field]
+                    for field in (
+                        "program_sha256",
+                        "application_build",
+                        "runtime",
+                        "sdk_version",
+                        "diagnostic",
+                    )
+                    if field in receipt
+                },
+            )
+        # Upstream CALC treats its own wait expiry as a TimeoutError. Here the
+        # managed caller has a durable, queryable operation and no transport error.
+        if isinstance(receipt, dict) and receipt.get("state") == "running":
+            return ToolResult(
+                content=[
+                    TextContent(
+                        type="text", text=json.dumps(receipt, ensure_ascii=False)
+                    )
+                ],
+                structured_content=receipt,
+            )
         return result
 
     async def _verify_endpoint(self) -> None:
@@ -77,8 +205,8 @@ class ConnectionGate(Middleware):
             )
             try:
                 info = await asyncio.to_thread(read_application_info, session, "rfem")
-            except Exception:  # noqa: BLE001 - external SDK errors stay at this boundary
-                raise ToolError("connectionFailed") from None
+            except Exception as error:  # noqa: BLE001 - return only known service categories
+                raise ToolError(diagnose_rpc_failure(error)["reason"]) from None
             self._verified_version(info)
 
     def _verified_version(self, info) -> None:
@@ -110,28 +238,30 @@ def build_plugin_server(data: Path, *, metadata: bool = False):
     if binding is not None:
         activate_sdk(data)
     data.mkdir(parents=True, exist_ok=True)
-    os.environ.update(
-        {
-            "DLUBAL_MCP_PRODUCTS": "rfem",
-            "RFEM_URL": connection.address,
-            "RFEM_API_PORT": str(connection.port),
-            "RFEM_EXE_PATH": binding["executable"] if binding else "",
-            # A supplied value and an empty name select the SDK's value-only path.
-            # The gate keeps metadata and missing-key calls from reaching the SDK.
-            "RFEM_API_KEY": key or "unavailable",
-            "RFEM_API_KEY_NAME": "",
-            "RFEM_EXECUTION_STATE_FILE": str(data / "executions.sqlite3"),
-        }
+    config = ManagedRFEMConfig(
+        url=connection.address,
+        api_port=connection.port,
+        exe_path=binding["executable"] if binding else "",
+        build=binding["build"] if binding else None,
+        sdk_version=binding["sdkVersion"] if binding else None,
+        # Value-only SDK authentication. The gate refuses calls without a real key.
+        api_key=key or "unavailable",
+        api_key_name="",
+        execution_state_file=str(data / "executions.sqlite3"),
     )
-    settings = DlubalMCPSettings(transport="stdio")
+    settings = DlubalMCPSettings(transport="stdio", products="rfem")
     setup_logging(
         level=settings.log_level, json_output=settings.log_json, stream=sys.stderr
     )
-    server = build_stdio_mcp(settings)
-    if settings.allow_scripts:
-        server.remove_tool("run_rfem_script")
+    server = build_stdio_mcp(settings, configs={"rfem": config})
     server.add_middleware(
-        ConnectionGate(metadata, binding["build"] if binding else None, key, connection)
+        ConnectionGate(
+            metadata,
+            config.build,
+            key,
+            connection,
+            allow_scripts=settings.allow_scripts,
+        )
     )
     return server
 
