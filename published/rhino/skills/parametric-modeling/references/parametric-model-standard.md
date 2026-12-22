@@ -17,6 +17,8 @@ For organization alone, use the [classification workflow](classification-workflo
 | Relations and geometry | Host, parent, opening, attachment, service ports and downstream references. Axis or surface, profile, frame, stations, anchors and pieces where applicable | Record what moves, what stays fixed and when a relationship is invalidated |
 | History | Source model, occurrence, GUIDs, imported layer and records, generation key, previous path, status and evidence | Preserve many-to-many lineage. For splits, merges and retirements record predecessor, successor and disposition. Never recycle retired identity |
 
+In the saved file compare physical records with the actual object attributes. Use the localized functional label for the Name field. Include that label and the stable ID in the searchable Rhino object name. A raw source code plus GUID is not a usable description. Reconstruct the path from the four stored labels and the system number. Flag mismatched levels, empty labels, duplicate identities and mixed roles. Check that every excluded representation has an identified purpose and that every physical item retains a counted owner.
+
 Keep material and grade, shape and section type, layer sequence and thickness, product variant, spatial containment and secondary references as independent facts with units and evidence. Preserve applicable `HostID`, `AssemblyID`, `ParentID`, `BraceID`, `ConnectedPlateID`, `StartPlateID`, `EndPlateID` and related project fields. Map actual references to durable record IDs. Keep unknown values absent, including unknown booleans. Do not infer grades from display materials. Retain project-specific user text.
 
 ## Bind once and resolve explicitly

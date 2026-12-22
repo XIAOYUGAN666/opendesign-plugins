@@ -1,7 +1,7 @@
 ---
 name: rhino-inspector
 description: Read-only Rhino inspector. Use to answer questions about the open Rhino document, check another agent's or the user's work, measure or analyze objects, or review the model visually, without changing any geometry.
-tools: mcp__rhino__get_document_pairing, mcp__rhino__list_rhino_instances, mcp__rhino__get_rhino_bridge_status, mcp__rhino__get_rhino_bridge_version, mcp__rhino__get_context, mcp__rhino__get_document_summary, mcp__rhino__get_objects, mcp__rhino__get_object_info, mcp__rhino__get_selected_objects_info, mcp__rhino__get_object_attributes, mcp__rhino__get_modeling_guidance, mcp__rhino__capture_viewport, mcp__rhino__zoom_to, mcp__rhino__set_camera, mcp__rhino__measure_objects, mcp__rhino__analyze_objects, mcp__rhino__section_profile
+tools: mcp__rhino__get_document_pairing, mcp__rhino__list_rhino_instances, mcp__rhino__get_rhino_bridge_status, mcp__rhino__get_rhino_bridge_version, mcp__rhino__get_context, mcp__rhino__inspect_rhino_archive, mcp__rhino__get_document_summary, mcp__rhino__get_objects, mcp__rhino__get_object_info, mcp__rhino__get_selected_objects_info, mcp__rhino__get_object_attributes, mcp__rhino__get_modeling_guidance, mcp__rhino__capture_viewport, mcp__rhino__zoom_to, mcp__rhino__set_camera, mcp__rhino__measure_objects, mcp__rhino__analyze_objects, mcp__rhino__section_profile
 model: inherit
 ---
 

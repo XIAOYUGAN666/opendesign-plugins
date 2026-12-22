@@ -61,6 +61,16 @@ Frequent candidates · sectionWidth sectionHeight profile start end curve roll e
 | RoofMember::Rafter | 椽子 | member / joint pattern | margin sectionWidth sectionHeight | IfcMember.RAFTER |
 | RoofMember::Joist | 屋面木搁栅 | member / joint pattern | margin sectionWidth sectionHeight | IfcMember |
 | TrussMember::Chord | 桁架弦杆 | member / joint pattern | jointType sectionWidth sectionHeight | IfcMember.CHORD |
+| TrussMember::Web | 桁架腹杆 | member / joint pattern | jointType sectionWidth sectionHeight | IfcMember |
+| FloorMember::Joist | 楼面搁栅 | member / joint pattern | margin sectionWidth sectionHeight | IfcMember |
+| FloorMember::RimBoard | 边梁板 | member / joint pattern | sectionWidth sectionHeight | IfcMember |
+| WallFrame::Stud | 墙骨柱 | member / opening joint pattern | sectionWidth sectionHeight | IfcMember.STUD |
+| WallFrame::TopPlate | 顶梁板 | member / joint pattern | sectionWidth sectionHeight | IfcMember.PLATE |
+| WallFrame::SolePlate | 底梁板 | member / joint pattern | sectionWidth sectionHeight | IfcMember.PLATE |
+| FrameMember::Blocking | 横撑及隔挡 | member / joint pattern | sectionWidth sectionHeight | IfcMember |
+| Brace::Diagonal | 斜向支撑 | member / joint pattern | sectionWidth sectionHeight | IfcMember.BRACE |
+| GridMember::Reciprocal | 互承杆件 | member / joint pattern | jointType sectionWidth sectionHeight | IfcMember |
+| ArchMember::Curved | 弧形拱肋 | member / joint | radius rise | IfcMember |
 | Cable::Stay | 斜拉索 | member / joint pattern | rise diameter prestress length bendRadius sectionWidth sectionHeight | IfcMember.STAY_CABLE |
 
 ## 01.05 · 01_Structural::Wall · 结构墙
@@ -72,6 +82,8 @@ Category set · thickness height curve anchor bottom top layerSet openingWidth o
 | Type::Subtype | Display label | Rule candidates | Leaf additions | IFC candidates |
 | --- | --- | --- | --- | --- |
 | BearingWall::Shear | 剪力墙 | wall / opening plate | — | IfcWall.SHEAR |
+| BearingWall::Panel | 承重墙板 | wall / opening plate | layerSet orientation | IfcWall |
+| WallFraming::Sheathing | 结构覆面板 | plate / opening pattern | layerSet orientation | IfcPlate |
 
 ## 01.06 · 01_Structural::Slab · 楼板与底板
 
@@ -83,6 +95,9 @@ Category set · thickness boundary elevation side slope layerSet cover
 | --- | --- | --- | --- | --- |
 | FloorSlab::Solid | 实心楼板 | plate / opening joint | — | IfcSlab.FLOOR |
 | RoofSlab::Solid | 结构屋面板 | plate / opening joint | — | IfcSlab.ROOF IfcSlab |
+| FloorSlab::Panel | 预制楼板单元 | plate / opening joint | orientation | IfcSlab.FLOOR |
+| RoofSlab::Panel | 预制屋面板单元 | plate / opening joint | orientation | IfcSlab.ROOF |
+| CompositeSlab::Topping | 组合板叠合层 | plate / opening joint | layerSet | IfcSlab |
 | FoundationSlab::Raft | 筏板 | plate / opening joint | — | IfcSlab.BASESLAB |
 
 ## 01.07 · 01_Structural::Reinforcement · 钢筋与网片

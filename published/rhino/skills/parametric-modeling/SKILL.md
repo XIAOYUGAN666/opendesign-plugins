@@ -7,9 +7,9 @@ metadata:
 
 # Parametric Modeling
 
-Infer the requested outcome from the user’s words and the building context. A question may need only an explanation. Distinguish inspection, editing, preview, publication and file delivery. Read only the reference needed for the current step.
+Infer the outcome from the user's words. Separate inspection, edits, preview, publication and file delivery. Read relevant local references relative to their linking file. Inspect before retrying an uncertain change.
 
-Resolve each reference from the file containing its link. Normalize the mounted path inside this skill before using `read_file`. Use the direct entry links if a nested link is unavailable. Read the current tool declarations and respect approvals. A missing result calls for inspection before retrying a write.
+For a clean editable or standardized import, read [Recovery](references/native-recovery.md) before choosing methods. Check geometry quality as well as functional organization. If timber or a hybrid is present read [Timber](references/modern-timber.md). Preserve geometry on explicit attribute-only work.
 
 ## Start with the task
 
@@ -24,7 +24,7 @@ Track each deliverable separately. For organization followed by a definition, sa
 | Build or improve the definition, layout or local construction | Read its graph and dependencies. Pick the smallest rule that preserves the design | [Canvas](references/grasshopper-layout.md) and [Generators](references/project-generators.md) |
 | Show a result, update Rhino, save or resume interrupted work | Separate the current solution, visible preview, actual objects and saved revisions | [Publication](references/rhino-publication.md) and [Readback](references/verify-model.md) |
 
-For an isolated Rhino measurement or geometry operation, use the admitted RhinoMCP tools directly. Consult `get_modeling_guidance` by topic when relevant. For building readiness, transfer or an incoming physical change, use the enabled Rhino structural-exchange entry for the exchange stage. Keep definition and building edits here. Find each skill by its actual source and path. No reference grants tool access.
+For isolated Rhino operations consult RhinoMCP and `get_modeling_guidance`. Use Rhino structural-exchange for readiness, handoff and incoming changes. Follow current tool declarations and approvals.
 
 ## Keep the work grounded
 
@@ -40,7 +40,7 @@ Start from the next change the design must survive. For a new floor layout deriv
 
 Trace each request from effective input through constraints and dependents to published pieces. For each proposed structural variable report its writable owner, unit, legal values, held edge or axis, shared consumers, local exceptions and a measurement. Mark it as driven, rebuildable with a named missing rule, or retained geometry only. For an authorized trial change one driver on an isolated state, solve, measure the intended and protected outputs, restore and recheck. A panel echo proves only a value changed.
 
-**Example.** Widen second-floor windows holding the left jamb in the elevation frame. Protect other floors and local overrides. Drive frame and opening together. Check clear width, jamb, cut and an unselected neighbor. If the cut stays fixed, inspect host references before extending the change.
+For a window resize, check the requested width, held jamb, host cut and an unaffected neighbor. Preserve local overrides.
 
 ## Lookup and return
 

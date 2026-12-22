@@ -1,6 +1,6 @@
 # Building classification and disposition
 
-Use one system across new, imported and rebuilt work. The deliverable is a building that people can isolate, measure and edit. Start with the current target and a read-only survey. In an organization-only task leave original geometry, placement and unrelated appearance intact.
+Use one system across new, imported and rebuilt work. The deliverable is a building that people can isolate, measure and edit. Start with the current target and a read-only survey. For explicit attribute-only work preserve all geometry. For editable standardization inspect import quality and [restore recoverable native shapes](native-recovery.md) in the authorized working copy while preserving design, placement and appearance. Use [timber evidence](modern-timber.md) where applicable.
 
 For an existing building use the [classification workflow](classification-workflow.md) to test and complete the supported scope. Continue proven groups when another group lacks evidence. Missing generation rules or analytical axes affect only work that depends on them.
 

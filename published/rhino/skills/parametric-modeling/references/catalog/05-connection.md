@@ -33,6 +33,10 @@ Category set · diameter length thread count pitch axis embed tolerance
 | Bolt::BraceBolt | 支撑螺栓 | connect | — | IfcMechanicalFastener.BOLT |
 | Bolt::AnchorBolt | 锚栓 | connect | — | IfcMechanicalFastener.ANCHORBOLT |
 | Screw::General | 螺钉 | connect | — | IfcMechanicalFastener.SCREW |
+| Dowel::General | 销钉 | connect / pattern | — | IfcMechanicalFastener.DOWEL |
+| Nail::General | 钉 | connect / pattern | — | IfcMechanicalFastener.NAIL |
+| Plate::NailPlate | 齿板 | connect / plate pattern | width height thickness | IfcMechanicalFastener.NAILPLATE |
+| Connector::Shear | 抗剪连接件 | connect / joint pattern | — | IfcMechanicalFastener.SHEARCONNECTOR |
 | Bonding::Weld | 焊接连接 | connect | weldSize weldLength curve | IfcFastener.WELD |
 | Bonding::General | 连接材料及紧固件 | connect | weldSize weldLength curve | IfcFastener |
 | Mechanical::General | 机械紧固件 | connect | — | IfcMechanicalFastener |
@@ -47,6 +51,10 @@ Category set · width depth height diameter contact jointType tolerance axis
 | --- | --- | --- | --- | --- |
 | NodeHub::RoofBeamHub | 屋面梁交汇节点中心筒 | joint / connect pattern | — | IfcDiscreteAccessory |
 | NodeHub::BraceSleeve | 上层支撑节点套管 | joint / connect pattern | outerDiameter wallThickness | IfcDiscreteAccessory |
+| Anchor::HoldDown | 抗拔件 | joint / connect pattern | embed | IfcDiscreteAccessory |
+| Hanger::Joist | 搁栅吊件 | joint / connect | thickness | IfcDiscreteAccessory |
+| Bearing::Seat | 承托件 | joint / connect | contact | IfcDiscreteAccessory |
+| JointPlate::Concealed | 内插板 | plate / joint connect | thickness | IfcDiscreteAccessory |
 | JointPlate::ColumnHead | 木柱柱顶多孔连接板 | joint / connect pattern | thickness holes holeDiameter | IfcPlate |
 | JointPlate::RoofNodeComposite | 屋面交汇节点组合板 | joint / connect pattern | thickness holes holeDiameter | IfcDiscreteAccessory |
 
