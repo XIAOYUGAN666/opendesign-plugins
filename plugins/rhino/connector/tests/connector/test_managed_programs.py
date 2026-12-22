@@ -102,6 +102,37 @@ async def test_script_arguments_reach_native_as_data_separate_from_source(monkey
         assert peer.command_frames[-1]["params"] == payload
 
 
+@pytest.mark.parametrize("name", [PYTHON, CSHARP])
+async def test_program_archive_references_use_bound_reads_in_order(monkeypatch, name):
+    from rhino_mcp.tools import model_document_files
+
+    tickets = {
+        "ref-1": r"D:\bound\one.3dm",
+        "ref-2": r"D:\bound\two.3dm",
+    }
+
+    def redeem(value, suffix):
+        if suffix != ".3dm" or value not in tickets:
+            raise ValueError("sensitive ticket error")
+        return tickets[value]
+
+    monkeypatch.setattr(model_document_files, "_native_path", redeem)
+    payload = {**PROGRAMS[name][1], "argv": ["ref-1"], "archive_files": list(tickets)}
+    with _peer({"status": "success", "result": {"success": True, "output": "ok"}}) as peer:
+        async with connected_client(_server(monkeypatch, peer, stdio=False)) as client:
+            response = await client.call_tool(name, {**payload, "rhino_target": TARGET})
+            assert not response.is_error, response
+            assert not any(x in str(response.content) for x in ["bound", "ref-1", "ref-2"])
+            assert peer.command_frames[-1]["params"] == {**payload, "archive_files": list(tickets.values())}
+            count = len(peer.command_frames)
+            denied = await client.call_tool(
+                name, {**payload, "archive_files": ["ref-1", "stale-file"], "rhino_target": TARGET}
+            )
+            assert denied.is_error and denied.structured_content["category"] == "invalid_argument"
+            assert "sensitive ticket" not in str(denied.content)
+            assert len(peer.command_frames) == count
+
+
 @pytest.mark.parametrize("name", PROGRAMS)
 @pytest.mark.parametrize("stdio", [True, False])
 async def test_managed_scripts_are_listed_and_run_once_with_the_bound_document(

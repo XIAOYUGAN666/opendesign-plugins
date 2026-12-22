@@ -16,13 +16,176 @@ internal static partial class NativeDeleteSdkProbe
 
     static object RunProbeScript(RhinoDoc doc, string script, params string[] arguments)
     {
+        return RunWithArchives(doc,script,new string[0], arguments);
+    }
+
+    static object RunWithArchives(RhinoDoc doc, string script, string[] sources, params string[] arguments)
+    {
         return bridge.GetType("RhinoMcpBridge.Functions.ExecuteRhinoCommonCSharp", true)
             .GetMethod("RunScript", BindingFlags.Static | BindingFlags.NonPublic)
-            .Invoke(null, new object[] {doc, script, CancellationToken.None, null, arguments});
+            .Invoke(null, new object[] {doc, script, CancellationToken.None, null, arguments, sources});
     }
+
+    static void ProbeOrganizer(List<object> cases)
+    {
+        using (var doc = RhinoDoc.CreateHeadless(null))
+        {
+            doc.ModelAbsoluteTolerance = .001;
+            var program = File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_ORGANIZE_PATH"));
+            var material = doc.Materials.Add();
+            var wood = doc.Materials[material];
+            wood.Name = "Furniture finish";
+            wood.DiffuseColor = System.Drawing.Color.Orange;
+            if (!wood.CommitChanges()) throw new Exception("Cannot set test material");
+            var mixed = doc.Layers.Add(new Layer {Name="Supplier one", Color=System.Drawing.Color.Red, RenderMaterialIndex=material});
+            var other = doc.Layers.Add(new Layer {Name="Supplier two", Color=System.Drawing.Color.Pink, PlotWeight=0.65});
+            var concealed = doc.Layers.Add(new Layer {Name="Concealed", IsVisible=false});
+            var group=doc.Groups.Add("Components");
+            var ids = new List<Guid>();
+            var box = Brep.CreateFromBox(new BoundingBox(5,1,3,17,45,903));
+            for (int n=0;n<5;n++)
+            {
+                var attrs = doc.CreateDefaultAttributes();
+                attrs.LayerIndex=n<3?mixed:n==3?other:concealed;
+                attrs.Name="Factory item "+n;
+                attrs.SetUserString("OwnerNote", "retain");
+                attrs.AddToGroup(group);
+                var item = box.DuplicateBrep();
+                item.Translate(120*n,0,0);
+                if(n==2) item.Rotate(Math.PI/2, Vector3d.XAxis, item.GetBoundingBox(true).Center);
+                ids.Add(doc.Objects.AddBrep(item,attrs));
+            }
+            var guide=doc.Objects.AddLine(new Point3d(0,0,0), new Point3d(0,0,18));
+            var protect=doc.Objects.AddPoint(new Point3d(0,0,1));
+            doc.Objects.Lock(protect, true);
+            Func<Guid,string> committed = id => {
+                var attr=doc.Objects.FindId(id).Attributes;
+                return attr.LayerIndex+"|"+attr.Name+"|"+attr.GetUserString("RecordID")+"|"+attr.GetUserString("SourceName");
+            };
+            var before = ids.ToDictionary(id=>id,committed);
+            var originalGeometry = ids.ToDictionary(id=>id,id=>doc.Objects.FindId(id).Geometry.DataCRC(0));
+            var initial = doc.Layers.Count;
+            var rows = RunProbeScript(doc,program,"map");
+            var original=(string)((IDictionary<string,object>)rows)["output"];
+            var groups = System.Text.RegularExpressions.Regex.Matches(original,@"key=([A-F0-9]{8}) n=2\b");
+            string key=groups.Count==1?groups[0].Groups[1].Value:"NO_GROUP";
+            const string posts = "01_Structural::Column::FreeStanding::Vertical|独立柱|vertical floor supports";
+            var bundle=new[]{key+"="+posts, "@"+ids[3].ToString()+"="+posts,
+                "@"+ids[4].ToString()+"=03_Interior::Frame::Cabinet::Side|柜体边框|fixed to cabinet",
+                "@"+guide.ToString()+"=90_Reference::Layout::Setout::Line|定位线|setout|Reference"};
+            var trial=RunProbeScript(doc,program,new[]{"preview"}.Concat(bundle).ToArray());
+            var conflict=RunProbeScript(doc,program,"apply",bundle[0],"@"+ids[1].ToString()+"="+posts);
+            var blocked=RunProbeScript(doc,program,"apply",bundle[0],"@"+protect.ToString()+"="+posts);
+            var malformed=RunProbeScript(doc,program,"apply",bundle[0],"@"+ids[2].ToString()+"=Short::Path|X|source");
+            var initialAttrs=doc.Objects.FindId(ids[0]).Attributes.Duplicate();
+            var edited=initialAttrs.Duplicate();
+            edited.SetUserString("OwnerNote","reviewed after map");
+            if(!doc.Objects.ModifyAttributes(ids[0],edited,true)) throw new Exception("Fixture edit failed");
+            var stale=RunProbeScript(doc,program,"preview",bundle[0]);
+            if(!doc.Objects.ModifyAttributes(ids[0],initialAttrs,true)) throw new Exception("Cannot restore attributes");
+            var untouched=ids.All(id=>before[id]==committed(id)) && doc.Layers.Count==initial;
+            var chosen=RunProbeScript(doc,program,new[]{"apply"}.Concat(bundle).ToArray());
+            var applied=ids.ToDictionary(id=>id,committed);
+            var retry=RunProbeScript(doc,program,"apply",bundle[0]);
+            var retryClean=ids.All(id=>applied[id]==committed(id));
+            var check=RunProbeScript(doc,@"
+var all=profiles.Objects();
+foreach(var o in all.OrderBy(o=>o.Attributes.Name)) {
+    var a=o.Attributes;
+    var mat=profiles.Appearance(o);
+    output.AppendLine($""{doc.Layers[a.LayerIndex].FullPath} {a.Name} {a.GetUserString(""CountAsElement"")} {a.GetUserString(""SourceName"")} {mat.MaterialName} {mat.DrawArgb}"");
+}
+");
+            var again=RunProbeScript(doc,program,"map");
+            var ga=doc.Objects.FindId(guide).Attributes;
+            var hiddenObject=doc.Objects.FindId(ids[4]);
+            var changed=ids.Where(id=>before[id]!=applied[id]).ToArray();
+            var records=changed.Select(id=>doc.Objects.FindId(id).Attributes).ToArray();
+            string target = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"classified.3dm");
+            var opts = new Rhino.FileIO.FileWriteOptions();
+            if(!doc.Write3dmFile(target,opts)) throw new Exception("Fail to save organized fixture");
+            var detached=RunWithArchives(doc,@"
+var original=doc.RuntimeSerialNumber;
+if (archives.Count!=1) throw new Exception(""One archive required"");
+using (var file=archives.Read(0)) {
+    if (file.Objects.FindId(Guid.Parse(argv[0]))==null) throw new Exception(""Source object missing"");
+}
+try { archives.Read(1); throw new Exception(""Unexpected archive""); }
+catch(ArgumentOutOfRangeException) {}
+output.Append(original==doc.RuntimeSerialNumber ? ""same"" : ""changed"");
+", new[]{target},ids[0].ToString());
+            bool restored;
+            using(var copy=Rhino.FileIO.File3dm.Read(target))
+            {
+                restored=changed.All(id=>copy.Objects.FindId(id).Attributes.GetUserString("RecordID")==
+                    doc.Objects.FindId(id).Attributes.GetUserString("RecordID") &&
+                    copy.Objects.FindId(id).Geometry.DataCRC(0)==originalGeometry[id]);
+            }
+            cases.Add(new {
+                kind="organization",detached,rows,trial,conflict,blocked,malformed,stale,untouched,chosen,retry,retryClean,check,again,
+                guide=ga.GetUserString("RecordKind")=="Reference" && ga.GetUserString("CountAsElement")=="false" && ga.GetUserString("ElementID")==null,
+                keptPlot=doc.Objects.FindId(ids[3]).Attributes.PlotWeightSource==ObjectPlotWeightSource.PlotWeightFromObject &&
+                    doc.Objects.FindId(ids[3]).Attributes.PlotWeight==doc.Layers[other].PlotWeight,
+                keptHidden=hiddenObject.IsHidden || !doc.Layers[hiddenObject.Attributes.LayerIndex].IsVisible,
+                keptOther=committed(ids[2])==before[ids[2]],restored,
+                retainedGeometry=ids.All(id=>doc.Objects.FindId(id).Geometry.DataCRC(0)==originalGeometry[id]),
+                keptAttrs=records.All(a=>a.GetUserString("OwnerNote")=="retain" && !string.IsNullOrEmpty(a.GetUserString("SourceName")) && a.GetGroupList().Contains(group)),
+                count=changed.Length, records=records.Select(a=>a.GetUserString("RecordID")).Distinct().Count(),
+                physical=records.All(a=>a.GetUserString("CountAsElement")=="true" && a.GetUserString("RecordKind")=="Element" &&
+                    !string.IsNullOrEmpty(a.GetUserString("GeometryID")) && !string.IsNullOrEmpty(a.GetUserString("ElementID"))),
+                classified=records.Count(a=>a.GetUserString("System")=="Structural" && a.GetUserString("Subtype")=="Vertical")
+            });
+        }
+    }
+
+    const string ImportedPrisms=@"
+Curve Polygon(int n,double r, double x=0, bool dent=false) {
+    var vs = Enumerable.Range(0,n).Select(i => {
+        double a=2*Math.PI*i/n, s=(dent && i==4)?.89*r:r;
+        return new Point3d(x+s*Math.Cos(a),s*Math.Sin(a),0);
+    }).ToList();
+    vs.Add(vs[0]);
+    return new PolylineCurve(vs);
+}
+Brep Prism(Curve c,params Curve[] holes) {
+    // Explicit trimmed caps and independent side faces simulate imported facets.
+    var loops=new []{c}.Concat(holes).ToList();
+    var bottom=Brep.CreatePlanarBreps(loops,.001).Single();
+    var top=bottom.DuplicateBrep();
+    Vector3d step=new Vector3d(0,0,16);
+    top.Translate(step);
+    var faces=new List<Brep>{bottom,top};
+    foreach (var loop in loops)
+        foreach(var side in loop.DuplicateSegments())
+            faces.Add(Surface.CreateExtrusion(side,step).ToBrep());
+    var solid=Brep.JoinBreps(faces,.001).Single();
+    if (solid.SolidOrientation==BrepSolidOrientation.Inward)solid.Flip();
+    if (!solid.IsSolid || !solid.IsValid)throw new Exception(""Fixture did not close"");
+    solid.Rotate(.66,new Vector3d(7,-2,1),new Point3d(3,4,5));
+    solid.Translate(12000,-21000,380);
+    return solid;
+}
+";
 
     static void ProbeProfiles(List<object> cases)
     {
+        ProbeOrganizer(cases);
+        using (var doc = RhinoDoc.CreateHeadless(null))
+        {
+            doc.ModelAbsoluteTolerance=.001;
+            var make = RunProbeScript(doc,ImportedPrisms+@"
+var blank=new Rectangle3d(Plane.WorldXY,new Interval(-50,50),new Interval(-40,40)).ToPolyline().ToPolylineCurve();
+doc.Objects.AddBrep(Prism(blank,Polygon(24,9)));
+doc.Objects.AddBrep(Prism(Polygon(26,8)));
+var beyond=Prism(Polygon(28,6));
+beyond.Translate(-5000,-6000,0);
+doc.Objects.AddBrep(beyond);
+");
+            var stock=doc.Objects.GetObjectList(ObjectType.Brep).Single(o=>((Brep)o.Geometry).Faces.Count==28);
+            var path=System.Environment.GetEnvironmentVariable("RHINO_TEST_TRACE_PATH");
+            var mates=RunProbeScript(doc,File.ReadAllText(path),stock.Id.ToString("N").Substring(0,8),"123");
+            cases.Add(new{kind="roundmates",make,mates});
+        }
         using (var doc = RhinoDoc.CreateHeadless(null))
         {
             doc.ModelAbsoluteTolerance = .001;
@@ -71,33 +234,7 @@ foreach (var axis in new []{new Vector3d(3,5,6),new Vector3d(-1,.5,3)}) {
 output.Append(""measured in cylinder frame"");
 ");
             cases.Add(new {kind="inclined_round", inclined});
-            var trial = RunProbeScript(doc, @"
-Curve Polygon(int n,double r, double x=0, bool dent=false) {
-    var vs = Enumerable.Range(0,n).Select(i => {
-        double a=2*Math.PI*i/n, s=(dent && i==4)?.89*r:r;
-        return new Point3d(x+s*Math.Cos(a),s*Math.Sin(a),0);
-    }).ToList();
-    vs.Add(vs[0]);
-    return new PolylineCurve(vs);
-}
-Brep Prism(Curve c,params Curve[] holes) {
-    // Explicit trimmed caps and independent side faces simulate imported facets.
-    var loops=new []{c}.Concat(holes).ToList();
-    var bottom=Brep.CreatePlanarBreps(loops,.001).Single();
-    var top=bottom.DuplicateBrep();
-    Vector3d step=new Vector3d(0,0,16);
-    top.Translate(step);
-    var faces=new List<Brep>{bottom,top};
-    foreach (var loop in loops)
-        foreach(var side in loop.DuplicateSegments())
-            faces.Add(Surface.CreateExtrusion(side,step).ToBrep());
-    var solid=Brep.JoinBreps(faces,.001).Single();
-    if (solid.SolidOrientation==BrepSolidOrientation.Inward)solid.Flip();
-    if (!solid.IsSolid || !solid.IsValid)throw new Exception(""Fixture did not close"");
-    solid.Rotate(.66,new Vector3d(7,-2,1),new Point3d(3,4,5));
-    solid.Translate(12000,-21000,380);
-    return solid;
-}
+            var trial = RunProbeScript(doc,ImportedPrisms+@"
 void CheckShape(Brep b, int cylinders, double expected) {
     var original=b.Faces.Count;
     var candidate=profiles.Round(b);
@@ -115,7 +252,8 @@ CheckShape(Prism(Polygon(28,13),Polygon(28,8)),2,Math.PI*(169-64)*16);
 var plate=new Rectangle3d(Plane.WorldXY,new Interval(-50,50),new Interval(-30,30)).ToPolyline().ToPolylineCurve();
 CheckShape(Prism(plate,Polygon(32,8,15),Polygon(24,6,-20),Polygon(6,4)),2,
     (6000-Math.PI*100-24*Math.Sqrt(3))*16);
-var neg=new[]{Prism(Polygon(6,15)),Prism(Polygon(16,15,0,true)),Prism(plate)};
+var neg=new[]{Prism(Polygon(6,15)),Prism(Polygon(16,15,0,true)),Prism(plate),
+    Prism(Polygon(4,20)),Prism(Polygon(4,40),Polygon(4,27))};
 foreach (var n in neg) if(profiles.Round(n).Shape!=null)throw new Exception(""Designed feature lost"");
 output.Append(""ok"");
 doc.Objects.AddBrep(Prism(Polygon(20,20)));
@@ -124,6 +262,24 @@ doc.Objects.AddBrep(Prism(plate,Polygon(20,4)));
 doc.Objects.AddBrep(Prism(Polygon(6,15)));
 ");
             cases.Add(new {kind="round", trial});
+            var measurements = RunProbeScript(doc, @"
+var observations = new List<string>();
+foreach (var body in profiles.Objects().Select(x=>x.Geometry).OfType<Brep>()) {
+    var proposed = profiles.Round(body);
+    using var candidate = proposed.Shape;
+    if (proposed.Features.Count != proposed.Bores + proposed.OuterRounds)
+        throw new Exception(""Feature count differs from proposed changes"");
+    foreach (var feature in proposed.Features) {
+        var expectedSag = feature.Radius * (1-Math.Cos(Math.PI/feature.Sides));
+        if (feature.MaxVertexError > 1e-6 || Math.Abs(feature.MaxChordSag-expectedSag)>1e-6 ||
+            Math.Abs(feature.Start.DistanceTo(feature.End)-16)>.001 || proposed.MaxDeviation < feature.MaxChordSag)
+            throw new Exception(""Chord, vertex fit or extent not measured on actual rings"");
+        observations.Add((feature.Outside ? ""stock"" : ""bore"")+Math.Round(feature.Radius));
+    }
+}
+output.Append(string.Join("","",observations.OrderBy(x=>x)));
+");
+            cases.Add(new {kind="feature_measurements", measurements});
             var openings = RunProbeScript(doc, @"
 var measures = profiles.Objects().Where(o=>o.Geometry is Brep)
    .Select(o => profiles.Measure((Brep)o.Geometry)).ToArray();
@@ -134,15 +290,15 @@ if(profiles.Measure(sheet).Tunnels!=null)throw new Exception(""Sheet is not a cl
             cases.Add(new {kind="openings", openings});
             var before = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
             var survey = RunProbeScript(doc, File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_SURVEY_PATH")));
-            var contrastFile = System.Environment.GetEnvironmentVariable("RHINO_TEST_CONTRAST_PATH");
-            var contrast = RunProbeScript(doc, File.ReadAllText(contrastFile));
+            var contrastFile = System.Environment.GetEnvironmentVariable("RHINO_TEST_ORGANIZE_PATH");
+            var contrast = RunProbeScript(doc, File.ReadAllText(contrastFile),"detail");
             cases.Add(new {kind="contrast", contrast});
             var after = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
             cases.Add(new {kind="skill_survey", survey, unchanged = before.SequenceEqual(after)});
             // Page across different layers even when the first one has many more shape families.
-            var first = RunProbeScript(doc, File.ReadAllText(contrastFile), "0", "2");
-            var tail = RunProbeScript(doc, File.ReadAllText(contrastFile), "2", "90");
-            var focused = RunProbeScript(doc, File.ReadAllText(contrastFile), "0", "10", "Parent::Child");
+            var first = RunProbeScript(doc, File.ReadAllText(contrastFile), "detail", "0", "2");
+            var tail = RunProbeScript(doc, File.ReadAllText(contrastFile), "detail", "2", "90");
+            var focused = RunProbeScript(doc, File.ReadAllText(contrastFile), "detail", "0", "10", "Parent::Child");
             cases.Add(new {kind="balanced",first,tail,focused});
             var traceFile = System.Environment.GetEnvironmentVariable("RHINO_TEST_TRACE_PATH");
             if (File.Exists(traceFile))

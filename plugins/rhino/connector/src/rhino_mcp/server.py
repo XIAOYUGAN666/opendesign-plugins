@@ -495,11 +495,17 @@ def _targeted_tool(fn, name: str):
         EngineeringTarget if name in {"get_context", CAPABILITIES_COMMAND} or supplied
         else DocumentTarget
     )
-    tool.__signature__ = signature.replace(parameters=[  # type: ignore[attr-defined]
-        *signature.parameters.values(),
-        inspect.Parameter("rhino_target", inspect.Parameter.KEYWORD_ONLY,
-                          annotation=target_type),
-    ], return_annotation=CallToolResult if program else signature.return_annotation)
+    target = inspect.Parameter("rhino_target", inspect.Parameter.KEYWORD_ONLY, annotation=target_type)
+    if program:
+        # Bind the destination before generating a potentially large program.
+        # The SDK injects the context and passes public arguments by name.
+        context, *inputs = signature.parameters.values()
+        parameters = [context, target, *(p.replace(kind=inspect.Parameter.KEYWORD_ONLY) for p in inputs)]
+    else:
+        parameters = [*signature.parameters.values(), target]
+    tool.__signature__ = signature.replace(  # type: ignore[attr-defined]
+        parameters=parameters, return_annotation=CallToolResult if program else signature.return_annotation
+    )
     return tool
 
 

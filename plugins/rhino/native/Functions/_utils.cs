@@ -14,13 +14,13 @@ internal static class NativeFunctions
             ? property
             : default;
 
-    internal static string[] ScriptArguments(JsonElement parameters)
+    internal static string[] ScriptArguments(JsonElement parameters, string field = "argv")
     {
-        var data = Property(parameters, "argv");
+        var data = Property(parameters, field);
         if (data.ValueKind == JsonValueKind.Undefined) return Array.Empty<string>();
         if (data.ValueKind != JsonValueKind.Array ||
             data.EnumerateArray().Any(value => value.ValueKind != JsonValueKind.String))
-            throw new NativeCommandException("invalidParameters", "argv must be a string array.");
+            throw new NativeCommandException("invalidParameters", $"{field} must be a string array.");
         return data.EnumerateArray().Select(value => value.GetString()!).ToArray();
     }
 

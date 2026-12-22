@@ -2,18 +2,25 @@ using Rhino.Geometry;
 
 namespace RhinoMcpBridge.Functions;
 
-/// <summary>An unattached candidate. Its geometry belongs to the caller. MaxDeviation is measured at the original chords.</summary>
+/// <summary>A matched side band. Errors are measured against the two proposed end circles, in model units.</summary>
+public sealed record RoundFeature(bool Outside, int Sides, Point3d Start, Point3d End,
+    double Radius, double MaxVertexError, double MaxChordSag);
+
+/// <summary>An unattached candidate. The caller owns Shape. MaxDeviation includes a modeling tolerance.</summary>
 public sealed record RoundProposal(Brep? Shape, int OuterRounds, int Bores, double MaxDeviation,
-    double VolumeDelta, string Reason);
+    double VolumeDelta, string Reason)
+{
+    public IReadOnlyList<RoundFeature> Features { get; init; } = Array.Empty<RoundFeature>();
+}
 
 internal static class RoundFeatures
 {
     private sealed record Ring(BrepLoop Loop, Point3d[] Points, Circle Circle, int[] Walls,
-        double Area, double Error);
+        double Area);
 
-    private sealed record Pair(Ring A, Ring B, Circle BaseCircle, double Height, double Deviation)
+    private sealed record Pair(Ring A, Ring B, Circle BaseCircle, double Height, RoundFeature Feature)
     {
-        public bool Outside => A.Loop.LoopType == BrepLoopType.Outer;
+        public bool Outside => Feature.Outside;
         public double Increment => (Outside ? 1 : -1) * Height *
             (Math.PI * BaseCircle.Radius * BaseCircle.Radius - (A.Area + B.Area) / 2);
     }
@@ -108,7 +115,8 @@ internal static class RoundFeatures
             double margin = source * 1e-6 + pairs.Sum(p => p.Height * p.BaseCircle.Radius * tolerance * 8);
             if (!(source > 0 && Math.Abs(delta - expected) <= margin))
                 return Skip("Volume change is inconsistent with the measured chords.");
-            double deviation = pairs.Max(p => p.Deviation);
+            var measured = pairs.Select(p => p.Feature).ToArray();
+            double deviation = measured.Max(f => Math.Max(f.MaxVertexError, f.MaxChordSag)) + tolerance;
             var oldBox = original.GetBoundingBox(true);
             var newBox = test.GetBoundingBox(true);
             if (!oldBox.IsValid || !newBox.IsValid ||
@@ -116,7 +124,10 @@ internal static class RoundFeatures
                 oldBox.Max.DistanceTo(newBox.Max) > Math.Sqrt(3) * (deviation + tolerance))
                 return Skip("The body moved outside the original chord envelope.");
             return new RoundProposal(test.DuplicateBrep(), pairs.Count(p => p.Outside),
-                pairs.Count(p => !p.Outside), deviation, delta, "Candidate only. Confirm design intent and fit.");
+                pairs.Count(p => !p.Outside), deviation, delta, "Candidate only. Confirm design intent and fit.")
+            {
+                Features = measured
+            };
         }
         finally
         {
@@ -149,7 +160,6 @@ internal static class RoundFeatures
         double chord = 2 * circle.Radius * Math.Sin(Math.PI / n);
         double maxError = Math.Min(tol * 2, chord * .005);
         double area = 0;
-        double deviation = 0;
         int sign = 0;
         for (int i = 0; i < n; i++)
         {
@@ -162,10 +172,8 @@ internal static class RoundFeatures
             if (oriented == 0 || (i != 0 && Math.Sign(oriented) != sign)) return null;
             sign = Math.Sign(oriented);
             area += Math.Abs(oriented) * .5;
-            var mid = (a + b) * .5;
-            deviation = Math.Max(deviation, mid.DistanceTo(circle.ClosestPoint(mid)));
         }
-        return new Ring(loop, points, circle, band.OrderBy(i => i).ToArray(), area, deviation);
+        return new Ring(loop, points, circle, band.OrderBy(i => i).ToArray(), area);
     }
 
     private static Pair? Match(Ring a, Ring b, double tol)
@@ -187,11 +195,24 @@ internal static class RoundFeatures
         int start = Array.FindIndex(b.Points, p => p.DistanceTo(axisX) <= tol * 2);
         if (start < 0) return null;
         int step = b.Points[(start + 1) % n].DistanceTo(a.Points[1] + move) <= tol * 2 ? 1 : -1;
+        var end = new Cylinder(circle, height).CircleAt(height);
+        double vertexError = 0, sag = 0;
+        void Observe(Ring rim, Circle target, int i)
+        {
+            var p = rim.Points[i];
+            var mid = (p + rim.Points[(i + 1) % n]) * .5;
+            vertexError = Math.Max(vertexError, p.DistanceTo(target.ClosestPoint(p)));
+            sag = Math.Max(sag, mid.DistanceTo(target.ClosestPoint(mid)));
+        }
         for (int i = 0; i < n; i++)
         {
-            if (a.Points[i].DistanceTo(circle.ClosestPoint(a.Points[i])) > tol ||
-                (a.Points[i] + move).DistanceTo(b.Points[(start + i*step + n) % n]) > tol * 2) return null;
+            if ((a.Points[i] + move).DistanceTo(b.Points[(start + i*step + n) % n]) > tol * 2) return null;
+            Observe(a, circle, i);
+            Observe(b, end, i);
         }
-        return new Pair(a,b,circle,height,Math.Max(a.Error,b.Error) + tol);
+        if (vertexError > tol) return null;
+        var feature = new RoundFeature(a.Loop.LoopType == BrepLoopType.Outer, n, circle.Center,
+            end.Center, radius, vertexError, sag);
+        return new Pair(a, b, circle, height, feature);
     }
 }

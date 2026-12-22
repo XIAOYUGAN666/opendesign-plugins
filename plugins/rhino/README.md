@@ -28,7 +28,9 @@ Pass explicit /workspace/ targets for opening and saving documents. Choose creat
 
 ### Programs and recovery
 
-For an editable import the [modeling skill](skills/parametric-modeling/SKILL.md) distinguishes preserving the original from editing a verified copy. Its C# programs cover a feature survey, sampling across layers, local cuts and neighbor evidence, and preview or selective application of validated round proposals. Only the recovery program in explicit apply mode replaces objects. Inspect definitions, design intent, per-face information, fit and resulting geometry separately. Script bodies can be reviewed and adapted as project files.
+For an editable import the [modeling skill](skills/parametric-modeling/SKILL.md) separates protected inputs from the working document. Use the included programs to survey, compare section and contact evidence, and test detached round features. The recovery program replaces selected geometry only in apply mode. The organization program maps or previews without changes, and creates layers and occurrence attributes for assigned independent parts in apply mode. Check actual roles, shared definitions, fit and file readback separately.
+
+Use the current `rhino_target` returned by `get_context`. To compare saved models without opening them as active documents, pass the optional `archive_files` list of project .3dm paths. The host authorizes those reads and the connector resolves their tickets. In either language, `archives.Read(index)` returns a detached RhinoCommon File3dm. Dispose it when finished. The active model remains the target of the program. Supplying archive inputs grants no edit rights on a protected source and does not sandbox the program.
 
 Python and C# accept optional `argv` string lists. The Bridge supplies the values as data in a per-run global. On a host supporting program references, send `@` and a listed signed script path as `code`, with `argv` separately. The source digest describes the same program across different argument sets. Retain the exact arguments in the invocation decision and confirm the active document. Keep secrets out of code and arguments.
 

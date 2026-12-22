@@ -58,7 +58,7 @@ def native_delete_receipts(tmp_path_factory):
         env={
             **os.environ,
             "RHINO_TEST_SURVEY_PATH": str(skill / "scripts/survey.cs"),
-            "RHINO_TEST_CONTRAST_PATH": str(skill / "scripts/contrast.cs"),
+            "RHINO_TEST_ORGANIZE_PATH": str(skill / "scripts/organize.cs"),
             "RHINO_TEST_EXAMPLE_PATH": str(example),
             "RHINO_TEST_RECOVER_PATH": str(skill / "scripts/recover.cs"),
             "RHINO_TEST_TRACE_PATH": str(skill / "scripts/trace.cs"),
@@ -192,6 +192,12 @@ def test_real_sdk_round_proposals_keep_nonround_features_and_original(native_del
     assert result["output"] == "1/0 1/1 0/2 ok"
 
 
+def test_proposals_expose_the_measured_rims_separately_from_chord_displacement(native_delete_receipts):
+    trial = native_delete_receipts["feature_measurements"]["measurements"]
+    assert trial["success"], (trial.get("message"), trial.get("output"))
+    assert trial["output"] == "bore4,bore8,stock13,stock20"
+
+
 def test_reusable_skill_survey_measures_without_editing(native_delete_receipts):
     record = native_delete_receipts["skill_survey"]
     response = record["survey"]
@@ -201,6 +207,31 @@ def test_reusable_skill_survey_measures_without_editing(native_delete_receipts):
     assert "roundCandidates=3" in report and "outside=2" in report
     assert "bores=2" in report and "errors=0" in report
     assert "cylinders=" in report and "layers=" in report
+
+
+def test_functional_assignments_preserve_identity_and_unselected_geometry(native_delete_receipts):
+    report = native_delete_receipts["organization"]
+    for stage in ("rows", "trial", "chosen", "check", "again"):
+        assert report[stage]["success"], (stage, report[stage])
+    assert report["detached"]["success"], report["detached"].get("message")
+    assert report["detached"]["output"] == "same"
+    assert "remaining=0" in report["rows"]["output"]
+    assert "selected=5" in report["trial"]["output"] and "changed=0" in report["trial"]["output"]
+    assert report["untouched"], report
+    for stage in ("conflict", "blocked", "malformed", "stale", "retry"):
+        assert "changed=0" in report[stage]["output"] and "refused" in report[stage]["output"]
+    assert "changed=5" in report["chosen"]["output"], report["chosen"]
+    assert "registered=5" in report["again"]["output"]
+    assert report["retryClean"] and report["keptOther"]
+    assert report["restored"] and report["retainedGeometry"]
+    assert report["count"] == report["records"] == 4
+    assert report["keptAttrs"] and report["keptHidden"] and report["keptPlot"]
+    assert report["physical"] and report["guide"] and report["classified"] == 3
+    layers = report["check"]["output"].splitlines()
+    assert sum("::Vertical " in line for line in layers) == 3
+    assert sum("Furniture finish" in line for line in layers) == 3
+    assert any("Factory item 3" in line and "Furniture finish" not in line for line in layers)
+    assert any("::Cabinet::Side" in line for line in layers)
 
 
 def test_role_evidence_reports_contrasts_and_exceptions_without_changes(native_delete_receipts):
@@ -244,6 +275,16 @@ def test_trace_reports_end_leads_and_sections_with_mixed_selection(native_delete
     assert output.count("support leads") == 4
 
 
+def test_trace_follows_a_unique_short_id_and_checks_only_overlapping_rounds(native_delete_receipts):
+    sample = native_delete_receipts["roundmates"]
+    result = sample["mates"]
+    assert sample["make"]["success"] and result["success"], result
+    text = result["output"]
+    assert "stock D=16" in text and "bore D=18" in text and "radialGap=1 " in text
+    assert "overlap=16" in text and text.count("radialGap=") == 1
+    assert "not found 123" in text
+
+
 def test_reusable_recovery_requires_current_family_keys_and_preserves_identity(native_delete_receipts):
     assert "batch" in native_delete_receipts, "reusable recovery program missing"
     batch = native_delete_receipts["batch"]
@@ -251,6 +292,9 @@ def test_reusable_recovery_requires_current_family_keys_and_preserves_identity(n
         assert batch[result]["success"], batch[result]
     preview = batch["preview"]["output"]
     assert "eligible=3" in preview and "changed=0" in preview and preview.count("key=") == 3
+    plate = next(line for line in preview.splitlines() if "outer=0 bores=1" in line)
+    assert "bores-only" in plate and "diameter=8" in plate
+    assert "vertexError=" in plate and "sag=" in plate and "sides=20" in plate
     assert "stale" in batch["invalid"]["output"] and batch["unchanged"]
     assert "changed=1" in batch["one"]["output"] and batch["changed"] == 1
     assert batch["identitiesKept"] and batch["retryClean"]

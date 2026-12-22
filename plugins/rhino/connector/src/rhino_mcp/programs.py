@@ -53,6 +53,21 @@ def run_program(fn, target: DocumentTarget, arguments: dict[str, Any]) -> CallTo
                 "message": "Provide nonempty source.",
             }
         )
+    if arguments.get("archive_files"):
+        from rhino_mcp.tools.model_document_files import _native_path
+
+        try:
+            arguments["archive_files"] = [
+                _native_path(ticket, ".3dm") for ticket in arguments["archive_files"]
+            ]
+        except ValueError:
+            return feedback(
+                {
+                    "success": False,
+                    "category": "invalid_argument",
+                    "message": "No command sent. Check authorized /workspace/ .3dm archive_files.",
+                }
+            )
     try:
         result = fn(**arguments)
     except BridgeError as error:

@@ -2,6 +2,7 @@ from typing import Any, Dict
 
 from mcp.server.mcpserver import Context
 
+from rhino_mcp.bridge import DocumentTarget, engineering_target
 from rhino_mcp.server import get_rhino_connection
 
 
@@ -12,7 +13,8 @@ def get_context(ctx: Context) -> Dict[str, Any]:
 
     Returns, for the active document and active viewport only:
     - rhino_document_id, is_read_only and is_modified. Recheck after a save or switch.
-      Bind the verified working identity in rhino_target for later operations.
+    - rhino_target ready to pass unchanged to tools on this document. Refresh after a switch.
+      For a Grasshopper edit bind the verified gh_document_id separately.
     - document_name (null when untitled) and document_path (withheld)
     - units, absolute_tolerance, angle_tolerance (degrees)
     - current_layer (full path) and layer_count
@@ -31,4 +33,11 @@ def get_context(ctx: Context) -> Dict[str, Any]:
     new authorized file before running scripts. For the layer hierarchy and
     per-layer counts use get_document_summary; for objects use get_objects.
     """
-    return get_rhino_connection(ctx).send_command("get_context")
+    snapshot = get_rhino_connection(ctx).send_command("get_context")
+    active = engineering_target.get()
+    if active is None or snapshot.get("success") is False or "rhino_document_id" not in snapshot:
+        return snapshot
+    # Bind only the instance used for this read and the document actually returned.
+    # A previous Grasshopper selection does not establish the active definition.
+    target = DocumentTarget(instance_id=active.instance_id, rhino_document_id=snapshot["rhino_document_id"])
+    return {**snapshot, "rhino_target": target.model_dump(mode="json", exclude_none=True)}

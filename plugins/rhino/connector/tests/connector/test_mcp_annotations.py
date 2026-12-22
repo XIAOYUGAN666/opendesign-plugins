@@ -100,6 +100,47 @@ DESTRUCTIVE_TOOLS = {
 
 
 @pytest.mark.asyncio
+async def test_program_descriptors_put_the_verified_target_before_large_source():
+    async with connected_client(rhino_mcp.mcp) as client:
+        tools = {t.name: t.input_schema for t in (await client.list_tools()).tools}
+    for name in ("execute_rhinocommon_csharp_code", "execute_rhinoscript_python_code", "run_command"):
+        schema = tools[name]
+        assert next(iter(schema["properties"])) == schema["required"][0] == "rhino_target"
+        target = schema["$defs"]["DocumentTarget"]
+        assert set(target["required"]) == {"rhino_document_id", "instance_id"}
+        binding = target["properties"]["instance_id"]
+        assert binding["minLength"] == binding["maxLength"] == len("si_" + "a" * 64)
+
+
+def test_context_returns_a_reusable_target_for_the_verified_document(monkeypatch):
+    from importlib import import_module
+    from unittest.mock import Mock
+
+    from rhino_mcp.bridge import DocumentTarget, EngineeringTarget, engineering_target
+    from rhino_mcp.server import _targeted_tool
+
+    context = import_module("rhino_mcp.tools.get_context")
+    slot = Mock()
+    monkeypatch.setattr(context, "get_rhino_connection", lambda _: slot)
+    read = _targeted_tool(context.get_context, "get_context")
+    source = {"rhino_document_id": 12, "document_name": "input"}
+    slot.send_command.return_value = source
+    first = read(None, rhino_target=EngineeringTarget(instance_id="si_" + "3" * 64))
+    selected = DocumentTarget.model_validate(first["rhino_target"])
+    assert selected.rhino_document_id == 12 and selected.instance_id == "si_" + "3" * 64
+    assert selected.gh_document_id is None
+    assert "rhino_target" not in source and engineering_target.get() is None
+    slot.send_command.return_value = {"rhino_document_id": 88, "document_name": "another"}
+    next_value = read(None, rhino_target=EngineeringTarget(instance_id="si_" + "0" * 64))
+    assert next_value["rhino_target"] == {"rhino_document_id": 88, "instance_id": "si_" + "0" * 64}
+    assert engineering_target.get() is None
+    slot.send_command.return_value = {"success": False}
+    error = read(None, rhino_target=EngineeringTarget(instance_id="si_" + "0" * 64))
+    assert error.is_error and "rhino_target" not in error.structured_content
+    assert engineering_target.get() is None
+
+
+@pytest.mark.asyncio
 async def test_every_discovered_tool_has_complete_boolean_annotations() -> None:
     async with connected_client(rhino_mcp.mcp) as client:
         tools = (await client.list_tools()).tools

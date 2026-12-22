@@ -45,7 +45,10 @@ class EngineeringTarget(BaseModel):
     """Identity of the Rhino instance and the documents observed for a tool call."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
-    instance_id: str = Field(pattern=r"^si_[0-9a-f]{64}$", description="Select this ID from list_rhino_instances.")
+    instance_id: str = Field(
+        pattern=r"^si_[0-9a-f]{64}$", min_length=67, max_length=67,
+        description="Use the exact instance selected from list_rhino_instances.",
+    )
     rhino_document_id: int | None = Field(
         default=None, strict=True, gt=0, le=4294967295,
         description="Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
@@ -64,7 +67,7 @@ class EngineeringTarget(BaseModel):
 
 
 class DocumentTarget(EngineeringTarget):
-    """The selected instance and current document, refreshed after opening or switching."""
+    """Pass the rhino_target object returned by get_context for the intended document."""
 
     rhino_document_id: int = Field(
         strict=True, gt=0, le=4294967295,

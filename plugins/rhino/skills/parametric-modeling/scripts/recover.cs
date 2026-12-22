@@ -14,7 +14,8 @@ bool Eligible(RhinoObject o, Brep b) =>
     !b.HasUserData && !b.Faces.Any(f => !f.PerFaceColor.IsEmpty || f.HasUserData);
 string Family(RhinoObject o, int outer, int holes) =>
     $"{doc.Layers[o.Attributes.LayerIndex].FullPath} outer={outer} bores={holes}";
-var rows = new List<(string Family, Guid Id, uint Serial, uint Crc, int Saved, double Gap, double Change)>();
+var rows = new List<(string Family, Guid Id, uint Serial, uint Crc, int Saved, double Gap,
+    double Change, string Scope, double Small, double Large, double Fit, double Sag, int MinSides, int MaxSides)>();
 int kept = 0, errors = 0, changed = 0;
 foreach (var obj in profiles.Objects().OrderBy(o => o.Id))
 {
@@ -27,7 +28,11 @@ foreach (var obj in profiles.Objects().OrderBy(o => o.Id))
         if (!Eligible(obj,body)) { kept++; continue; }
         rows.Add((Family(obj,proposal.OuterRounds,proposal.Bores), obj.Id, obj.RuntimeSerialNumber,
             body.DataCRC(0), body.Faces.Count - detached.Faces.Count, proposal.MaxDeviation,
-            Math.Abs(proposal.VolumeDelta) / Math.Abs(body.GetVolume())));
+            Math.Abs(proposal.VolumeDelta) / Math.Abs(body.GetVolume()),
+            proposal.OuterRounds==0 ? "bores-only" : proposal.Bores==0 ? "outer-only" : "outer-and-bores",
+            proposal.Features.Min(f => 2*f.Radius), proposal.Features.Max(f => 2*f.Radius),
+            proposal.Features.Max(f=>f.MaxVertexError), proposal.Features.Max(f=>f.MaxChordSag),
+            proposal.Features.Min(f=>f.Sides), proposal.Features.Max(f=>f.Sides)));
     }
     catch (Exception e)
     {
@@ -50,12 +55,19 @@ output.AppendLine($"mode={mode} units={doc.ModelUnitSystem} eligible={rows.Count
     $"errors={errors} families={families.Length}");
 if (!apply)
 {
+    output.AppendLine($"Detached valid solids. Model tolerance={doc.ModelAbsoluteTolerance:G5}. " +
+        "vertexError = original vertices to fitted circles. sag = chord midpoints to circles. " +
+        "bores-only preserves the outer profile. Check mates and intentional facets independently.");
+    string Range(double a,double b) => a.ToString("G6")==b.ToString("G6") ? $"{a:G6}" : $"{a:G6}..{b:G6}";
     foreach (var family in families.Skip(offset).Take(32))
     {
         var g = family.Members;
         var worst = g.OrderByDescending(x=>x.Gap).First();
-        output.AppendLine($"key={family.Key} {g.Key} n={g.Count()} faceGain={g.Sum(x=>x.Saved)} " +
-            $"maxChord={worst.Gap:G5} maxVolumeRatio={g.Max(x=>x.Change):G4} inspect={worst.Id}");
+        output.AppendLine($"key={family.Key} {g.Key} {worst.Scope} n={g.Count()} faceGain={g.Sum(x=>x.Saved)} " +
+            $"sides={Range(g.Min(x=>x.MinSides),g.Max(x=>x.MaxSides))} " +
+            $"diameter={Range(g.Min(x=>x.Small),g.Max(x=>x.Large))} " +
+            $"vertexError={g.Max(x=>x.Fit):G4} sag={g.Max(x=>x.Sag):G5} bound={worst.Gap:G5} " +
+            $"maxVolumeRatio={g.Max(x=>x.Change):G4} inspect={worst.Id}");
     }
     output.AppendLine($"remaining={Math.Max(0,families.Length-offset-32)}. Check intent and clearances before apply.");
 }

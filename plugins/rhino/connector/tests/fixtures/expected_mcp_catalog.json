@@ -61,10 +61,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -143,10 +145,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -243,10 +247,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -338,10 +344,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -433,10 +441,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -629,10 +639,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -712,10 +724,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -867,10 +881,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -941,10 +957,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1038,10 +1056,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1113,10 +1133,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1193,10 +1215,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1261,7 +1285,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1335,10 +1361,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1385,10 +1413,13 @@
     },
     {
       "name": "execute_rhinocommon_csharp_code",
-      "description": "Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.\n\n    Pass .cs/.csx to this C# tool and optional string array argv as data. The\n    script sees global argv (empty by default). Keep secrets out of arguments.\n    Keep the bound document active during the undo event. Switch files separately\n    with open_rhino_document or save_rhino_document.\n    Supply code and the instance_id and rhino_document_id verified with get_context\n    in rhino_target. Globals include doc (RhinoDoc), output (StringBuilder) and gh\n    (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,\n    System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.\n\n    The profiles global supplies geometry evidence without document changes.\n    profiles.Objects() includes hidden and locked top-level active objects.\n    profiles.Appearance(obj) resolves DrawArgb, MaterialName, DiffuseArgb,\n    Transparency, RenderId and RenderHash on a live object. Re-fetch by ID\n    after changes. Material table indices alone can be misleading.\n    profiles.Measure(brep) reports local box Length, Width, Thickness, Axis, ZRatio,\n    Center, Start, End, InnerLoops and FaceCount. Check actual sections and neighbors.\n    profiles.Round(brep) proposes a detached analytic replacement for matching faceted\n    rims, with Shape (null if unsuitable), Bores, OuterRounds, MaxDeviation, VolumeDelta\n    and Reason. Confirm intent and fit before any explicit doc.Objects.Replace.\n\n    Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());\n    For mutations check return values and report IDs for independent readback.\n\n    Code has Rhino's document, file and network privileges. No dry run, sandbox\n    or guaranteed rollback. Use compilationError line and column to correct code.\n    After runtimeError or cancellation, inspect get_context and the changed IDs\n    for partial writes. Never replay an unconfirmed operation.\n    ",
+      "description": "Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.\n\n    Pass rhino_target from get_context on the verified working document first.\n    Supply C# source or a .cs/.csx program and optional string array argv as data. The\n    script sees global argv (empty by default). Keep secrets out of arguments.\n    To compare saved models, pass /workspace/*.3dm paths in archive_files.\n    Use archives.Count and archives.Read(0) for a detached Rhino.FileIO.File3dm\n    in the given order. Dispose each model when done. Literal /workspace/ paths\n    inside source or argv cannot be opened by Rhino.\n    Keep the bound document active during the undo event. Switch files separately\n    with open_rhino_document or save_rhino_document.\n    Globals include doc (RhinoDoc), output (StringBuilder) and gh\n    (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,\n    System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.\n\n    The profiles global supplies geometry evidence without document changes.\n    profiles.Objects() includes hidden and locked top-level active objects.\n    profiles.Appearance(obj) resolves DrawArgb, MaterialName, DiffuseArgb,\n    Transparency, RenderId and RenderHash on a live object. Re-fetch by ID\n    after changes. Material table indices alone can be misleading.\n    profiles.Measure(brep) reports local box Length, Width, Thickness, Axis, ZRatio,\n    Center, Start, End, InnerLoops and FaceCount. Check actual sections and neighbors.\n    profiles.Round(brep) proposes a detached analytic replacement for matching faceted\n    rims, with Shape (null if unsuitable), Bores, OuterRounds, MaxDeviation,\n    VolumeDelta and Reason. Each item in Features has Outside, Radius, Sides, Start,\n    End, MaxVertexError and MaxChordSag. Confirm intent and fit before replacement.\n\n    Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());\n    For mutations check return values and report IDs for independent readback.\n\n    Code has Rhino's document, file and network privileges. No dry run, sandbox\n    or guaranteed rollback. Use compilationError line and column to correct code.\n    After runtimeError or cancellation, inspect get_context and the changed IDs\n    for partial writes. Never replay an unconfirmed operation.\n    ",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/DocumentTarget"
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -1408,22 +1439,36 @@
             "default": null,
             "title": "Argv"
           },
-          "rhino_target": {
-            "$ref": "#/$defs/DocumentTarget"
+          "archive_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Archive Files"
           }
         },
         "required": [
-          "code",
-          "rhino_target"
+          "rhino_target",
+          "code"
         ],
         "type": "object",
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1470,10 +1515,13 @@
     },
     {
       "name": "execute_rhinoscript_python_code",
-      "description": "Run Python inside Rhino on the working document selected by rhino_target.\n\n    Pass .py to this Python tool and optional string array argv as data. The\n    script sees global argv (empty by default). Keep secrets out of arguments.\n    Keep the bound document active during the undo event. Switch files separately\n    with open_rhino_document or save_rhino_document.\n    Supply code and the instance_id and rhino_document_id verified with get_context.\n    Bind gh_document_id for the verified GH_Document variable gh. Use this for custom inspection,\n    grouped edits or Grasshopper automation. Check uncertain rhinoscriptsyntax\n    signatures with get_rhinoscript_docs or search_rhinoscript_functions.\n\n    Example: import scriptcontext as sc; print(sc.doc.RuntimeSerialNumber)\n    Use print for output. Report affected IDs and check return values.\n\n    This code can write documents and access files or the network with Rhino's\n    privileges. No dry run, sandbox or guaranteed rollback. Check success, output,\n    category and any source location. After failure, check get_context and read\n    affected objects before continuing. Never replay an unconfirmed edit.\n    ",
+      "description": "Run Python inside Rhino on the working document selected by rhino_target.\n\n    Pass .py to this Python tool and optional string array argv as data. The\n    script sees global argv (empty by default). Keep secrets out of arguments.\n    To compare saved models, pass /workspace/*.3dm paths in archive_files.\n    Use archives.Count and archives.Read(0) for a detached Rhino.FileIO.File3dm\n    in the given order. Dispose each model when done. Literal /workspace/ paths\n    inside source or argv cannot be opened by Rhino.\n    Keep the bound document active during the undo event. Switch files separately\n    with open_rhino_document or save_rhino_document.\n    Supply code and the instance_id and rhino_document_id verified with get_context.\n    Bind gh_document_id for the verified GH_Document variable gh. Use this for custom inspection,\n    grouped edits or Grasshopper automation. Check uncertain rhinoscriptsyntax\n    signatures with get_rhinoscript_docs or search_rhinoscript_functions.\n\n    Example: import scriptcontext as sc; print(sc.doc.RuntimeSerialNumber)\n    Use print for output. Report affected IDs and check return values.\n\n    This code can write documents and access files or the network with Rhino's\n    privileges. No dry run, sandbox or guaranteed rollback. Check success, output,\n    category and any source location. After failure, check get_context and read\n    affected objects before continuing. Never replay an unconfirmed edit.\n    ",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/DocumentTarget"
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -1493,22 +1541,36 @@
             "default": null,
             "title": "Argv"
           },
-          "rhino_target": {
-            "$ref": "#/$defs/DocumentTarget"
+          "archive_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Archive Files"
           }
         },
         "required": [
-          "code",
-          "rhino_target"
+          "rhino_target",
+          "code"
         ],
         "type": "object",
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1600,10 +1662,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1675,10 +1739,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1725,7 +1791,7 @@
     },
     {
       "name": "get_context",
-      "description": "\n    Identify the active target on first use. Reuse the verified target for a batch.\n    Identical snapshots cannot verify geometry. Use object queries or a script for that.\n\n    Returns, for the active document and active viewport only:\n    - rhino_document_id, is_read_only and is_modified. Recheck after a save or switch.\n      Bind the verified working identity in rhino_target for later operations.\n    - document_name (null when untitled) and document_path (withheld)\n    - units, absolute_tolerance, angle_tolerance (degrees)\n    - current_layer (full path) and layer_count\n    - object_count and objects_by_type (top 8 types by count, descending).\n      Counts include hidden and locked top-level objects. Definition contents\n      and reference worksessions are separate. Use get_objects with include_hidden=true\n      to inspect that scope.\n    - selection_count and selected_ids (first 20)\n    - viewport: name (also as viewport_name), projection (\"perspective\" or\n      \"parallel\"), display_mode, camera_location and camera_target as\n      [x, y, z], camera_up and lens_length\n    - scene_bounding_box {min, max}, null when the document is empty\n    - grasshopper_definition_count (open Grasshopper definitions)\n\n    For a protected source, use save_rhino_document with action=save_as at a\n    new authorized file before running scripts. For the layer hierarchy and\n    per-layer counts use get_document_summary; for objects use get_objects.\n    ",
+      "description": "\n    Identify the active target on first use. Reuse the verified target for a batch.\n    Identical snapshots cannot verify geometry. Use object queries or a script for that.\n\n    Returns, for the active document and active viewport only:\n    - rhino_document_id, is_read_only and is_modified. Recheck after a save or switch.\n    - rhino_target ready to pass unchanged to tools on this document. Refresh after a switch.\n      For a Grasshopper edit bind the verified gh_document_id separately.\n    - document_name (null when untitled) and document_path (withheld)\n    - units, absolute_tolerance, angle_tolerance (degrees)\n    - current_layer (full path) and layer_count\n    - object_count and objects_by_type (top 8 types by count, descending).\n      Counts include hidden and locked top-level objects. Definition contents\n      and reference worksessions are separate. Use get_objects with include_hidden=true\n      to inspect that scope.\n    - selection_count and selected_ids (first 20)\n    - viewport: name (also as viewport_name), projection (\"perspective\" or\n      \"parallel\"), display_mode, camera_location and camera_target as\n      [x, y, z], camera_up and lens_length\n    - scene_bounding_box {min, max}, null when the document is empty\n    - grasshopper_definition_count (open Grasshopper definitions)\n\n    For a protected source, use save_rhino_document with action=save_as at a\n    new authorized file before running scripts. For the layer hierarchy and\n    per-layer counts use get_document_summary; for objects use get_objects.\n    ",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1743,7 +1809,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1834,7 +1902,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -1903,10 +1973,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2048,10 +2120,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2123,10 +2197,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2270,10 +2346,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2345,10 +2423,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2502,10 +2582,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2707,10 +2789,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2811,7 +2895,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -2994,10 +3080,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3072,10 +3160,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3283,10 +3373,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3425,10 +3517,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3500,10 +3594,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3580,10 +3676,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3741,10 +3839,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3826,10 +3926,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -3915,10 +4017,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4081,10 +4185,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4195,10 +4301,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4282,10 +4390,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4362,10 +4472,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4451,10 +4563,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4540,10 +4654,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4605,10 +4721,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4685,10 +4803,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4796,10 +4916,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4911,10 +5033,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -4976,10 +5100,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5070,10 +5196,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5231,10 +5359,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5309,7 +5439,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5383,10 +5515,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5468,10 +5602,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5562,10 +5698,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5730,10 +5868,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5870,10 +6010,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -5940,10 +6082,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6039,10 +6183,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6168,10 +6314,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6241,10 +6389,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6414,10 +6564,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6500,10 +6652,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6607,10 +6761,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6685,7 +6841,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6786,10 +6944,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6884,10 +7044,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -6954,10 +7116,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7008,6 +7172,9 @@
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "rhino_target": {
+            "$ref": "#/$defs/DocumentTarget"
+          },
           "command": {
             "title": "Command",
             "type": "string"
@@ -7016,23 +7183,22 @@
             "default": false,
             "title": "Echo",
             "type": "boolean"
-          },
-          "rhino_target": {
-            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
-          "command",
-          "rhino_target"
+          "rhino_target",
+          "command"
         ],
         "type": "object",
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7122,7 +7288,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7291,10 +7459,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7374,10 +7544,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7524,10 +7696,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7616,7 +7790,9 @@
             "description": "Identity of the Rhino instance and the documents observed for a tool call.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7737,10 +7913,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -7896,10 +8074,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -8009,10 +8189,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -8224,10 +8406,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"
@@ -8339,10 +8523,12 @@
         "$defs": {
           "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "description": "Pass the rhino_target object returned by get_context for the intended document.",
             "properties": {
               "instance_id": {
-                "description": "Select this ID from list_rhino_instances.",
+                "description": "Use the exact instance selected from list_rhino_instances.",
+                "maxLength": 67,
+                "minLength": 67,
                 "pattern": "^si_[0-9a-f]{64}$",
                 "title": "Instance Id",
                 "type": "string"

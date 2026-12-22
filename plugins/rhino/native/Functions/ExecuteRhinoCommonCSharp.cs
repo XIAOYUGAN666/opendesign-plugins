@@ -11,9 +11,38 @@ using Rhino.Geometry;
 
 namespace RhinoMcpBridge.Functions;
 
-public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder output, GH_Document? definition, string[] arguments)
+/// <summary>Open declared input archives independently of the active document. The caller disposes each copy.</summary>
+public sealed class ScriptArchives
+{
+    private readonly string[] _paths;
+    internal ScriptArchives(string[] paths) => _paths = paths;
+
+    public int Count => _paths.Length;
+
+    public Rhino.FileIO.File3dm Read(int index)
+    {
+        if (index < 0 || index >= Count)
+            throw new ArgumentOutOfRangeException(nameof(index), "Choose an entry in archive_files.");
+        try
+        {
+            var file = Rhino.FileIO.File3dm.Read(_paths[index]);
+            if (file is not null) return file;
+        }
+        catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException or
+            ArgumentException or System.Runtime.Serialization.SerializationException)
+        {
+            // Avoid exposing the resolved path to the client.
+        }
+        throw new System.IO.IOException($"Cannot read archive_files[{index}]. Check format and availability.");
+    }
+}
+
+public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder output, GH_Document? definition,
+    string[] arguments, string[] archiveFiles)
 {
     public string[] argv { get; } = arguments;
+
+    public ScriptArchives archives { get; } = new(archiveFiles);
 
     public RhinoDoc doc { get; } = document;
 
@@ -61,12 +90,14 @@ internal static class ExecuteRhinoCommonCSharp
         }
 
         var arguments = NativeFunctions.ScriptArguments(parameters);
+        var archiveFiles = NativeFunctions.ScriptArguments(parameters, "archive_files");
         return NativeFunctions.Mutate(context, "Execute MCP RhinoCommon C# code", () =>
-            RunScript(context.RhinoDocument, code!, context.CancellationToken, context.ScriptDefinition, arguments));
+            RunScript(context.RhinoDocument, code!, context.CancellationToken, context.ScriptDefinition, arguments, archiveFiles));
     }
 
     internal static Dictionary<string, object?> RunScript(
-        RhinoDoc document, string code, CancellationToken token, GH_Document? definition, string[] arguments)
+        RhinoDoc document, string code, CancellationToken token, GH_Document? definition, string[] arguments,
+        string[] archiveFiles)
     {
         var output = new StringBuilder();
         try
@@ -79,7 +110,8 @@ internal static class ExecuteRhinoCommonCSharp
             loader.RegisterDependency(typeof(RhinoDoc).Assembly);
             loader.RegisterDependency(typeof(GH_Document).Assembly);
             CSharpScript.Create(code, Options, typeof(RhinoCSharpScriptGlobals), loader)
-                .RunAsync(new RhinoCSharpScriptGlobals(document, output, definition, arguments), cancellationToken: token)
+                .RunAsync(new RhinoCSharpScriptGlobals(document, output, definition, arguments, archiveFiles),
+                    cancellationToken: token)
                 .GetAwaiter().GetResult();
             return Result("completed", "C# code executed successfully.");
         }

@@ -16,6 +16,7 @@ internal static class ExecuteRhinoscript
             throw new NativeCommandException("invalid_argument", "Python code is required.");
 
         var arguments = NativeFunctions.ScriptArguments(parameters);
+        var archives = new ScriptArchives(NativeFunctions.ScriptArguments(parameters, "archive_files"));
         return NativeFunctions.Mutate(context, "Execute MCP RhinoScript Python code", () =>
         {
             var script = PythonScript.Create()
@@ -24,6 +25,7 @@ internal static class ExecuteRhinoscript
             script.Output = text => printed.Append(text);
             script.SetupScriptContext(context.RhinoDocument);
             script.SetVariable("argv", arguments);
+            script.SetVariable("archives", archives);
             if (context.ScriptDefinition is not null)
                 script.SetVariable("gh", context.ScriptDefinition);
             var previousCapture = RhinoApp.CommandWindowCaptureEnabled;

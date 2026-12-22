@@ -10,6 +10,11 @@
       "description": "Python code to execute",
       "minLength": 1
     },
+    "archive_files": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "description": "Bound .3dm inputs for archives.Read(index). No document switch."
+    },
     "argv": {
       "type": "array",
       "items": {"type": "string"},
