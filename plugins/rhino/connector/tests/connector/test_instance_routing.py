@@ -72,6 +72,25 @@ def test_production_pipe_options_allow_two_live_instances(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_fixed_tool_arguments_reject_misrouted_calls_before_dispatch(monkeypatch):
+    calls = []
+    monkeypatch.setattr(instance_tools, "public_instances", lambda: calls.append("listed") or [])
+    monkeypatch.setattr(instance_tools, "_run", lambda *args: calls.append("started") or {})
+    server = create_mcp_server(stdio_bridge=stdio_bridge.StdioBridgeSlot())
+    args = {"instance_id": RHINO_TOOL_TARGET["instance_id"], "port": 0}
+    async with connected_client(server) as client:
+        tools = {t.name: t for t in (await client.list_tools()).tools}
+        wrong = await client.call_tool("list_rhino_instances", args)
+        typo = await client.call_tool("start_rhino_bridge", {**args, "prot": 5})
+        assert calls == []
+        assert wrong.is_error and typo.is_error
+        for name in ("list_rhino_instances", "start_rhino_bridge"):
+            assert tools[name].input_schema["additionalProperties"] is False
+        assert not (await client.call_tool("list_rhino_instances", {})).is_error
+    assert calls == ["listed"]
+
+
+@pytest.mark.asyncio
 async def test_stopped_instance_is_discoverable_and_start_reaches_same_operation_as_settings(monkeypatch):
     instance_id = RHINO_TOOL_TARGET["instance_id"]
     recorded = []

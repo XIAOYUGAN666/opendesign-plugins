@@ -58,6 +58,7 @@ def native_delete_receipts(tmp_path_factory):
         env={
             **os.environ,
             "RHINO_TEST_SURVEY_PATH": str(skill / "scripts/survey.cs"),
+            "RHINO_TEST_CONTRAST_PATH": str(skill / "scripts/contrast.cs"),
             "RHINO_TEST_EXAMPLE_PATH": str(example),
         },
         capture_output=True,
@@ -157,6 +158,12 @@ def test_real_sdk_script_measures_the_rotated_hidden_box(native_delete_receipts)
     assert script["output"] == "3 True 93 11 7 True"
 
 
+def test_profile_uses_a_round_members_local_axis_after_recovery(native_delete_receipts):
+    result = native_delete_receipts["inclined_round"]["inclined"]
+    assert result["success"], (result.get("message"), result.get("output"))
+    assert result["output"] == "measured in cylinder frame"
+
+
 def test_real_sdk_resolves_layer_object_and_default_appearance(native_delete_receipts):
     script = native_delete_receipts["appearance"]["check"]
     assert script["success"], script.get("message")
@@ -167,6 +174,14 @@ def test_real_sdk_resolves_layer_object_and_default_appearance(native_delete_rec
     assert receipt["appearance"]["material_name"] == "Sample A"
     assert receipt["appearance"]["draw_argb"] == -16744320
     assert receipt["appearance"]["diffuse_argb"] == -32944
+
+
+def test_profile_separates_topological_passages_from_rim_and_face_counts(native_delete_receipts):
+    result = native_delete_receipts["openings"]["openings"]
+    assert result["success"], (result.get("message"), result.get("output"))
+    # A solid analytical cylinder, two polygon prisms and a box have no tunnel.
+    # A tubular prism and a pierced plate each have two opening rims but one tunnel.
+    assert result["output"] == "0,0,0,0,1,1"
 
 
 def test_real_sdk_round_proposals_keep_nonround_features_and_original(native_delete_receipts):
@@ -184,6 +199,19 @@ def test_reusable_skill_survey_measures_without_editing(native_delete_receipts):
     assert "roundCandidates=3" in report and "outside=2" in report
     assert "bores=2" in report and "errors=0" in report
     assert "cylinders=" in report and "layers=" in report
+
+
+def test_role_evidence_reports_contrasts_and_exceptions_without_changes(native_delete_receipts):
+    result = native_delete_receipts["contrast"]["contrast"]
+    assert result["success"], (result.get("message"), result.get("output"))
+    assert native_delete_receipts["skill_survey"]["unchanged"]
+    report = result["output"]
+    assert "objects=7" in report and "errors=0" in report
+    assert "Parent::Child" in report and "Point" in report
+    assert "along=oblique" in report and "along=vertical" in report
+    assert "passages=1" in report and "passages=0" in report
+    assert "contrastLayers=1" in report and "nearest" in report
+    assert "example=" in report
 
 
 def test_skill_sample_replaces_only_approved_ids_in_synthetic_doc(native_delete_receipts):

@@ -58,6 +58,19 @@ output.Append(objects.Length + "" "" + m.IsSolid + "" "" + Math.Round(m.Length) 
     Math.Round(m.Width) + "" "" + Math.Round(m.Thickness) + "" "" + (m.ZRatio>.8 && m.ZRatio<1));
 ");
             cases.Add(new {kind="profiles", inspect});
+            var inclined = RunProbeScript(doc, @"
+foreach (var axis in new []{new Vector3d(3,5,6),new Vector3d(-1,.5,3)}) {
+    var plane = new Plane(new Point3d(15,9,210), axis);
+    using var shape = new Cylinder(new Circle(plane,7),121).ToBrep(true,true);
+    var m=profiles.Measure(shape);
+    if (Math.Abs(m.Length-121)>.001 || Math.Abs(m.Width-14)>.001 ||
+        Math.Abs(m.Thickness-14)>.001 || m.Axis.IsParallelTo(axis,.001)==0 ||
+        m.Center.DistanceTo(plane.Origin+plane.Normal*60.5)>.001)
+        throw new Exception(""Oblique round measured as ""+m.Length+"",""+m.Width+"",""+m.Thickness);
+}
+output.Append(""measured in cylinder frame"");
+");
+            cases.Add(new {kind="inclined_round", inclined});
             var trial = RunProbeScript(doc, @"
 Curve Polygon(int n,double r, double x=0, bool dent=false) {
     var vs = Enumerable.Range(0,n).Select(i => {
@@ -111,8 +124,19 @@ doc.Objects.AddBrep(Prism(plate,Polygon(20,4)));
 doc.Objects.AddBrep(Prism(Polygon(6,15)));
 ");
             cases.Add(new {kind="round", trial});
+            var openings = RunProbeScript(doc, @"
+var measures = profiles.Objects().Where(o=>o.Geometry is Brep)
+   .Select(o => profiles.Measure((Brep)o.Geometry)).ToArray();
+output.Append(string.Join("","",measures.Select(m=>m.Tunnels ?? -1).OrderBy(x=>x)));
+var sheet = Brep.CreateFromSurface(new PlaneSurface(Plane.WorldXY,new Interval(0,120),new Interval(0,65)));
+if(profiles.Measure(sheet).Tunnels!=null)throw new Exception(""Sheet is not a closed body"");
+");
+            cases.Add(new {kind="openings", openings});
             var before = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
             var survey = RunProbeScript(doc, File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_SURVEY_PATH")));
+            var contrastFile = System.Environment.GetEnvironmentVariable("RHINO_TEST_CONTRAST_PATH");
+            var contrast = RunProbeScript(doc, File.ReadAllText(contrastFile));
+            cases.Add(new {kind="contrast", contrast});
             var after = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
             cases.Add(new {kind="skill_survey", survey, unchanged = before.SequenceEqual(after)});
             var objects = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);

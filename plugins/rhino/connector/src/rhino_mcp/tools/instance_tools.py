@@ -18,12 +18,12 @@ def _run(action: str, instance_id: str, arguments: dict) -> dict:
 
 
 async def list_rhino_instances() -> dict[str, Any]:
-    """Choose a Rhino by document name before engineering calls. Lists stopped bridges; start the selected bridge when needed."""
+    """List local Rhino documents and exact instance IDs. Takes no arguments. For a stopped instance call start_rhino_bridge with its returned instance_id."""
     return {"instances": await asyncio.to_thread(public_instances)}
 
 
 async def start_rhino_bridge(instance_id: InstanceId, port: Port = 0) -> dict[str, Any]:
-    """Start the selected bridge. Port 0 lets Windows assign a port, or keeps an active port."""
+    """Start the bridge for an instance_id returned by list_rhino_instances. Omit port to keep an active port or let Windows assign one."""
     return await asyncio.to_thread(_run, "odstart", instance_id, {"port": port})
 
 

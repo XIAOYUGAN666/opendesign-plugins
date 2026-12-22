@@ -18,6 +18,8 @@ def test_selects_only_the_requested_identity(monkeypatch):
     ])
     assert instances.resolve_target("two").port == 2000
     assert instances.resolve_target("one").pid == 11
+    with pytest.raises(BridgeUnavailable, match="list_rhino_instances"):
+        instances.resolve_target("unlisted")
     for identity in ("unloaded", "stopped", "does-not-exist"):
         with pytest.raises(BridgeUnavailable):
             instances.resolve_target(identity)

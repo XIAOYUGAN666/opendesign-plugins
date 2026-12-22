@@ -14,16 +14,23 @@ For a small scope read by GUID. For larger work choose a project program over an
 
 Resolve the full layer path through `get_object_attributes` or the native layer table. Traverse blocks separately with nested transforms and occurrence paths. Keep root objects, occurrences and definition members in separate counts. Include hidden or locked parents, non-solids, curves, annotations and unrelated protected work. Never change a shared definition to fix a single occurrence.
 
-Group by plausible function using source attributes, shape, placement, repetition, host and neighbors. Compare a representative, a boundary member and outliers. Use `analyze_objects`, `measure_objects`, `section_profile` or the [local section example](rebuild-existing-model.md) when a measurement can distinguish candidates. A bounding box, area, color or gap alone cannot establish profile shape, joint behavior or purpose. Split conflicting groups. Apply the [classification rules](building-classification.md) to each supported group and keep ambiguous IDs unchanged with reasons.
+### Compare roles in both directions
 
-### From clues to batches
+In [contrast.cs](../scripts/contrast.cs), one row collects objects with similar measured clues inside one layer. Read `remaining`, advance `offset` or set `focus` to narrow the report. Use the full example GUID to start inspection. Neighbor prefixes and gaps point to nearby boxes only. Long spans, curved pieces, identical dimensions and broad enclosing objects can mislead the search. Resolve full IDs, check several neighbors and confirm interfaces on the true geometry. Adapt the direction test to model gravity.
 
-Keep an in-project table or a program in memory with source ID or occurrence, old layer, effective appearance, shape and scale, host or joint, proposed leaf, protected details and the observation that justifies it. Only create user-facing tables when useful. Group measured records twice.
+1. **From source to function.** For each distinct family, find the elements it supports, connects, covers, bounds or locates. Compare unlike examples, end stations and exceptions. Use section cuts or `analyze_objects`, `measure_objects` and `section_profile` to resolve competing hypotheses. Follow a repeated assembly to its other materials, hidden parts and incomplete siblings. A thin extrusion spanning between joints can be a brace. A similar one carrying infill is a rail. A continuous one wrapping a boundary may be a trim.
+2. **From destination to evidence.** Record a proposed leaf, supporting observation, protected details and the condition that would disprove the use for each family. Keep occurrence IDs and old codes. Use the [dictionary](building-classification.md) and extend a subtype for a demonstrated new use. Test the entire population for contradictions that can be measured, then inspect extremes and exceptions in context. Change the decision or split the group when a counterexample survives. Uncertain product details can stay unset while the known function is assigned.
+3. **From function back to the model.** Include adjacent and differently represented candidates outside the leaf. Verify that isolating the role shows all and only its members. Avoid splitting one role solely because it occurs at several levels or has different shapes. Repeat on the saved working model. A clean object count cannot show whether the right pieces are selected.
 
-1. **Inside each input layer.** Compare local axes, section, length distribution, openings, contact locations and repetition. Split competing uses and follow evidence across layers. A matching label or a high majority cannot settle the outliers.
-2. **Inside each destination.** Compare the least similar members, trace who supports whom and exercise visibility. If isolating a function also selects an unrelated function, split by real use. If differences only affect size, finish or location, keep them as attributes.
+For a proposed map keyed by root object ID, edit the first function of the script to compare groups before writes.
 
-For example, a long thin extrusion may serve as an edge trim, a brace or a frame rail. Test its contacts at both ends and along its length. A continuous cover follows a boundary. A brace bridges joints. A rail carries adjacent infill. Use demonstrated roles from the [classification dictionary](building-classification.md), and extend it for a verified new function.
+~~~csharp
+// proposed is your Dictionary<Guid,string> with full destination paths.
+string Bucket(RhinoObject obj) => proposed.TryGetValue(obj.Id, out var path)
+    ? path : "outside proposal"; // report heading only
+~~~
+
+Vary the comparison to challenge the actual labels. If a type asserts inclination, use the measured path relative to gravity. If it asserts openings, inspect passages and rims. If it asserts a joint role, trace both mating elements. A closed volume, a material or a mesh alone gives no location in a functional hierarchy. Resolve ambiguous objects as far as the model supports and protect any remaining unresolved work.
 
 ## Trial and extend
 

@@ -98,4 +98,4 @@ def resolve_target(identity: str) -> Target:
         if status["port"] is None:
             raise BridgeUnavailable("目标 Rhino 的 Bridge 已停止，请先调用 start_rhino_bridge。")
         return Target(instance, pid, status["port"], status["created"])
-    raise BridgeUnavailable("目标 Rhino 实例已退出，请重新列出实例。")
+    raise BridgeUnavailable("实例标识未匹配当前窗口。用 list_rhino_instances({}) 重新列出实例，按文档名称选取返回的 instance_id。")

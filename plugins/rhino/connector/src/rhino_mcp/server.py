@@ -20,6 +20,7 @@ from typing import Any, Callable
 
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.tools import Tool
 from mcp.server.auth.middleware.auth_context import AuthContextMiddleware
 from mcp.server.auth.middleware.bearer_auth import (
     BearerAuthBackend,
@@ -29,7 +30,7 @@ from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.shared.exceptions import MCPError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, InputRequiredResult, TextContent, ToolAnnotations
-from pydantic import ValidationError
+from pydantic import ConfigDict, ValidationError, create_model
 from starlette.applications import Starlette
 from starlette.middleware.authentication import AuthenticationMiddleware
 from starlette.types import Receive, Scope, Send
@@ -566,8 +567,20 @@ class RhinoConnectorServer(MCPServer):
             _perception_receipts.reset(receipt_token)
             logical_command_session.reset(token)
 
-    def add_tool(self, fn, *args, **kwargs):
-        return super().add_tool(_reporting_errors(fn), *args, **kwargs)
+
+def _connector_tool(name: str, function: Callable[..., Any]) -> Tool:
+    """Close the SDK's generated argument model at the function boundary.
+
+    Pydantic otherwise ignores misspelled arguments, even on effectful functions
+    with defaults. Preserve all SDK validators and any open nested dictionaries.
+    """
+    tool = Tool.from_function(_reporting_errors(function), name=name, annotations=_tool_annotations(name))
+    base = tool.fn_metadata.arg_model
+    tool.fn_metadata.arg_model = create_model(
+        base.__name__, __base__=base, __config__=ConfigDict(extra="forbid"),
+    )
+    tool.parameters = tool.fn_metadata.arg_model.model_json_schema(by_alias=True)
+    return tool
 
 
 def _perception_keys_in_result(result: CallToolResult) -> set[str]:
@@ -1029,14 +1042,7 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
             bridge_slot.close()
             logger.info("Rhino MCP Connector shut down")
 
-    server = RhinoConnectorServer(
-        "Rhino MCP",
-        lifespan=server_lifespan,
-        instructions=SERVER_INSTRUCTIONS,
-        version=server_version() or "0+unknown",
-    )
-    server.connector_bridge_slot = bridge_slot
-    server.command_sessions = WeakKeyDictionary()
+    tools = []
     registered_names: set[str] = set()
     for name, tool in TOOL_REGISTRATIONS:
         if name in registered_names or name != tool.__name__:
@@ -1045,10 +1051,17 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
         if disabled_reason(name):
             continue
         registered_tool = tool if name in _NON_ENGINEERING_TOOLS else _targeted_tool(tool, name)
-        server.add_tool(registered_tool, name=name, annotations=_tool_annotations(name))
-    if len(registered_names) != 89:
-        raise RuntimeError("The explicit MCP tool registration table is incomplete.")
+        tools.append(_connector_tool(name, registered_tool))
 
+    server = RhinoConnectorServer(
+        "Rhino MCP",
+        tools=tools,
+        lifespan=server_lifespan,
+        instructions=SERVER_INSTRUCTIONS,
+        version=server_version() or "0+unknown",
+    )
+    server.connector_bridge_slot = bridge_slot
+    server.command_sessions = WeakKeyDictionary()
     for uri, resource, mime_type in RESOURCE_REGISTRATIONS:
         server.resource(uri, mime_type=mime_type)(resource)
     for name, prompt in PROMPT_REGISTRATIONS:
