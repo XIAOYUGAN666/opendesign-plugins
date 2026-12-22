@@ -1,62 +1,1049 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rhino",
-  "version": "0.1.47",
+  "version": "0.2.0",
   "description": "Rhino 8 local engineering tools and workflow skills.",
   "author": {
     "name": "OpenDesign team"
   },
   "extensions": {
     "ai.opendesign.desktop": {
-      "fileOperations": {
+      "guidance": {
+        "errors": {
+          "unsupportedRhinoVersion": "此 Rhino 版本不受支持。请使用受支持的 Rhino 8 版本。",
+          "yakUnavailable": "请检查 Rhino Yak 安装器和本机 Rhino 安装。",
+          "nativePackageFailed": "Rhino 内插件安装或卸载未完成。请在 Rhino 中检查包状态再重试。",
+          "bridgeRejected": "Rhino 未响应桥接请求。请检查 Rhino 与桥接插件的运行状态。",
+          "bridgeIncompatible": "Rhino 内插件与当前发布不兼容。请更新应用并重新打开 Rhino。",
+          "activationUnconfirmed": "安装器已执行，尚未确认安装结果。请刷新 Rhino 状态后再决定是否重试。"
+        },
+        "lifecycle": {
+          "activationPending": "已安装 Rhino 内插件。请保存工作并重新打开 Rhino。",
+          "waitingForRhino": "正在等待 Rhino 内插件连接。如果 Rhino 已经打开，请保存工作并重启 Rhino。",
+          "repairRequired": "请重新核对 Rhino 内插件状态，再按提示修复。"
+        }
+      },
+      "toolCapabilities": {
         "schemaVersion": 1,
-        "operations": [
+        "tools": [
           {
             "server": "rhino",
             "tool": "open_rhino_document",
-            "parameter": "file_path",
-            "suffixes": [
-              ".3dm"
+            "files": [
+              {
+                "parameter": "file_path",
+                "access": "read",
+                "suffixes": [
+                  ".3dm"
+                ],
+                "document": true
+              }
             ],
-            "actions": [
-              "open"
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "rhino_document_id"
+            ],
+            "instance": "rhino_target.instance_id",
+            "resultTargets": [
+              "rhino_document_id"
             ]
           },
           {
             "server": "rhino",
             "tool": "save_rhino_document",
-            "parameter": "file_path",
-            "suffixes": [
-              ".3dm"
+            "files": [
+              {
+                "parameter": "file_path",
+                "access": "write",
+                "suffixes": [
+                  ".3dm"
+                ],
+                "document": true
+              }
             ],
-            "actions": [
-              "create",
-              "update",
-              "save_as"
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "rhino_document_id"
+            ],
+            "instance": "rhino_target.instance_id",
+            "resultTargets": [
+              "rhino_document_id"
             ]
           },
           {
             "server": "rhino",
             "tool": "gh_open_document",
-            "parameter": "file_path",
-            "suffixes": [
-              ".gh"
+            "files": [
+              {
+                "parameter": "file_path",
+                "access": "read",
+                "suffixes": [
+                  ".gh"
+                ],
+                "document": true
+              }
             ],
-            "actions": [
-              "open"
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "rhino_document_id"
+            ],
+            "instance": "rhino_target.instance_id",
+            "resultTargets": [
+              "gh_document_id"
             ]
           },
           {
             "server": "rhino",
             "tool": "gh_save_document",
-            "parameter": "file_path",
-            "suffixes": [
-              ".gh"
+            "files": [
+              {
+                "parameter": "file_path",
+                "access": "write",
+                "suffixes": [
+                  ".gh"
+                ],
+                "document": true
+              }
             ],
-            "actions": [
-              "create",
-              "update",
-              "save_as"
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "gh_document_id"
+            ],
+            "instance": "rhino_target.instance_id",
+            "resultTargets": [
+              "gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "execute_rhinoscript_python_code",
+            "program": {
+              "parameter": "code",
+              "language": "Python"
+            },
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "receipt": {
+              "stateField": "category",
+              "states": {
+                "resultUnknown": "unknown",
+                "completed": "succeeded",
+                "compilationError": "failed",
+                "runtimeError": "failed",
+                "cancelled": "cancelled",
+                "disabled": "rejected",
+                "invalid_argument": "rejected",
+                "rhinoInstanceChanged": "rejected",
+                "rhinoDocumentChanged": "rejected",
+                "rhinoDocumentRequired": "rejected",
+                "grasshopperDocumentChanged": "rejected",
+                "grasshopperDocumentRequired": "rejected",
+                "invalidParameters": "rejected",
+                "contractViolation": "rejected",
+                "undoUnavailable": "rejected",
+                "noActiveDocument": "rejected",
+                "noActiveGrasshopperDocument": "rejected",
+                "scriptRuntimeUnavailable": "rejected",
+                "unsupportedCommand": "rejected",
+                "schemaInfrastructureError": "rejected",
+                "bridgeProtocolError": "rejected",
+                "bridgeUnavailable": "rejected",
+                "documentReadOnly": "rejected",
+                "bridgeRejected": "rejected",
+                "bridgeBusy": "busy",
+                "nativeCommandFailed": "unknown",
+                "undoRecordFailed": "unknown",
+                "rollbackFailed": "unknown",
+                "rhino_error": "unknown",
+                "rhinoCommandError": "unknown"
+              },
+              "phases": {
+                "compilationError": "compilation",
+                "runtimeError": "execution",
+                "disabled": "permission",
+                "invalid_argument": "not_dispatched",
+                "cancelled": "execution",
+                "rhinoInstanceChanged": "not_dispatched",
+                "rhinoDocumentChanged": "not_dispatched",
+                "rhinoDocumentRequired": "not_dispatched",
+                "grasshopperDocumentChanged": "not_dispatched",
+                "grasshopperDocumentRequired": "not_dispatched",
+                "invalidParameters": "not_dispatched",
+                "contractViolation": "not_dispatched",
+                "undoUnavailable": "not_dispatched",
+                "noActiveDocument": "unbound",
+                "noActiveGrasshopperDocument": "unbound",
+                "scriptRuntimeUnavailable": "unbound",
+                "unsupportedCommand": "unbound",
+                "schemaInfrastructureError": "unbound",
+                "bridgeProtocolError": "unbound",
+                "bridgeUnavailable": "unbound",
+                "documentReadOnly": "permission",
+                "bridgeRejected": "permission",
+                "bridgeBusy": "not_dispatched",
+                "resultUnknown": "partial",
+                "nativeCommandFailed": "partial",
+                "undoRecordFailed": "partial",
+                "rollbackFailed": "partial",
+                "rhino_error": "partial",
+                "rhinoCommandError": "partial"
+              }
+            },
+            "related": [
+              "get_context",
+              "get_document_summary"
+            ],
+            "instance": "rhino_target.instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "execute_rhinocommon_csharp_code",
+            "program": {
+              "parameter": "code",
+              "language": "C#"
+            },
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "receipt": {
+              "stateField": "category",
+              "states": {
+                "resultUnknown": "unknown",
+                "completed": "succeeded",
+                "compilationError": "failed",
+                "runtimeError": "failed",
+                "cancelled": "cancelled",
+                "disabled": "rejected",
+                "invalid_argument": "rejected",
+                "rhinoInstanceChanged": "rejected",
+                "rhinoDocumentChanged": "rejected",
+                "rhinoDocumentRequired": "rejected",
+                "grasshopperDocumentChanged": "rejected",
+                "grasshopperDocumentRequired": "rejected",
+                "invalidParameters": "rejected",
+                "contractViolation": "rejected",
+                "undoUnavailable": "rejected",
+                "noActiveDocument": "rejected",
+                "noActiveGrasshopperDocument": "rejected",
+                "scriptRuntimeUnavailable": "rejected",
+                "unsupportedCommand": "rejected",
+                "schemaInfrastructureError": "rejected",
+                "bridgeProtocolError": "rejected",
+                "bridgeUnavailable": "rejected",
+                "documentReadOnly": "rejected",
+                "bridgeRejected": "rejected",
+                "bridgeBusy": "busy",
+                "nativeCommandFailed": "unknown",
+                "undoRecordFailed": "unknown",
+                "rollbackFailed": "unknown",
+                "rhino_error": "unknown",
+                "rhinoCommandError": "unknown"
+              },
+              "phases": {
+                "compilationError": "compilation",
+                "runtimeError": "execution",
+                "disabled": "permission",
+                "invalid_argument": "not_dispatched",
+                "cancelled": "execution",
+                "rhinoInstanceChanged": "not_dispatched",
+                "rhinoDocumentChanged": "not_dispatched",
+                "rhinoDocumentRequired": "not_dispatched",
+                "grasshopperDocumentChanged": "not_dispatched",
+                "grasshopperDocumentRequired": "not_dispatched",
+                "invalidParameters": "not_dispatched",
+                "contractViolation": "not_dispatched",
+                "undoUnavailable": "not_dispatched",
+                "noActiveDocument": "unbound",
+                "noActiveGrasshopperDocument": "unbound",
+                "scriptRuntimeUnavailable": "unbound",
+                "unsupportedCommand": "unbound",
+                "schemaInfrastructureError": "unbound",
+                "bridgeProtocolError": "unbound",
+                "bridgeUnavailable": "unbound",
+                "documentReadOnly": "permission",
+                "bridgeRejected": "permission",
+                "bridgeBusy": "not_dispatched",
+                "resultUnknown": "partial",
+                "nativeCommandFailed": "partial",
+                "undoRecordFailed": "partial",
+                "rollbackFailed": "partial",
+                "rhino_error": "partial",
+                "rhinoCommandError": "partial"
+              }
+            },
+            "related": [
+              "get_context",
+              "get_document_summary"
+            ],
+            "instance": "rhino_target.instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "run_command",
+            "program": {
+              "parameter": "command",
+              "language": "Rhino command"
+            },
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "receipt": {
+              "stateField": "category",
+              "states": {
+                "resultUnknown": "unknown",
+                "completed": "succeeded",
+                "compilationError": "failed",
+                "runtimeError": "failed",
+                "cancelled": "cancelled",
+                "disabled": "rejected",
+                "invalid_argument": "rejected",
+                "rhinoInstanceChanged": "rejected",
+                "rhinoDocumentChanged": "rejected",
+                "rhinoDocumentRequired": "rejected",
+                "grasshopperDocumentChanged": "rejected",
+                "grasshopperDocumentRequired": "rejected",
+                "invalidParameters": "rejected",
+                "contractViolation": "rejected",
+                "undoUnavailable": "rejected",
+                "noActiveDocument": "rejected",
+                "noActiveGrasshopperDocument": "rejected",
+                "scriptRuntimeUnavailable": "rejected",
+                "unsupportedCommand": "rejected",
+                "schemaInfrastructureError": "rejected",
+                "bridgeProtocolError": "rejected",
+                "bridgeUnavailable": "rejected",
+                "documentReadOnly": "rejected",
+                "bridgeRejected": "rejected",
+                "bridgeBusy": "busy",
+                "nativeCommandFailed": "unknown",
+                "undoRecordFailed": "unknown",
+                "rollbackFailed": "unknown",
+                "rhino_error": "unknown",
+                "rhinoCommandError": "unknown"
+              },
+              "phases": {
+                "compilationError": "compilation",
+                "runtimeError": "execution",
+                "disabled": "permission",
+                "invalid_argument": "not_dispatched",
+                "cancelled": "execution",
+                "rhinoInstanceChanged": "not_dispatched",
+                "rhinoDocumentChanged": "not_dispatched",
+                "rhinoDocumentRequired": "not_dispatched",
+                "grasshopperDocumentChanged": "not_dispatched",
+                "grasshopperDocumentRequired": "not_dispatched",
+                "invalidParameters": "not_dispatched",
+                "contractViolation": "not_dispatched",
+                "undoUnavailable": "not_dispatched",
+                "noActiveDocument": "unbound",
+                "noActiveGrasshopperDocument": "unbound",
+                "scriptRuntimeUnavailable": "unbound",
+                "unsupportedCommand": "unbound",
+                "schemaInfrastructureError": "unbound",
+                "bridgeProtocolError": "unbound",
+                "bridgeUnavailable": "unbound",
+                "documentReadOnly": "permission",
+                "bridgeRejected": "permission",
+                "bridgeBusy": "not_dispatched",
+                "resultUnknown": "partial",
+                "nativeCommandFailed": "partial",
+                "undoRecordFailed": "partial",
+                "rollbackFailed": "partial",
+                "rhino_error": "partial",
+                "rhinoCommandError": "partial"
+              }
+            },
+            "related": [
+              "get_commands",
+              "get_context",
+              "get_document_summary"
+            ],
+            "instance": "rhino_target.instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "analyze_objects",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "begin_undo_group",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "boolean_difference",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "boolean_intersection",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "boolean_union",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "capture_viewport",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "create_layer",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "create_object",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "create_objects",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "create_planar_region",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "delete_layer",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "delete_object",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "describe_capabilities",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "end_undo_group",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "extrude_curve",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_commands",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_context",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "resultTargets": [
+              "result.rhino_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_document_pairing",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "rhino_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_document_summary",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_object_attributes",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_object_info",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_objects",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_or_set_current_layer",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "get_rhino_bridge_status",
+            "instance": "instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "get_rhino_bridge_version",
+            "instance": "instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "get_selected_objects_info",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_add_component",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_apply_outputs",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "rhino_document_id",
+              "gh_document_id"
+            ],
+            "resultTargets": [
+              "rhino_document_id",
+              "gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_batch_get_component_type_info",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_batch_search_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_build_graph",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "resultTargets": [
+              "result.diagnostics.document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_capture_preview",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_clear_canvas",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_clear_graph",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_connect_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_create_document",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "resultTargets": [
+              "result.document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_delete_component",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_disconnect_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_expire_solution",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_available_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_canvas_state",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_component_info",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_component_type_info",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_document_info",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "resultTargets": [
+              "result.document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_graph",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_get_parameter_value",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_layout_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_list_component_categories",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_list_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_mutate_graph",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ],
+            "resultTargets": [
+              "result.diagnostics.document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_run_solution",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_search_components",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_set_parameter_value",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "gh_update_component",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "intersect_curves",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "loft",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "measure_objects",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "modify_object",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "modify_objects",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "offset_curve",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "pipe",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "project_curve",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "redo",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "section_profile",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "select_objects",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "set_camera",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "set_document_pairing",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id",
+              "rhino_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "split_curve",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "start_rhino_bridge",
+            "instance": "instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "stop_rhino_bridge",
+            "instance": "instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "sweep1",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "test_rhino_bridge",
+            "instance": "instance_id"
+          },
+          {
+            "server": "rhino",
+            "tool": "undo",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "update_object_attributes",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
+            ]
+          },
+          {
+            "server": "rhino",
+            "tool": "zoom_to",
+            "instance": "rhino_target.instance_id",
+            "targets": [
+              "rhino_target.rhino_document_id",
+              "rhino_target.gh_document_id"
             ]
           }
         ]
@@ -265,13 +1252,13 @@
       "secretSlots": [],
       "native": {
         "capabilityDigest": "sha256:b7191cc7cbb5f2f866edc2bc5c9b3ed9bff20490e49418ac9405a2c525be0a4a",
-        "contractDigest": "sha256:3a3cca934e3209ac97a103dcbc52eab41239b8e632c8604d96b755cc14779dcf",
+        "contractDigest": "sha256:5d6f784ee38921b157ae12a3ac3806de7d197b5dc8f276f6ed8de1f6e02f9eda",
         "contractVersion": 1,
         "packageId": "rhino-mcp-bridge",
         "pluginId": "74a1e8f4-1134-4686-a3e5-ee8bf393dec9",
-        "relativePath": "native/rhino-mcp-bridge-0.1.47-rh8-win.yak",
-        "sha256": "sha256:16be883595a15a29e843feedf40f9aaffd17d5c9b64e4d5a9542f992b1f3cab3",
-        "version": "0.1.47"
+        "relativePath": "native/rhino-mcp-bridge-0.2.0-rh8-win.yak",
+        "sha256": "sha256:a9a35f53cab729a88135d3d16e672aa3f186a7224ee0bb2dc8ed8de5fda51290",
+        "version": "0.2.0"
       }
     },
     "com.openai": {

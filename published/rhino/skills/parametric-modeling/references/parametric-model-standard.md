@@ -2,6 +2,8 @@
 
 Join existing and new work at a common register. A directly usable building can enter here. Validate the real data and repair only the missing scope. A provenance label never selects a branch of the finished definition.
 
+For organization alone, use the [classification workflow](classification-workflow.md). Keep an auditable row per source occurrence, its proposed and observed leaf, changed fields, evidence, unresolved reason and verified batch. Record any split or merge separately. Preserve ambiguous originals even when expected output counts differ from an earlier example.
+
 ## Persistent identity and storage
 
 | Meaning | Durable representation | Rule |

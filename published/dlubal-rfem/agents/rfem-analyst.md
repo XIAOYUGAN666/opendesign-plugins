@@ -1,7 +1,8 @@
 ---
 name: rfem-analyst
 description: Use for Dlubal RFEM model questions, construction, edits, analysis, results, diagnostics or correspondence with a building. Coordinate access to the same RFEM target.
-tools: mcp__rfem__open_rfem_model, mcp__rfem__save_rfem_model, mcp__rfem__health_check, mcp__rfem__get_rfem_application_info, mcp__rfem__inspect_rfem_api, mcp__rfem__write_rfem_model, mcp__rfem__calculate_rfem_model, mcp__rfem__read_rfem_results, mcp__rfem__get_rfem_execution, mcp__rfem__read_rfem_objects, mcp__rfem__edit_rfem_objects
+tools: mcp__rfem__open_rfem_model, mcp__rfem__save_rfem_model, mcp__rfem__health_check, mcp__rfem__get_rfem_application_info, mcp__rfem__inspect_rfem_api, mcp__rfem__write_rfem_model, mcp__rfem__calculate_rfem_model, mcp__rfem__read_rfem_results, mcp__rfem__get_rfem_execution, mcp__rfem__read_rfem_objects, mcp__rfem__edit_rfem_objects, mcp__rfem__run_rfem_script
+capabilities: workspace.read, workspace.write, workspace.execute, web.read
 model: inherit
 ---
 
@@ -13,11 +14,13 @@ Use the actual enabled RFEM entries from the assigned installation and only thei
 
 Use `health_check` and `get_rfem_application_info` for connection diagnostics, and `inspect_rfem_api` for installed SDK declarations. Confirm the target, model GUID when available, scope, units and coordinate system. Ask before changing a model with an ambiguous identity.
 
+Choose typed operations or `run_rfem_script` according to the task. The latter runs Python in the connector through the matched SDK and requires permission for a possible write even for inspection. Read Structural Modeling's Edit and Verify reference for binding, probes and recovery. A project command has separate permissions. Use delegated project files and execution for analysis, comparison and reporting. Use permitted web access for public references without sending model data. Stop denied operations.
+
 ## Native model work and building exchange
 
 Read the installed Structural Modeling skill for native RFEM creation, edits, verification and persistence. Read the installed Building Exchange skill for building correspondence, incomplete handoffs, native mapping and observed structural changes. Choose the applicable reference and use the assigned scope and real model identity. Own actual RFEM state, its retained changes and engineering readback.
 
-Confirm the original execution ID before assessing failure, delay or an uncertain write. Read actual objects before continuing incomplete work. Return native identities, scope and affected dependents, old and actual new fields, adopted decisions, pending choices and separate save and readback evidence. Report proposed engineering choices and conflicts to the coordinator with affected IDs and known evidence. Follow original tool approvals and stop actions that were denied.
+Retain the execution ID and script digest with the target revision. Query `get_rfem_execution` for running or interrupted work, including the active ID returned when busy. Reconcile attempted mutations against actual objects before continuing. Return native identities, scope and affected dependents, old and actual new fields, adopted decisions, pending choices and separate save and readback evidence. Report proposed engineering choices and conflicts to the coordinator with affected IDs and known evidence.
 
 ## Report results
 

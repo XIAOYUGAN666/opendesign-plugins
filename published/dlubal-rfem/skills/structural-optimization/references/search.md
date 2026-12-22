@@ -4,8 +4,8 @@ Choose the simplest implementation that answers the brief credibly. Small compar
 
 ## Where the work can run
 
-- Check the current executor's tools, runtime, dependencies and permissions. Use typed object operations on the authorized target. The managed connector does not expose arbitrary scripts. Do not assume package imports, project files or a general shell are available there.
-- If a separate program is useful, the coordinator with authorized project tools can implement and run the numerical work. Exchange the problem and data. The coordinator reviews the request and chooses how to implement it. Never relay unreviewed commands or use another tool to bypass a denial. A single agent with both capabilities can perform these steps in sequence.
+- Check granted project file, execution and plugin tools separately. In the project, implement and run a reproducible policy using available dependencies. Record inputs and expected outputs. A project program can score candidates from supplied data. It must never obtain credentials, open a separate SDK connection or bypass a denied solve.
+- Use installed typed operations or `run_rfem_script` for authorized evaluation. The latter runs connector Python with `app`, `rfem`, `common`, `math` and limited builtins. Imports and a general shell are unavailable there. Inspect the SDK, bind the trial GUID, and use a small probe before an expensive batch. Use a distinct execution UUID for each operation. Verify actual assignments on that trial. Retain the digest and receipt, and read back engineering outcomes separately.
 - Check a known case or a boundary value to catch mistakes in dimensions, units, direction and assignment. Keep enough information to reproduce the candidate generation, including actual dependencies and random seed when relevant. If the required environment is unavailable, consider another permitted method within the brief. Explain any remaining limitation.
 
 ## What crosses the boundary
@@ -17,6 +17,8 @@ Choose the simplest implementation that answers the brief credibly. Small compar
 | RFEM feedback to generator | Actual assignment and revision, evaluation status and reference, controlling object and case, measured performance, adverse changes, coverage gaps, remaining allowance |
 
 Use compact batches accessible to both parties. The program proposes alternatives. Keep model changes, calculation and result retrieval with the authorized RFEM tools and one trial owner. A ranking, a predicted response or a successful program exit cannot establish structural adequacy.
+
+For example, generate distinct assignments for two section families under the fixed fabrication limit. Keep the baseline vector as a control. Check that the trial reproduces it, then evaluate a candidate that changes one family. Compare actual assignment, reactions, governing displacement and required design checks on the same basis. Feed those measured responses back into the next choice. If a module is unlicensed, retain completed comparisons and mark its dependent criteria unevaluated. If retention was separately authorized, save and reopen the trial through the project tools and report its latest GUID.
 
 ## Let the result guide the next decision
 

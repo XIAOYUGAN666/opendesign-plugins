@@ -17,4 +17,6 @@ For first save into a bound project, the coordinator resolves authorized, non-co
 
 Separate each working revision, successful write, save, reopen and reproducible result. For transfer of a paired building check the live and persisted pairing, current GH solution and matching Rhino geometry, plus physical axes, surfaces, stations and junctions as applicable. If an interruption or user edit changes the solution, inspect the real state of the affected range. Reconcile first, then resume only what is missing.
 
+After classification, run the [independent comparison](classification-workflow.md) on the saved revision. Check source integrity, unsaved changes, inherited display attributes, hidden or locked scope, nested occurrences and protected peers. Reopening an already loaded Rhino document can yield `opened_from_disk=false`. Record that as activation. For GH, reopen the definition and solve in a fresh session within authorization. Verify persisted rules without temporary script variables.
+
 Use only declared file actions admitted for this project. Confirm the target again after each save or switch. Activating an already open document is not evidence of reading the file from disk. If a file action is unavailable, report the pending step. Do not try another interface, a raw path or a script to bypass admission.
