@@ -18,7 +18,14 @@ public sealed class RhinoScriptOutputTests
         GC.SuppressFinalize(document);
 
         Dictionary<string, object?> Run(string source, CancellationToken token) =>
-            (Dictionary<string, object?>)run.Invoke(null, [document, source, token, null])!;
+            (Dictionary<string, object?>)run.Invoke(null, [document, source, token, null, Array.Empty<string>()])!;
+
+        var values = new[] { "preview", "a\"b", "柱\n端", "" };
+        var arguments = (Dictionary<string, object?>)run.Invoke(null, [
+            document, "output.Append(string.Join(\"|\", argv));", TestContext.Current.CancellationToken, null, values
+        ])!;
+        Assert.Equal(string.Join("|", values), arguments["output"]);
+        Assert.Equal("0", Run("output.Append(argv.Length);", TestContext.Current.CancellationToken)["output"]);
 
         var compile = Run("output.AppendLine(\"never\");\nmissing();", TestContext.Current.CancellationToken);
         Assert.Equal(false, compile["success"]);

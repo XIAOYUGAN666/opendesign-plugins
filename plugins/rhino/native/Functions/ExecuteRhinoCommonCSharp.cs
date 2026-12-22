@@ -11,8 +11,10 @@ using Rhino.Geometry;
 
 namespace RhinoMcpBridge.Functions;
 
-public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder output, GH_Document? definition)
+public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder output, GH_Document? definition, string[] arguments)
 {
+    public string[] argv { get; } = arguments;
+
     public RhinoDoc doc { get; } = document;
 
     public ProfileTools profiles { get; } = new(document);
@@ -58,12 +60,13 @@ internal static class ExecuteRhinoCommonCSharp
             throw new NativeCommandException("invalidParameters", "C# code is required.");
         }
 
+        var arguments = NativeFunctions.ScriptArguments(parameters);
         return NativeFunctions.Mutate(context, "Execute MCP RhinoCommon C# code", () =>
-            RunScript(context.RhinoDocument, code!, context.CancellationToken, context.ScriptDefinition));
+            RunScript(context.RhinoDocument, code!, context.CancellationToken, context.ScriptDefinition, arguments));
     }
 
     internal static Dictionary<string, object?> RunScript(
-        RhinoDoc document, string code, CancellationToken token, GH_Document? definition)
+        RhinoDoc document, string code, CancellationToken token, GH_Document? definition, string[] arguments)
     {
         var output = new StringBuilder();
         try
@@ -76,7 +79,7 @@ internal static class ExecuteRhinoCommonCSharp
             loader.RegisterDependency(typeof(RhinoDoc).Assembly);
             loader.RegisterDependency(typeof(GH_Document).Assembly);
             CSharpScript.Create(code, Options, typeof(RhinoCSharpScriptGlobals), loader)
-                .RunAsync(new RhinoCSharpScriptGlobals(document, output, definition), cancellationToken: token)
+                .RunAsync(new RhinoCSharpScriptGlobals(document, output, definition, arguments), cancellationToken: token)
                 .GetAwaiter().GetResult();
             return Result("completed", "C# code executed successfully.");
         }

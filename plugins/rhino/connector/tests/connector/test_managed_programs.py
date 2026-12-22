@@ -90,6 +90,18 @@ def _server(monkeypatch, peer, *, stdio=True):
     return create_mcp_server(stdio_bridge=stdio_bridge.StdioBridgeSlot())
 
 
+@pytest.mark.parametrize("name", [PYTHON, CSHARP])
+@pytest.mark.parametrize("stdio", [True, False])
+async def test_script_arguments_reach_native_as_data_separate_from_source(monkeypatch, name, stdio):
+    payload = {**PROGRAMS[name][1], "argv": ["preview", "构件 \"A\"", "a\nb", "", "x);"]}
+    with _peer({"status": "success", "result": {"success": True, "output": "ok"}}) as peer:
+        async with connected_client(_server(monkeypatch, peer, stdio=stdio)) as client:
+            result = await client.call_tool(name, {**payload, "rhino_target": TARGET})
+            assert not result.is_error, result
+            assert result.structured_content["code_sha256"] == sha256(payload["code"].encode()).hexdigest()
+        assert peer.command_frames[-1]["params"] == payload
+
+
 @pytest.mark.parametrize("name", PROGRAMS)
 @pytest.mark.parametrize("stdio", [True, False])
 async def test_managed_scripts_are_listed_and_run_once_with_the_bound_document(

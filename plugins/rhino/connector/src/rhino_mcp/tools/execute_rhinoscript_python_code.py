@@ -6,9 +6,13 @@ from rhino_mcp.programs import disabled_reason
 from rhino_mcp.server import get_rhino_connection
 
 
-def execute_rhinoscript_python_code(ctx: Context, code: str) -> dict[str, Any]:
+def execute_rhinoscript_python_code(
+    ctx: Context, code: str, argv: list[str] | None = None
+) -> dict[str, Any]:
     """Run Python inside Rhino on the working document selected by rhino_target.
 
+    Pass .py to this Python tool and optional string array argv as data. The
+    script sees global argv (empty by default). Keep secrets out of arguments.
     Keep the bound document active during the undo event. Switch files separately
     with open_rhino_document or save_rhino_document.
     Supply code and the instance_id and rhino_document_id verified with get_context.
@@ -26,4 +30,7 @@ def execute_rhinoscript_python_code(ctx: Context, code: str) -> dict[str, Any]:
     """
     if reason := disabled_reason("execute_rhinoscript_python_code"):
         return {"success": False, "category": "disabled", "message": reason}
-    return get_rhino_connection(ctx).send_command("execute_rhinoscript_python_code", {"code": code})
+    params: dict[str, Any] = {"code": code}
+    if argv is not None:
+        params["argv"] = argv
+    return get_rhino_connection(ctx).send_command("execute_rhinoscript_python_code", params)

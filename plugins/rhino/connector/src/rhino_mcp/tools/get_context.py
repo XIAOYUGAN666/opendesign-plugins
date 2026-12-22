@@ -7,7 +7,8 @@ from rhino_mcp.server import get_rhino_connection
 
 def get_context(ctx: Context) -> Dict[str, Any]:
     """
-    Get a bounded snapshot of where you stand in Rhino. Call this first.
+    Identify the active target on first use. Reuse the verified target for a batch.
+    Identical snapshots cannot verify geometry. Use object queries or a script for that.
 
     Returns, for the active document and active viewport only:
     - rhino_document_id, is_read_only and is_modified. Recheck after a save or switch.

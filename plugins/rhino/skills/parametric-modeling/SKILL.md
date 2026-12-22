@@ -11,20 +11,26 @@ Read the task branch before committing to a method. If a plan already exists, re
 
 ## Standardize an existing building
 
-Protect the input and establish [one writable working model](references/classification-workflow.md) before scripts. Use `open_rhino_document` for project files and `save_rhino_document` with `action=save_as` for a new destination, including from a read-only source. Verify the current name, ID and writable state in `get_context`. The user must be able to select a real function by itself **and** edit its native shapes. For an explicit inspection or attributes-only request, preserve geometry.
+Deliver an editable native working model in which a designer can isolate each real use. Protect the original. A successful rename or an unchanged imported solid alone does not meet both goals. For inspection or attribute-only work, respect that narrower scope.
 
-### Discover the building before deciding the groups
+Start with the [working file](references/classification-workflow.md). Read the source with `inspect_rhino_archive`, open with `open_rhino_document` and create the working copy with `save_rhino_document` (`action=save_as`). Verify writable identity after switching. Use a single writer.
 
-Use [contrast.cs](scripts/contrast.cs) to find different uses hidden together, and [survey.cs](scripts/survey.cs) to find avoidable faceting. Both read the bound document. In OpenDesign, pass `code` to `execute_rhinocommon_csharp_code` as `@` plus the listed skill path with the trailing `SKILL.md` replaced by `scripts/contrast.cs` or `scripts/survey.cs`. Inspect the source and adapt it in `@/workspace/...` for definitions, batches, other forms or a different coordinate frame.
-
-| Deliverable | How to decide and verify |
+| Decision | Method and evidence |
 | --- | --- |
-| Functional selection | Follow the [workflow](references/classification-workflow.md) and [dictionary](references/building-classification.md). Trace the ends, supports, mating parts and repeated assemblies of unlike examples in each source layer, including hidden members. Test competing roles. Use [modern timber](references/modern-timber.md) for timber or hybrid construction. |
-| Independently useful controls | Assign `NN_System::Category::Type::Subtype` by demonstrated use. Keep old codes, material, import state and geometry type in attributes. Repeat the contrast check on **destinations**. Verify each claim in a name against its members. A rare conflicting member matters even when all paths have four levels. |
-| Editable native parts | Use [native recovery](references/native-recovery.md). A valid closed solid may still have hundreds of faceted faces. Recover supported features across each family. Investigate open fragments, meshes and guides against their physical siblings. Preserve intentional differences. |
-| Saved result | Read back the archive independently. Reconcile [occurrences](references/rebuild-existing-model.md), identity, effective appearance, grouping, visibility and placement. Measure native features. Isolate each use and look for both unrelated inclusions and missing members. |
+| What is here? | Survey before choosing a strategy. For timber or hybrid work consult [modern timber](references/modern-timber.md) before assigning roles. For faceting, seams, open or fragmented shapes read [native recovery](references/native-recovery.md) before accepting a geometry policy. |
+| What does each part do? | Compare roles within and across source layers using sections, hosts, joints and exceptions. Select `NN_System::Category::Type::Subtype` from the [dictionary](references/building-classification.md) or extend for a demonstrated use. Store source codes, material and geometry type as attributes. Test each leaf for wrong inclusions and missing members. |
+| What can the designer edit? | Test a detached reconstruction and a near miss. Confirm fit, protected features and intent. Apply justified repairs across the eligible families. Narrow or change method for exceptions. A candidate count is a starting observation. |
+| Does the file work? | Independently read the saved file using `inspect_rhino_archive`. Reconcile [occurrences](references/rebuild-existing-model.md), shape gains, placement, visibility, grouping and effective appearance. Recheck isolation on the actual destinations. Resolve contradictions before reporting. |
 
-If a check fails, repair the affected set and recheck it. Give a concrete reason and the affected identities for any residual limitation. A list of renamed objects or a successful geometry pass alone leaves the job incomplete.
+### C# programs you can run directly
+
+Use `execute_rhinocommon_csharp_code` on the verified copy. For `code` use `@` followed by this skill's actual path replacing `SKILL.md` with `scripts/<file>.cs`. Supply `argv` as strings. Keep the verified `rhino_target`. Adapt a project program for unusual forms, definitions or other coordinate frames.
+
+- [survey.cs](scripts/survey.cs) measures native feature opportunities. [contrast.cs](scripts/contrast.cs) samples across layers. Follow remaining pages with `argv=["32","32"]` for the next default contrast page or filter with `["0","32","path substring"]`.
+- [trace.cs](scripts/trace.cs) accepts example GUIDs in `argv`. Compare different roles and outliers using cuts and near surfaces. Verify actual contacts and gravity.
+- [recover.cs](scripts/recover.cs) previews compatible round stocks and bores without changing the document. Compare proposed changes and representative fits. For justified edits, pass `["apply","currentKey",...]` for the chosen groups and independently remeasure. Leave designed facets intact.
+
+Act on failed checks. Give the affected scope and concrete reasons for any remaining limits.
 
 ## Create, parameterize or revise
 

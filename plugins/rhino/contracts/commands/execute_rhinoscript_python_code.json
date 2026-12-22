@@ -9,6 +9,11 @@
       "type": "string",
       "description": "Python code to execute",
       "minLength": 1
+    },
+    "argv": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Script arguments passed as data. The global argv defaults to an empty array."
     }
   },
   "required": ["code"]

@@ -60,6 +60,8 @@ def native_delete_receipts(tmp_path_factory):
             "RHINO_TEST_SURVEY_PATH": str(skill / "scripts/survey.cs"),
             "RHINO_TEST_CONTRAST_PATH": str(skill / "scripts/contrast.cs"),
             "RHINO_TEST_EXAMPLE_PATH": str(example),
+            "RHINO_TEST_RECOVER_PATH": str(skill / "scripts/recover.cs"),
+            "RHINO_TEST_TRACE_PATH": str(skill / "scripts/trace.cs"),
         },
         capture_output=True,
         text=True,
@@ -212,6 +214,57 @@ def test_role_evidence_reports_contrasts_and_exceptions_without_changes(native_d
     assert "passages=1" in report and "passages=0" in report
     assert "contrastLayers=1" in report and "nearest" in report
     assert "example=" in report
+
+
+def test_contrast_samples_across_layers_and_resumes_without_duplicates(native_delete_receipts):
+    page = native_delete_receipts["balanced"]
+    for result in ("first", "tail", "focused"):
+        assert page[result]["success"], page[result]
+    first, tail, focused = (page[i]["output"] for i in ("first", "tail", "focused"))
+    assert "Parent::Child" in first and "example=" in first
+    assert first.count("example=") == 2
+    assert "Parent::Child" in next(s for s in first.splitlines()[::-1] if "example=" in s)
+    assert focused.count("example=") == 1 and "Parent::Child" in focused
+
+    def ids(report):
+        return re.findall(r"example=(\S+)", report)
+
+    assert not set(ids(first)).intersection(ids(tail))
+    assert set(ids(first + tail)) == set(ids(native_delete_receipts["contrast"]["contrast"]["output"]))
+
+
+def test_trace_reports_end_leads_and_sections_with_mixed_selection(native_delete_receipts):
+    sample = native_delete_receipts["trace"]
+    result = sample["sampleTrace"]
+    assert result["success"] and sample["unchanged"], result
+    output = result["output"]
+    assert sample["boxId"] in output and sample["cylinderId"] in output
+    assert "Parent::Child" in output and "not found" in output and "Point" in output
+    assert "axialZ=1" in output and "11x7" in output and "46x46" in output
+    assert output.count("support leads") == 4
+
+
+def test_reusable_recovery_requires_current_family_keys_and_preserves_identity(native_delete_receipts):
+    assert "batch" in native_delete_receipts, "reusable recovery program missing"
+    batch = native_delete_receipts["batch"]
+    for result in ("preview", "invalid", "one", "retry", "recheck"):
+        assert batch[result]["success"], batch[result]
+    preview = batch["preview"]["output"]
+    assert "eligible=3" in preview and "changed=0" in preview and preview.count("key=") == 3
+    assert "stale" in batch["invalid"]["output"] and batch["unchanged"]
+    assert "changed=1" in batch["one"]["output"] and batch["changed"] == 1
+    assert batch["identitiesKept"] and batch["retryClean"]
+    assert "stale" in batch["retry"]["output"] and "eligible=2" in batch["recheck"]["output"]
+
+
+def test_recovery_excludes_locked_and_metadata_and_detects_stale_geometry(native_delete_receipts):
+    assert "change_detected" in native_delete_receipts, "missing exchange probe"
+    batch = native_delete_receipts["change_detected"]
+    for result in ("extra", "preview", "shifted", "stale"):
+        assert batch[result]["success"], batch[result]
+    preview = batch["preview"]["output"]
+    assert "eligible=2" in preview and "protected=2" in preview, preview
+    assert "stale" in batch["stale"]["output"] and batch["unchanged"]
 
 
 def test_skill_sample_replaces_only_approved_ids_in_synthetic_doc(native_delete_receipts):

@@ -14,11 +14,11 @@ internal static partial class NativeDeleteSdkProbe
 {
     static string Json(object value) { return new JavaScriptSerializer().Serialize(value); }
 
-    static object RunProbeScript(RhinoDoc doc, string script)
+    static object RunProbeScript(RhinoDoc doc, string script, params string[] arguments)
     {
         return bridge.GetType("RhinoMcpBridge.Functions.ExecuteRhinoCommonCSharp", true)
             .GetMethod("RunScript", BindingFlags.Static | BindingFlags.NonPublic)
-            .Invoke(null, new object[] {doc, script, CancellationToken.None, null});
+            .Invoke(null, new object[] {doc, script, CancellationToken.None, null, arguments});
     }
 
     static void ProbeProfiles(List<object> cases)
@@ -139,6 +139,48 @@ if(profiles.Measure(sheet).Tunnels!=null)throw new Exception(""Sheet is not a cl
             cases.Add(new {kind="contrast", contrast});
             var after = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
             cases.Add(new {kind="skill_survey", survey, unchanged = before.SequenceEqual(after)});
+            // Page across different layers even when the first one has many more shape families.
+            var first = RunProbeScript(doc, File.ReadAllText(contrastFile), "0", "2");
+            var tail = RunProbeScript(doc, File.ReadAllText(contrastFile), "2", "90");
+            var focused = RunProbeScript(doc, File.ReadAllText(contrastFile), "0", "10", "Parent::Child");
+            cases.Add(new {kind="balanced",first,tail,focused});
+            var traceFile = System.Environment.GetEnvironmentVariable("RHINO_TEST_TRACE_PATH");
+            if (File.Exists(traceFile))
+            {
+                var state = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
+                var sampleTrace = RunProbeScript(doc,File.ReadAllText(traceFile),boxId.ToString(),pointId.ToString(),cylinderId.ToString(),Guid.NewGuid().ToString());
+                cases.Add(new {kind="trace",sampleTrace,boxId,cylinderId,
+                    unchanged=state.All(o=>doc.Objects.FindId(o.Key).RuntimeSerialNumber==o.Value)});
+            }
+
+            var recovery = System.Environment.GetEnvironmentVariable("RHINO_TEST_RECOVER_PATH");
+            if (File.Exists(recovery))
+            {
+                var program = File.ReadAllText(recovery);
+                var initial = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
+                var keep = initial.Keys.Where(id=>doc.Objects.FindId(id).Geometry is Brep)
+                    .ToDictionary(id=>id,id=>((Brep)doc.Objects.FindId(id).Geometry).DuplicateBrep());
+                var preview = RunProbeScript(doc,program);
+                var previewText = (string)((IDictionary<string,object>)preview)["output"];
+                var ids = System.Text.RegularExpressions.Regex.Matches(previewText,@"key=(\w+)")
+                    .Cast<System.Text.RegularExpressions.Match>().Select(x => x.Groups[1].Value).ToArray();
+                var invalid = RunProbeScript(doc,program,new string[]{"apply","obsolete"}.Concat(ids).ToArray());
+                var unchanged = initial.All(o => doc.Objects.FindId(o.Key).RuntimeSerialNumber == o.Value);
+                var one = RunProbeScript(doc,program,"apply",ids.FirstOrDefault()??"missing");
+                var applied = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
+                var retry = RunProbeScript(doc,program,"apply",ids.FirstOrDefault()??"missing");
+                var retryClean = applied.All(o => doc.Objects.FindId(o.Key).RuntimeSerialNumber == o.Value);
+                var recheck = RunProbeScript(doc,program);
+                cases.Add(new {kind="batch",preview,invalid,unchanged,one,retry,retryClean,recheck,
+                    identitiesKept = initial.Count==applied.Count && initial.Keys.All(applied.ContainsKey),
+                    changed = applied.Count(o => !initial.ContainsKey(o.Key) || initial[o.Key] != o.Value)});
+                var saved = applied.Where(o=>initial[o.Key]!=o.Value).Select(o=>o.Key).ToArray();
+                // Restore the same pristine fixtures for the independent example below.
+                foreach(var id in saved)
+                    if (!doc.Objects.Replace(id,keep[id])) throw new Exception("Restore failed");
+                foreach(var body in keep.Values) body.Dispose();
+            }
+            var sampleBody = ((Brep)doc.Objects.GetObjectList(ObjectType.AnyObject).First(o=>o.Geometry is Brep && ((Brep)o.Geometry).Faces.Count==22).Geometry).DuplicateBrep();
             var objects = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
             var sample = File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_EXAMPLE_PATH"));
             var edit = RunProbeScript(doc, @"
@@ -150,6 +192,37 @@ var before = profiles.Objects().Where(o => o.Geometry is Brep b && b.Faces.Count
             cases.Add(new {kind="skill_sample",edit,check,
                 identitiesKept = objects.Count == current.Count && objects.Keys.All(current.ContainsKey),
                 changed = current.Count(o => !objects.ContainsKey(o.Key) || objects[o.Key] != o.Value)});
+            if (File.Exists(recovery))
+            {
+                // The geometry sample already ran. Verify a separate batch containing locks, shape
+                // metadata and a changed member. Other candidates should remain available.
+                var testAttr = doc.CreateDefaultAttributes();
+                testAttr.Name = "original-copy";
+                doc.Objects.AddBrep(sampleBody,testAttr);
+                sampleBody.Dispose();
+                var extra = RunProbeScript(doc, @"
+var candidate = profiles.Objects().First(o=>o.Attributes.Name==""original-copy"");
+var a=(Brep)candidate.Geometry;
+var locked=doc.Objects.AddBrep(a);
+doc.Objects.Lock(locked,true);
+var meta=a.DuplicateBrep();
+meta.SetUserString(""test"",""keep"");
+doc.Objects.AddBrep(meta);
+doc.Objects.AddBrep(a);
+");
+                var program = File.ReadAllText(recovery);
+                var preview = RunProbeScript(doc,program);
+                var key = System.Text.RegularExpressions.Regex.Match((string)((IDictionary<string,object>)preview)["output"],@"key=(\w+)").Groups[1].Value;
+                var shifted = RunProbeScript(doc,@"
+var candidate = profiles.Objects().First(o=>!o.IsLocked && o.Geometry is Brep b && b.Faces.Count==22 && !b.HasUserData);
+var moved = candidate.Geometry.Duplicate();
+moved.Translate(0,0,37);
+doc.Objects.Replace(candidate.Id,(Brep)moved);");
+                var beforeStale = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
+                var stale = RunProbeScript(doc,program,"apply",key);
+                cases.Add(new {kind="change_detected",extra,preview,shifted,stale,unchanged=beforeStale.All(o=>doc.Objects.FindId(o.Key).RuntimeSerialNumber==o.Value)});
+            }
+            else sampleBody.Dispose();
         }
         using (var doc = RhinoDoc.CreateHeadless(null))
         {

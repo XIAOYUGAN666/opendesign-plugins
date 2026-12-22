@@ -1,8 +1,10 @@
 // Read-only. Compare families within each current or proposed destination.
-// Edit Bucket to look up a proposed path by object Id. Set focus and offset for details.
+// Optional argv = [offset, page-size, path-substring]. Edit Bucket in a project copy for proposed paths.
 string Bucket(RhinoObject o) => doc.Layers[o.Attributes.LayerIndex].FullPath;
-string focus = "";
-int offset = 0, page = 48;
+int offset = argv.Length > 0 ? int.Parse(argv[0]) : 0;
+int page = argv.Length > 1 ? int.Parse(argv[1]) : 32;
+string focus = argv.Length > 2 ? argv[2] : "";
+if (offset < 0 || page < 1 || argv.Length > 3) throw new ArgumentException("Use offset, page-size, path-substring.");
 var tol = doc.ModelAbsoluteTolerance;
 var angle = doc.ModelAngleToleranceRadians;
 string Inclination(Vector3d v) => v.IsParallelTo(Vector3d.ZAxis, angle) != 0 ? "vertical"
@@ -27,6 +29,7 @@ foreach (var obj in profiles.Objects())
             var m = profiles.Measure(shape);
             var clue = Spans(m.Length,m.Width,m.Thickness) + " along=" + Inclination(m.Axis)
                 + " normal=" + Inclination(m.ThicknessAxis) + " passages=" + (m.Tunnels?.ToString() ?? "?")
+                + (m.CylinderFaces > 0 ? " cylinder" : m.PlanarFaces < m.FaceCount ? " curved" : "")
                 + (m.IsSolid ? "" : " open");
             rows.Add((path,obj.Id,clue,m.Length,m.Width,m.Thickness,m.Start,m.End,box));
         }
@@ -60,13 +63,23 @@ string RangeOf(IEnumerable<double> values)
 var layers = rows.GroupBy(x => x.Layer)
     .Select(g => new {Path=g.Key, Groups=g.GroupBy(x => x.Clue).ToList()})
     .OrderByDescending(x => x.Groups.Count).ThenBy(x => x.Path, StringComparer.Ordinal).ToList();
-var families = layers.Where(x => x.Path.IndexOf(focus,StringComparison.OrdinalIgnoreCase) >= 0)
-    .SelectMany(x => x.Groups.OrderBy(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal))
-    .ToList();
+// Interleave sources. First cover the largest family on each, then the rarest and the rest.
+// A busy source cannot crowd a simpler one out of every early page.
+var selected = layers.Where(x => x.Path.IndexOf(focus,StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+var families = selected.SelectMany(layer => {
+        var ordered = layer.Groups.OrderBy(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
+        return new[]{ordered.Last()}.Concat(ordered.Take(ordered.Count-1))
+            .Select((group,index)=>(group,index));
+    }).OrderBy(x=>x.index).Select(x=>x.group).ToList();
 output.AppendLine($"objects={rows.Count} errors={rows.Count(x=>!x.Box.IsValid)} units={doc.ModelUnitSystem} " +
     $"layers={layers.Count} contrastLayers={layers.Count(x=>x.Groups.Count>1)} groupsInFocus={families.Count} " +
     $"offset={offset} remaining={Math.Max(0,families.Count-offset-page)}");
-output.AppendLine("L/W/T or non-Brep box diagonal. nearest = id prefix @ box gap. Check true ends, contacts and function.");
+output.AppendLine("L/W/T, |axis.Z| and Z range or non-Brep box diagonal. nearest = id prefix @ box gap. Confirm contacts.");
+if (offset == 0)
+{
+    output.AppendLine("Layer totals (objects/groups) " + string.Join("  ", selected.Take(40).Select(x =>
+        $"{x.Path}={x.Groups.Sum(g=>g.Count())}/{x.Groups.Count}")) + $" layersOmitted={Math.Max(0,selected.Count-40)}");
+}
 foreach (var group in families.Skip(offset).Take(page))
 {
     var r = group.OrderBy(x=>x.L).ThenBy(x=>x.Id).First();
@@ -74,5 +87,8 @@ foreach (var group in families.Skip(offset).Take(page))
     if (r.W > 0) dims += "/" + RangeOf(group.Select(x=>x.W)) + "/" + RangeOf(group.Select(x=>x.T));
     var leads = Nearest(r.A,r.Id);
     if (r.A != r.B) leads += "," + Nearest(r.B,r.Id);
-    output.AppendLine($"{r.Layer} n={group.Count()} {r.Clue} span={dims} example={r.Id} nearest={leads}");
+    var spans = group.Where(x=>x.A.IsValid && x.A.DistanceTo(x.B)>tol).ToArray();
+    var axis = spans.Length==0 ? "-" : RangeOf(spans.Select(x=>Math.Abs(x.A.Z-x.B.Z)/x.A.DistanceTo(x.B)));
+    var z = r.Box.IsValid ? RangeOf(group.SelectMany(x=>new[]{x.Box.Min.Z,x.Box.Max.Z})) : "-";
+    output.AppendLine($"{r.Layer} n={group.Count()} {r.Clue} span={dims} axialZ={axis} z={z} example={r.Id} nearest={leads}");
 }
