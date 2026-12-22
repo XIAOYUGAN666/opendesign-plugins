@@ -7,30 +7,21 @@ metadata:
 
 # Parametric Modeling
 
-Read the task branch before committing to a method. If a plan already exists, reconcile its checks with the requested deliverable. Bind `get_context` to the actual instance and document. Check units, tolerance, visibility, locks and unsaved work. Rebind after a document switch.
+Use the branch that matches the requested deliverable. Use `get_context` to verify document, units, tolerance, frame, lock state and unsaved work. Keep one writer.
 
 ## Standardize an existing building
 
-Deliver an editable native working model in which a designer can isolate each real use. Protect the original. A successful rename or an unchanged imported solid alone does not meet both goals. For inspection or attribute-only work, respect that narrower scope.
+A designer should be able to **isolate each distinct use** and **edit the intended shapes**. Check both on the saved model. Copying source layers under a common parent and renaming faceted geometry leaves both jobs unfinished. Respect a narrower brief for inspection or attributes alone.
 
-Start with the [working file](references/classification-workflow.md). Read the source with `inspect_rhino_archive`, open with `open_rhino_document` and create the working copy with `save_rhino_document` (`action=save_as`). Verify writable identity after switching. Use a single writer.
+1. **Protect the input.** Follow the [working file and classification workflow](references/classification-workflow.md). Inspect the source archive, open it, then use `save_rhino_document` with `action=save_as` on an unused destination. After a file switch check `get_context` again.
+2. **Measure first.** Run [survey.cs](scripts/survey.cs). For imported or fragmented forms use [native recovery](references/native-recovery.md) now. For timber or hybrid construction read [modern timber](references/modern-timber.md) before making the assignment plan. Use the actual joint, host and span to identify roles.
+3. **Recover editable geometry.** For faceted rounds run [recover.cs](scripts/recover.cs) without arguments. Inspect independent examples and near misses with [trace.cs](scripts/trace.cs). For supported families run recover with `argv=["apply","currentKey",...]`. Check the new features and complete every justified group. Adapt the method for other defects. Keep intentional facets and existing good solids.
+4. **Isolate by use.** Run [organize.cs](scripts/organize.cs) with `["map"]` on the resulting document. Compare extremes and exceptions with trace. Resolve each role in the [dictionary](references/building-classification.md). Split mixed uses and combine the same use across source layers. Record old codes, sizes and materials on objects. Assign the active keys in batches with organize `preview` and `apply` or a project program. See [assignment syntax and examples](references/classification-workflow.md#apply-the-role-map).
+5. **Challenge the result.** Inspect the actual destination groups. Would hiding a function also hide a different one? Would some matching parts still show? Fix failures. Reconcile [occurrences](references/rebuild-existing-model.md), shapes, effective appearance, grouping and visibility. Save and independently read the disk model with `inspect_rhino_archive`. Report actual repairs and specific held exceptions.
 
-| Decision | Method and evidence |
-| --- | --- |
-| What is here? | Survey before choosing a strategy. For timber or hybrid work consult [modern timber](references/modern-timber.md) before assigning roles. For faceting, seams, open or fragmented shapes read [native recovery](references/native-recovery.md) before accepting a geometry policy. |
-| What does each part do? | Compare roles within and across source layers using sections, hosts, joints and exceptions. Select `NN_System::Category::Type::Subtype` from the [dictionary](references/building-classification.md) or extend for a demonstrated use. Store source codes, material and geometry type as attributes. Test each leaf for wrong inclusions and missing members. |
-| What can the designer edit? | Test a detached reconstruction and a near miss. Confirm fit, protected features and intent. Apply justified repairs across the eligible families. Narrow or change method for exceptions. A candidate count is a starting observation. |
-| Does the file work? | Independently read the saved file using `inspect_rhino_archive`. Reconcile [occurrences](references/rebuild-existing-model.md), shape gains, placement, visibility, grouping and effective appearance. Recheck isolation on the actual destinations. Resolve contradictions before reporting. |
+### Run the programs
 
-### C# programs you can run directly
-
-Use `execute_rhinocommon_csharp_code` on the verified copy. For `code` use `@` followed by this skill's actual path replacing `SKILL.md` with `scripts/<file>.cs`. Supply `argv` as strings. Keep the verified `rhino_target`. Adapt a project program for unusual forms, definitions or other coordinate frames.
-
-- [survey.cs](scripts/survey.cs) measures native feature opportunities. [contrast.cs](scripts/contrast.cs) samples across layers. Follow remaining pages with `argv=["32","32"]` for the next default contrast page or filter with `["0","32","path substring"]`.
-- [trace.cs](scripts/trace.cs) accepts example GUIDs in `argv`. Compare different roles and outliers using cuts and near surfaces. Verify actual contacts and gravity.
-- [recover.cs](scripts/recover.cs) previews compatible round stocks and bores without changing the document. Compare proposed changes and representative fits. For justified edits, pass `["apply","currentKey",...]` for the chosen groups and independently remeasure. Leave designed facets intact.
-
-Act on failed checks. Give the affected scope and concrete reasons for any remaining limits.
+Call `execute_rhinocommon_csharp_code`. Pass `rhino_target` from the current working document's `get_context`, then `code` equal to `@` plus this skill's exact file path replacing `SKILL.md` with `scripts/organize.cs` or the required file. `argv` is a list of strings. Supply example IDs from the map to trace. Follow remaining pages. Read the script when adapting it. For a custom method, reuse a project program at `@/workspace/...` with new arguments. For file comparisons pass project paths in `archive_files`, then call `archives.Read(0)` on the working document. See [detached archives](references/classification-workflow.md#reconcile). After an uncertain write inspect affected IDs before retrying.
 
 ## Create, parameterize or revise
 

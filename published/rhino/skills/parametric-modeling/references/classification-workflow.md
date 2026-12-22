@@ -10,57 +10,53 @@ Use the delegated instance or discover it with `list_rhino_instances`. Read `get
 - When the source must remain unchanged, use `save_rhino_document` with `action=save_as` at an unused project destination. This operation supports a read-only source even when a survey script cannot run there. If a writable working file already exists, confirm its identity and use it.
 - After a switch or Save As, rebind the instance and document from `get_context`. Verify name, writable state and the saved file. A serial number can survive Save As. If a call fails inspect its actual receipt and the files before deciding what is missing. A tool found in a catalog has not necessarily run.
 
-## Map the actual construction
+## Read the assembly
 
-Keep one writer. Resolve target changes, permission denials and pending operations before continuing a write. An application script can change documents, files and network resources. A survey program has the same privileges. Use only the approved execution routes and keep the investigation separate from mutation. There is no native dry run for these scripts.
+After recovery, use [organize.cs](../scripts/organize.cs) on the working document. The same program can assign and audit direct occurrences. Keep the analysis separate from the change. For the C# tool first pass the working `rhino_target`, then `code` equal to `@` followed by the exact absolute skill path ending in `scripts/organize.cs`. Supply strings in `argv`.
 
-## Inventory, group and test a representative
+- `["map"]` gives a layer legend and compact families interleaved across layers. Follow `next argv` until remaining is zero. Use `["detail","0","24","layer substring"]` for full IDs and neighboring box leads. A key identifies the current group. Refresh after a change or file switch.
+- Compare the shortest and longest samples. H/V/O describe the measured long direction relative to world Z. `n:` refers to the thin direction and `p:` counts through passages when known. `rims` describes opening axes relative to the long direction. `drift` and `+var` flag changes of section center and size across three cuts. These are sampling clues. A notch, miter or wrong reference frame can imitate curvature or inclination.
+- Use [trace.cs](../scripts/trace.cs) with example IDs or unique eight-digit hexadecimal prefixes as separate arguments. Inspect the section, levels and candidates near the ends. Check actual seats, contact, crossing, fit, repetition and host geometry before inferring the function. If the gravity direction, local frame or geometry type differs, adapt the section and contact algorithm.
 
-For a small scope read by GUID. For larger work choose a project program over an authorized export, native enumeration, or page `get_objects` with `include_hidden=true`, `include_locked=true`, `include_geometry=false` and a limit up to 200. Start at offset zero. Advance by the number returned until `has_more` is false. Fail the coverage check on a repeated page, a gap, changed revision, zero progress or a mismatch between distinct IDs and `total_matching`. Restart the affected inventory on a new revision. Summaries, layer counts and repeated samples cannot establish full coverage.
+**Resolve both directions.** In a mixed source, split out parts that span, support, locate, connect or enclose different things. Across sources, collect parts performing the same job. A portal fitment and a stud can have the same size. A solid plate, its fasteners and an axis drawn through the holes can come on one layer. Trace what each connects, and keep an axis separate from countable members. Check whether a rod spans two seats, passes through a joint, or is just a construction line.
 
-Resolve the full layer path through `get_object_attributes` or the native layer table. Traverse blocks separately with nested transforms and occurrence paths. Keep root objects, occurrences and definition members in separate counts. Include hidden or locked parents, non-solids, curves, annotations and unrelated protected work. Never change a shared definition to fix a single occurrence.
+Choose [functional leaves](building-classification.md) using real evidence. Store source labels, sizes and materials as attributes. Treat an assembly as a unit only where it has its own demonstrated function. For a strong but inferred role record the supporting relation and counterexample checked, then act within the brief. Resolve uncertain families by tracing adjacent occurrences, checking several joints or applying another measurement. Protect and identify genuine exceptions. Keep them visible in the report.
 
-### Compare roles in both directions
+## Apply the role map
 
-In [contrast.cs](../scripts/contrast.cs), one row collects objects with similar measured clues inside one layer. The first page interleaves the sources, starting with their largest families. It can omit rare groups. Pass `argv=["offset","page size","optional layer substring"]` as strings. Advance by the requested page size while `remaining` is positive. Review all layers including those without examples on the current page. The `axialZ` range is the absolute Z fraction of the estimated span, whereas `z` gives elevations. Neighbor prefixes and gaps point to nearby boxes only. Long spans, curved pieces, identical dimensions and broad enclosing objects can mislead the search. Resolve full IDs, check several neighbors and confirm interfaces on the true geometry. Adapt the direction test to model gravity.
+For independent, one-to-one objects, pass `preview` or `apply` followed by any number of assignment strings. Each row is `keys=NN_System::Category::Type::Subtype|display label|evidence`. Choose labels in the project language. Use an optional fourth field `|Spatial` or `|Reference` for a supported non-element. A physical element is the default.
 
-Pass representative GUIDs as separate `argv` values to [trace.cs](../scripts/trace.cs). It samples three section envelopes in the local frame and measures end samples to nearby Brep surfaces. The sign of the axis can reverse. A moving section center can indicate curvature or an eccentric cut. A point-to-surface gap, a bounding overlap or a single bore cannot prove the role. Confirm the actual seating or attachment on both sides. Compare the next similar part at a different location. Narrow the selection and increase sampling where the geometry changes.
+Example of combining stock ordered in two packages while isolating a wall stud. Replace selectors, observations and destinations with the current evidence.
 
-1. **From source to function.** For each distinct family, find the elements it supports, connects, covers, bounds or locates. Compare unlike examples, end stations and exceptions. Use section cuts or `analyze_objects`, `measure_objects` and `section_profile` to resolve competing hypotheses. Follow a repeated assembly to its other materials, hidden parts and incomplete siblings. A thin extrusion spanning between joints can be a brace. A similar one carrying infill is a rail. A continuous one wrapping a boundary may be a trim.
-2. **From destination to evidence.** Record a proposed leaf, supporting observation, protected details and the condition that would disprove the use for each family. Keep occurrence IDs and old codes. Use the [dictionary](building-classification.md) and extend a subtype for a demonstrated new use. Test the entire population for contradictions that can be measured, then inspect extremes and exceptions in context. Change the decision or split the group when a counterexample survives. Uncertain product details can stay unset while the known function is assigned.
-3. **From function back to the model.** Include adjacent and differently represented candidates outside the leaf. Verify that isolating the role shows all and only its members. Avoid splitting one role solely because it occurs at several levels or has different shapes. Repeat on the saved working model. A clean object count cannot show whether the right pieces are selected.
-
-For a proposed map keyed by root object ID, edit the first function of the script to compare groups before writes.
-
-~~~csharp
-// proposed is your Dictionary<Guid,string> with full destination paths.
-string Bucket(RhinoObject obj) => proposed.TryGetValue(obj.Id, out var path)
-    ? path : "outside proposal"; // report heading only
+~~~json
+[
+  "preview",
+  "A61B9E20,C07BCE12=01_Structural::Member::FloorMember::Joist|楼面搁栅|repeated spans between floor ledgers supporting the deck",
+  "@7ab24cec=01_Structural::Member::WallFrame::Stud|墙骨柱|between sole and head plates in the wall plane"
+]
 ~~~
 
-Vary the comparison to challenge the actual labels. If a type asserts inclination, use the measured path relative to gravity. If it asserts openings, inspect passages and rims. If it asserts a joint role, trace both mating elements. A closed volume, a material or a mesh alone gives no location in a functional hierarchy. Resolve ambiguous objects as far as the model supports and protect any remaining unresolved work.
+A group key means **all members**. For mixed roles use disjoint `@GUID` selectors or unique prefixes instead of the key. For large splits derive an explicit ID map in a project script. Preview compares coverage and prepares attributes. Check it, then pass the same rows with `apply` as the first argument. Read `refused`, `changed` and any failed rollback. The program creates missing parents and leaves, preserves source information and sets independent occurrence fields. Confirm by ID on the current document. Do not reuse a group key after a change. Rerun map and continue.
 
-## Trial and extend
+This helper handles independent new records only. `registered` counts existing RecordID fields and proves nothing about the role or completeness. Inspect existing records and correct them using their stable identity. Preserve ownership and relationships in one-to-many assemblies, shared definitions and linked geometry. For those cases use a purpose-built program or native tools. Duplicate current attributes, keep provenance, update only intended fields and verify effective appearance, visibility, layer inheritance and grouping. A shared definition edit can affect every instance. For blocked or shared targets inspect the owning document and occurrence path.
 
-Choose one clear group and a contrasting example. Test native repair independently of attribute assignment. For the layer move itself, preserve the geometry reached by the repair, placement, inherited visibility, effective material and display color, groups and existing user data. Record expected differences before applying them. Compare `profiles.Appearance(obj)` with a fresh lookup after moving. If a layer change substitutes another finish, carry the original effective material using an existing layer or per-object binding and check again.
+## Reconcile
 
-Use the bundled `get_modeling_guidance` organization and verification topics. Create only missing parents in order with `create_layer`, omitting parent at the root and using exact full parent paths below it. Use `update_object_attributes` by ID with the full leaf and necessary fields. For many records the admitted RhinoCommon or Python tools can enumerate and edit a checked batch in one call. Verify each layer lookup, check the return value of each change and emit the completed IDs and first failure. Keep batches short enough for the application UI. A Rhino undo record cannot guarantee recovery of arbitrary effects.
-
-For example, this C# fragment assumes a checked Rhino object `obj` and the resolved target `leaf`. Recheck the object and leaf against the current plan before using it.
+Keep the working document active. To compare saved files with C# or Python supply `archive_files` as an ordered list of authorized `/workspace/… .3dm` paths in the tool call. The connector resolves them. A virtual path embedded in source or `argv` cannot be opened directly. `archives.Read(i)` opens a detached File3dm at zero-based index i. In Python dispose it in a finally block. For large files, collect comparable records from each and release it before opening the next.
 
 ~~~csharp
-var attributes = obj.Attributes.Duplicate();
-attributes.LayerIndex = leaf.Index;
-if (!doc.Objects.ModifyAttributes(obj.Id, attributes, true))
-    throw new InvalidOperationException("Layer assignment failed for " + obj.Id);
-output.AppendLine(obj.Id.ToString());
+for (int i=0; i<archives.Count; i++) {
+    using (var archive=archives.Read(i)) {
+        foreach (var o in archive.Objects) {
+            // Compare o.Attributes.ObjectId, functional path, appearance and geometry here.
+        }
+    }
+}
 ~~~
 
-Independently read back each trial ID, its effective appearance, geometry and unchanged neighbors. Extend only a rule that holds for every included member. Keep the source revision, script digest, completed subset, exceptions and next position per batch. Resolve the residual groups with a narrower test or a different reconstruction. A demonstrated ambiguity applies only to the affected objects.
+For each source occurrence compare the intended disposition with the saved outcome. Count groups, root IDs, expanded block occurrences, definition parts, dependent details and references separately. Include hidden and locked items. Reject duplicate identities, missing or unexplained new geometry and unintended moves. Page large inventories using `get_objects` with hidden and locked items included, actual returned count as the next increment, and compare distinct IDs to `total_matching`. Restart the affected inventory if the revision changes. Check that each destination can be isolated without wrong inclusions or missing members. Recover by comparing the actual state with both the original and the plan.
 
-## Compare independently and resume
-
-To audit a layer-only change independently of the native repairs, build dictionaries by unique source occurrence ID. Reject duplicate keys before indexing. Let `before` and `actual` contain comparable native snapshots. Let `planned` contain only authorized changed IDs, each with its complete expected state including protected fields. Compare normalized values at appropriate tolerances. This project Python example identifies differences without modifying Rhino.
+For one-to-one assignments build dictionaries of comparable states keyed by unique source occurrence. Reject duplicates before building the dictionaries.
 
 ~~~python
 def reconcile(before, planned, actual):
