@@ -2,9 +2,15 @@
 
 Use the [register](parametric-model-standard.md) for persistent identity. Standardization includes [native recovery](native-recovery.md) in the editable working file. The protected original supplies the comparison. If the request is limited to attributes, keep all geometry unchanged. For timber and hybrids use [modern timber](modern-timber.md) while inferring functions.
 
-## Map the actual construction
+## Protect and bind the working file
 
-Use the delegated instance or discover it with `list_rhino_instances`. Read `get_context` and check the document ID, name, units, frame, tolerance, read-only flag and unsaved changes. Protect the original and preserve its authorized file digest and open state when available. For a working copy, use an authorized project destination and confirm the active copy after saving or switching. Rebind `rhino_target.instance_id` and `rhino_target.rhino_document_id`. A serial number can persist across Save As. Verify the file identity as well. Stop the affected edit if these disagree.
+Use the delegated instance or discover it with `list_rhino_instances`. Read `get_context` for document ID, name, units, frame, tolerance, read-only state and unsaved changes. Preserve other open work. Keep the original digest and open state when available.
+
+- To switch to a project file use `open_rhino_document`. Use the current document identity as a precondition. The connector resolves `/workspace/` paths. A macro or application script cannot resolve that prefix and its undo event belongs to the current document.
+- When the source must remain unchanged, use `save_rhino_document` with `action=save_as` at an unused project destination. This operation supports a read-only source even when a survey script cannot run there. If a writable working file already exists, confirm its identity and use it.
+- After a switch or Save As, rebind the instance and document from `get_context`. Verify name, writable state and the saved file. A serial number can survive Save As. If a call fails inspect its actual receipt and the files before deciding what is missing. A tool found in a catalog has not necessarily run.
+
+## Map the actual construction
 
 Keep one writer. Resolve target changes, permission denials and pending operations before continuing a write. An application script can change documents, files and network resources. A survey program has the same privileges. Use only the approved execution routes and keep the investigation separate from mutation. There is no native dry run for these scripts.
 

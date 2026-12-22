@@ -11,7 +11,7 @@ Read the task branch before committing to a method. If a plan already exists, re
 
 ## Standardize an existing building
 
-Protect the input. Deliver one usable working model. The user must be able to select a real function by itself **and** edit its native shapes. For an explicit inspection or attributes-only request, preserve geometry.
+Protect the input and establish [one writable working model](references/classification-workflow.md) before scripts. Use `open_rhino_document` for project files and `save_rhino_document` with `action=save_as` for a new destination, including from a read-only source. Verify the current name, ID and writable state in `get_context`. The user must be able to select a real function by itself **and** edit its native shapes. For an explicit inspection or attributes-only request, preserve geometry.
 
 ### Discover the building before deciding the groups
 
