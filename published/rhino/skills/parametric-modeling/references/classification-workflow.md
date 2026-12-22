@@ -18,6 +18,8 @@ Group by plausible function using source attributes, shape, placement, repetitio
 
 ## Trial and extend
 
+For a large model, keep the per-object inventory and planned assignments in the project or in a scoped native program. Return compact summaries and exception IDs to the conversation. Use the native document reader for binary models. Record the before counts by full path, identity, name and required attributes. Make the same measurements after the edit. If a requested change has zero affected records, verify whether the source already met that requirement. Otherwise resume at the first unassigned group.
+
 Build a difference plan for one clear group. Check source IDs, the expected previous state, proposed names, four-level paths and evidence. Preserve geometry, placement, user text, visibility, locked state and effective display properties inherited from layers, parents and blocks. Hold changes that would alter appearance beyond scope.
 
 Use the bundled `get_modeling_guidance` organization and verification topics. Create only missing parents in order with `create_layer`, omitting parent at the root and using exact full parent paths below it. Use `update_object_attributes` by ID with the full leaf and necessary fields. For many records the admitted RhinoCommon or Python tools can enumerate and edit a checked batch in one call. Verify each layer lookup, check the return value of each change and emit the completed IDs and first failure. Keep batches short enough for the application UI. A Rhino undo record cannot guarantee recovery of arbitrary effects.
@@ -59,3 +61,5 @@ def reconcile(before, planned, actual):
 Resolve conflicts individually. After a timeout, cancellation or partial write, confirm the original operation settled and inspect the same target before any retry. Pending IDs are candidates only after rechecking current authorization and inputs. Never rerun the whole batch. Follow the recovery topic if state remains uncertain.
 
 For file delivery save, reopen from storage and repeat the [readback checks](verify-model.md). Report source-to-working mappings, confirmed and protected counts, actual changes, held reasons and the last verified revision. Give GH the supported groups and measured limits. Keep each stage's completion evidence separate.
+
+For a dependent definition, reconcile the union of generated, retained and held identities with the verified working register. Keep these sets disjoint. Test a real driver and restore it before saving the definition. Check the saved graph against that register. A successful solve of an isolated control leaves the rest of the building to implement.

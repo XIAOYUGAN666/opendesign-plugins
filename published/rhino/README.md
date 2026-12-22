@@ -1,5 +1,7 @@
 # Rhino Connector
 
+Select an instance with `list_rhino_instances`, then obtain the active Rhino document ID with `get_context`. Supply that ID in `rhino_target.rhino_document_id` for document tools. Where the schema requires a top-level ID, that argument supplies the target and both values must agree when present. Refresh the target after changing documents. Instance discovery, context and capability inspection can start without a document ID.
+
 Rhino 8 engineering tools and workflow skills for OpenDesign. The root `plugin.json` owns plugin identity; generated Connector and Yak version copies are checked before building. Python source lives in `src/rhino_mcp/` and the installed package is imported as `rhino_mcp`.
 
 This repository contains the current Rhino Connector and native Bridge source; the main application consumes a verified self-contained artifact. Stable versions, receipts and release history are maintained remotely by the plugin marketplace, not as local version directories.
