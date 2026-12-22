@@ -1,12 +1,12 @@
 {
-  "mcpTools": 88,
+  "mcpTools": 89,
   "mcpResources": 4,
   "mcpPrompts": 2,
   "pythonToolModuleCount": 44,
-  "nativeRoutineCount": 76,
-  "nativeCommandHandlerCount": 77,
-  "commandSchemaCount": 77,
-  "responseSchemaCount": 26,
+  "nativeRoutineCount": 77,
+  "nativeCommandHandlerCount": 78,
+  "commandSchemaCount": 78,
+  "responseSchemaCount": 27,
   "baselineTestCount": 14,
   "pythonToolModules": [
     "_grasshopper_common.py",
@@ -158,6 +158,7 @@
     "modify_object.json",
     "modify_objects.json",
     "offset_curve.json",
+    "inspect_rhino_archive.json",
     "open_rhino_document.json",
     "pipe.json",
     "project_curve.json",
@@ -178,6 +179,7 @@
   "responseSchemas": [
     "document_pairing.json",
     "analyze_objects_result.json",
+    "archive_summary.json",
     "begin_undo_group_result.json",
     "boolean_result.json",
     "capabilities.json",

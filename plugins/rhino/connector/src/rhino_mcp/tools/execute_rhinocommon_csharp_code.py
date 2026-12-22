@@ -10,9 +10,17 @@ def execute_rhinocommon_csharp_code(ctx: Context, code: str) -> dict[str, Any]:
     """Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.
 
     Supply code and the instance_id and rhino_document_id verified with get_context
-    in rhino_target. Globals are doc (RhinoDoc), output (StringBuilder) and gh
+    in rhino_target. Globals include doc (RhinoDoc), output (StringBuilder) and gh
     (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,
     System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.
+
+    The profiles global supplies geometry evidence without document changes.
+    profiles.Objects() includes hidden and locked top-level active objects.
+    profiles.Measure(brep) reports local box Length, Width, Thickness, Axis, ZRatio,
+    Center, Start, End, InnerLoops and FaceCount. Check actual sections and neighbors.
+    profiles.Round(brep) proposes a detached analytic replacement for matching faceted
+    rims, with Shape (null if unsuitable), Bores, OuterRounds, MaxDeviation, VolumeDelta
+    and Reason. Confirm intent and fit before any explicit doc.Objects.Replace.
 
     Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());
     For mutations check return values and report IDs for independent readback.

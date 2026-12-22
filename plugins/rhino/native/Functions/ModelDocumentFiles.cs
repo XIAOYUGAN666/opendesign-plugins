@@ -22,7 +22,10 @@ internal static class ModelDocumentFiles
             SuppressAllInput = true,
             UpdateDocumentPath = true,
         };
-        var saved = saveInPlace ? document.Save() : document.WriteFile(path, options);
+        var small = NativeFunctions.Boolean(parameters, "save_small");
+        if (small)
+            options.IncludeRenderMeshes = false;
+        var saved = saveInPlace && !small ? document.Save() : document.WriteFile(path, options);
         if (!saved || !File.Exists(path) || !SamePath(document.Path, path))
             throw new NativeCommandException("documentSaveUnconfirmed", "Rhino did not confirm saving the requested document.");
         return RhinoDocument(document);
@@ -162,7 +165,7 @@ internal static class ModelDocumentFiles
         return path;
     }
 
-    private static string ExistingPath(JsonElement parameters, string extension)
+    internal static string ExistingPath(JsonElement parameters, string extension)
     {
         var path = RequirePath(NativeFunctions.Text(parameters, "file_path"), extension);
         if (!File.Exists(path))

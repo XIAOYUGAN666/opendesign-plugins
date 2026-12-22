@@ -833,6 +833,7 @@ _TOOL_REGISTRATION_SOURCES: tuple[tuple[str, str], ...] = (
     ("modify_object", "rhino_mcp.tools.modify_object"),
     ("modify_objects", "rhino_mcp.tools.modify_objects"),
     ("offset_curve", "rhino_mcp.tools.advanced_geometry"),
+    ("inspect_rhino_archive", "rhino_mcp.tools.model_document_files"),
     ("open_rhino_document", "rhino_mcp.tools.model_document_files"),
     ("pipe", "rhino_mcp.tools.advanced_geometry"),
     ("project_curve", "rhino_mcp.tools.curve_operations"),
@@ -860,7 +861,7 @@ def _load_tool_registrations() -> tuple[ToolRegistration, ...]:
         (name, getattr(import_module(module_name), name))
         for name, module_name in _TOOL_REGISTRATION_SOURCES
     )
-    if len(registrations) != 82:
+    if len(registrations) != 83:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
     return registrations + tuple((tool.__name__, tool) for tool in (
         instance_tools.list_rhino_instances, instance_tools.start_rhino_bridge,
@@ -886,6 +887,7 @@ READ_ONLY_TOOL_NAMES = frozenset(
         "get_commands",
         "get_context",
         "get_document_summary",
+        "inspect_rhino_archive",
         "get_document_pairing",
         "get_modeling_guidance",
         "get_rhino_bridge_status",
@@ -1044,7 +1046,7 @@ def create_mcp_server(bridge_client: BridgeClient | None = None, *, stdio_bridge
             continue
         registered_tool = tool if name in _NON_ENGINEERING_TOOLS else _targeted_tool(tool, name)
         server.add_tool(registered_tool, name=name, annotations=_tool_annotations(name))
-    if len(registered_names) != 88:
+    if len(registered_names) != 89:
         raise RuntimeError("The explicit MCP tool registration table is incomplete.")
 
     for uri, resource, mime_type in RESOURCE_REGISTRATIONS:

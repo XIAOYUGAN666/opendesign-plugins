@@ -13,7 +13,7 @@ using Rhino.DocObjects;
 using Rhino.Geometry;
 using Rhino.Runtime.InProcess;
 
-internal static class NativeDeleteSdkProbe
+internal static partial class NativeDeleteSdkProbe
 {
     static string sdkRoot;
     static string nativeRoot;
@@ -38,7 +38,7 @@ internal static class NativeDeleteSdkProbe
         try { return Run(); }
         catch (Exception error)
         {
-            Console.Error.WriteLine(error.GetType().Name + ": " + error.Message);
+            Console.Error.WriteLine(error.ToString());
             return 1;
         }
     }
@@ -115,6 +115,7 @@ internal static class NativeDeleteSdkProbe
                 cases.Add(new { kind = "undo_group", begin, end, undo, redo, afterUndo, afterRedo,
                     foreignWrite, foreignEnd, undoInGroup, forced });
             }
+            ProbeProfiles(cases);
             Console.WriteLine("RESULT_JSON=" + new JavaScriptSerializer().Serialize(new {
                 softwareBuild = RhinoApp.Version.ToString(),
                 bridgeVersion = bridge.GetName().Version.ToString(), cases }));

@@ -53,6 +53,7 @@ READ_ONLY_TOOLS = {
     "get_commands",
     "get_context",
     "get_document_summary",
+    "inspect_rhino_archive",
     "get_document_pairing",
     "get_modeling_guidance",
     "get_module_functions",
@@ -103,7 +104,7 @@ async def test_every_discovered_tool_has_complete_boolean_annotations() -> None:
     async with connected_client(rhino_mcp.mcp) as client:
         tools = (await client.list_tools()).tools
 
-    assert len(tools) == 88
+    assert len(tools) == 89
     for tool in tools:
         assert tool.description and tool.description.strip(), tool.name
         assert tool.annotations is not None, tool.name
@@ -113,7 +114,7 @@ async def test_every_discovered_tool_has_complete_boolean_annotations() -> None:
         assert isinstance(tool.annotations.open_world_hint, bool), tool.name
 
     by_name = {tool.name: tool for tool in tools}
-    assert len(by_name) == 88
+    assert len(by_name) == 89
     command_schema_names = {
         path.stem
         for path in (PROJECT_ROOT.parent / "contracts" / "commands").glob("*.json")

@@ -691,6 +691,19 @@
             ],
             "default": null
           },
+          "readbackField": {
+            "anyOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_.-]{1,96}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Readbackfield"
+          },
           "receipt": {
             "anyOf": [
               {

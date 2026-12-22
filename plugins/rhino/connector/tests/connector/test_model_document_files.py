@@ -9,6 +9,35 @@ from rhino_mcp.bridge import DocumentTarget
 from rhino_mcp.server import ToolError, _targeted_tool
 
 
+def test_archive_inspection_redeems_only_a_project_3dm_and_never_activates_it(monkeypatch):
+    connection = Mock()
+    redeem = Mock(return_value="D:/Project/as-built.3dm")
+    monkeypatch.setattr(tools, "_native_path", redeem)
+    monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
+    data = tools.inspect_rhino_archive(None, "ticket")
+    redeem.assert_called_once_with("ticket", ".3dm")
+    name, params = connection.send_command.call_args.args
+    assert name == "inspect_rhino_archive" and params == {"file_path": redeem.return_value}
+    validate_command(name, params)
+    assert data is connection.send_command.return_value
+    redeem.side_effect = ValueError("unauthorized")
+    with pytest.raises(ValueError, match="unauthorized"):
+        tools.inspect_rhino_archive(None, "bad")
+    assert connection.send_command.call_count == 1
+
+
+@pytest.mark.parametrize("small", [True, False])
+def test_save_can_exclude_cached_render_meshes_without_dropping_model_objects(monkeypatch, small):
+    connection = Mock()
+    monkeypatch.setattr(tools, "_native_path", lambda *_: "D:/Project/work.3dm")
+    monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
+    tools.save_rhino_document(None, 13, "ticket", "update", save_small=small)
+    name, params = connection.send_command.call_args.args
+    assert name == "save_rhino_document"
+    assert params["save_small"] is small
+    validate_command(name, params)
+
+
 def test_save_checks_the_definition_identity_independently_of_target_type(monkeypatch):
     document = "2ed91f73-49ac-4acb-af73-26f5e696d645"
     target = DocumentTarget(instance_id="si_" + "0" * 64, rhino_document_id=17,

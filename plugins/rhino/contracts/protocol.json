@@ -27,6 +27,7 @@
             "get_selected_objects_info",
             "get_context",
             "open_rhino_document",
+            "inspect_rhino_archive",
             "save_rhino_document",
             "get_document_pairing",
             "set_document_pairing",

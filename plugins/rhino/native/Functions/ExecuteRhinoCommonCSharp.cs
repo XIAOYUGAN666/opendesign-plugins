@@ -15,6 +15,8 @@ public sealed class RhinoCSharpScriptGlobals(RhinoDoc document, StringBuilder ou
 {
     public RhinoDoc doc { get; } = document;
 
+    public ProfileTools profiles { get; } = new(document);
+
     public StringBuilder output { get; } = output;
 
     public GH_Document? gh { get; } = definition;

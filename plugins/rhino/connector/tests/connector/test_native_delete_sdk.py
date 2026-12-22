@@ -37,6 +37,7 @@ def native_delete_receipts(tmp_path_factory):
             f"/reference:{sdk_root / 'RhinoCommon.dll'}",
             "/reference:System.Web.Extensions.dll",
             str(source),
+            str(source.with_name("native_profile_sdk.cs")),
         ],
         capture_output=True,
         text=True,
@@ -120,3 +121,31 @@ def test_real_sdk_undo_group_is_one_undo_step_and_preserves_owner(native_delete_
     assert case["undo"]["success"] and case["afterUndo"] == 0
     assert case["redo"]["success"] and case["afterRedo"] == 2
     assert case["forced"]["end_reason"] == "forced"
+
+
+@pytest.mark.parametrize("action", ["create", "update"])
+def test_real_sdk_saved_archive_reads_hidden_locked_and_identity_set(native_delete_receipts, action):
+    import hashlib
+
+    case = native_delete_receipts["archive_" + action]
+    read = case["read"]
+    validate_response("save_rhino_document", case["saved"], raise_on_error=True)
+    validate_response("inspect_rhino_archive", read, raise_on_error=True)
+    assert read["objects"] == 3 and read["solid_breps"] == 2
+    assert read["hidden"] == read["locked"] == read["tagged"] == 1
+    assert read["breps_with_cylinders"] == 1 and read["invalid"] == 0
+    assert {"path": "Parent::Child", "count": 1} in read["by_layer"]
+    digest = hashlib.sha256("\n".join(sorted(case["expected"])).encode()).hexdigest()
+    assert read["object_ids_sha256"] == digest
+
+
+def test_real_sdk_script_measures_the_rotated_hidden_box(native_delete_receipts):
+    script = native_delete_receipts["profiles"]["inspect"]
+    assert script["success"], script.get("message")
+    assert script["output"] == "3 True 93 11 7 True"
+
+
+def test_real_sdk_round_proposals_keep_nonround_features_and_original(native_delete_receipts):
+    result = native_delete_receipts["round"]["trial"]
+    assert result["success"], (result.get("message"), result.get("output"))
+    assert result["output"] == "1/0 1/1 0/2 ok"

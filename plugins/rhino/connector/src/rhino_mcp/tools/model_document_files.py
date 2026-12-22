@@ -36,15 +36,33 @@ def _native_path(path: str, extension: str) -> str:
     raise ValueError("The workspace file target could not be resolved. Retry with an authorized /workspace/ file name.")
 
 
+def inspect_rhino_archive(ctx: Context, file_path: str) -> dict[str, Any]:
+    """Read a saved /workspace/ .3dm directly, without opening or activating it.
+
+    Use after saving and for source comparisons. Returns a file digest, an object-ID set
+    digest, archived hierarchy, effective hidden and locked counts, attribute coverage,
+    materials and geometric statistics. Includes definition pieces in the object table.
+    Uses the current rhino_target to locate the reader. No unsaved edits are inspected.
+    Inspect specific geometry or functional differences separately.
+    """
+    return get_rhino_connection(ctx).send_command("inspect_rhino_archive", {
+        "file_path": _native_path(file_path, ".3dm"),
+    })
+
+
 def save_rhino_document(
     ctx: Context, rhino_document_id: int, file_path: str, action: Literal["create", "update", "save_as"],
+    save_small: bool = False,
 ) -> dict[str, Any]:
     """Save the current Rhino document identified by get_context.
 
     Specify a /workspace/ target and create, update or save_as.
+    Set save_small=true to omit regenerable render meshes, keeping actual mesh
+    objects, attributes and materials. Verify disk contents with inspect_rhino_archive.
     """
     params: dict[str, Any] = {"rhino_document_id": rhino_document_id}
     params["action"] = action
+    params["save_small"] = save_small
     params["file_path"] = _native_path(file_path, ".3dm")
     return get_rhino_connection(ctx).send_command("save_rhino_document", params)
 

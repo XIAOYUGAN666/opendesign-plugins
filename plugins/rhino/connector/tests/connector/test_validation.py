@@ -176,8 +176,8 @@ class TestContractRootAndInventory:
     ):
         inventory = validate_contract_inventory(CONTRACTS_DIR)
 
-        assert inventory.command_count == 77
-        assert inventory.response_schema_count == 36
+        assert inventory.command_count == 78
+        assert inventory.response_schema_count == 37
         assert inventory.no_result_schema_count == 41
 
     def test_no_result_schema_is_an_explicit_valid_response_disposition(self):

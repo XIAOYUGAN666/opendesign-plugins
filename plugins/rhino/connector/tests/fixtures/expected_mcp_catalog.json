@@ -1265,8 +1265,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1279,8 +1279,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -1371,7 +1371,7 @@
     },
     {
       "name": "execute_rhinocommon_csharp_code",
-      "description": "Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.\n\n    Supply code and the instance_id and rhino_document_id verified with get_context\n    in rhino_target. Globals are doc (RhinoDoc), output (StringBuilder) and gh\n    (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,\n    System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.\n\n    Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());\n    For mutations check return values and report IDs for independent readback.\n\n    Code has Rhino's document, file and network privileges. No dry run, sandbox\n    or guaranteed rollback. Use compilationError line and column to correct code.\n    After runtimeError or cancellation, inspect get_context and the changed IDs\n    for partial writes. Never replay an unconfirmed operation.\n    ",
+      "description": "Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.\n\n    Supply code and the instance_id and rhino_document_id verified with get_context\n    in rhino_target. Globals include doc (RhinoDoc), output (StringBuilder) and gh\n    (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,\n    System.Linq, Rhino, Rhino.Geometry, Rhino.DocObjects and Rhino.Commands.\n\n    The profiles global supplies geometry evidence without document changes.\n    profiles.Objects() includes hidden and locked top-level active objects.\n    profiles.Measure(brep) reports local box Length, Width, Thickness, Axis, ZRatio,\n    Center, Start, End, InnerLoops and FaceCount. Check actual sections and neighbors.\n    profiles.Round(brep) proposes a detached analytic replacement for matching faceted\n    rims, with Shape (null if unsuitable), Bores, OuterRounds, MaxDeviation, VolumeDelta\n    and Reason. Confirm intent and fit before any explicit doc.Objects.Replace.\n\n    Example: output.AppendLine(doc.RuntimeSerialNumber.ToString());\n    For mutations check return values and report IDs for independent readback.\n\n    Code has Rhino's document, file and network privileges. No dry run, sandbox\n    or guaranteed rollback. Use compilationError line and column to correct code.\n    After runtimeError or cancellation, inspect get_context and the changed IDs\n    for partial writes. Never replay an unconfirmed operation.\n    ",
       "inputSchema": {
         "properties": {
           "code": {
@@ -1711,8 +1711,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1725,8 +1725,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -1801,8 +1801,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1815,8 +1815,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -2765,8 +2765,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2779,8 +2779,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -5240,8 +5240,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5254,8 +5254,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -5825,6 +5825,75 @@
         "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true
+      }
+    },
+    {
+      "name": "inspect_rhino_archive",
+      "description": "Read a saved /workspace/ .3dm directly, without opening or activating it.\n\n    Use after saving and for source comparisons. Returns a file digest, an object-ID set\n    digest, archived hierarchy, effective hidden and locked counts, attribute coverage,\n    materials and geometric statistics. Includes definition pieces in the object table.\n    Uses the current rhino_target to locate the reader. No unsaved edits are inspected.\n    Inspect specific geometry or functional differences separately.\n    ",
+      "inputSchema": {
+        "properties": {
+          "file_path": {
+            "title": "File Path",
+            "type": "string"
+          },
+          "rhino_target": {
+            "$ref": "#/$defs/DocumentTarget"
+          }
+        },
+        "required": [
+          "file_path",
+          "rhino_target"
+        ],
+        "type": "object",
+        "$defs": {
+          "DocumentTarget": {
+            "additionalProperties": false,
+            "description": "The selected instance and current document, refreshed after opening or switching.",
+            "properties": {
+              "instance_id": {
+                "description": "Select this ID from list_rhino_instances.",
+                "pattern": "^si_[0-9a-f]{64}$",
+                "title": "Instance Id",
+                "type": "string"
+              },
+              "rhino_document_id": {
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
+              },
+              "gh_document_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
+              }
+            },
+            "required": [
+              "instance_id",
+              "rhino_document_id"
+            ],
+            "title": "DocumentTarget",
+            "type": "object"
+          }
+        },
+        "title": "inspect_rhino_archiveArguments"
+      },
+      "annotations": {
+        "title": null,
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
       }
     },
     {
@@ -6532,8 +6601,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6546,8 +6615,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -6905,7 +6974,7 @@
     },
     {
       "name": "save_rhino_document",
-      "description": "Save the current Rhino document identified by get_context.\n\n    Specify a /workspace/ target and create, update or save_as.\n    ",
+      "description": "Save the current Rhino document identified by get_context.\n\n    Specify a /workspace/ target and create, update or save_as.\n    Set save_small=true to omit regenerable render meshes, keeping actual mesh\n    objects, attributes and materials. Verify disk contents with inspect_rhino_archive.\n    ",
       "inputSchema": {
         "properties": {
           "rhino_document_id": {
@@ -6924,6 +6993,11 @@
             ],
             "title": "Action",
             "type": "string"
+          },
+          "save_small": {
+            "default": false,
+            "title": "Save Small",
+            "type": "boolean"
           },
           "rhino_target": {
             "$ref": "#/$defs/EngineeringTarget"
@@ -6959,8 +7033,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6973,8 +7047,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [
@@ -7448,8 +7522,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id",
-                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+                "title": "Rhino Document Id"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7462,8 +7536,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id",
-                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+                "title": "Gh Document Id"
               }
             },
             "required": [

@@ -54,12 +54,12 @@ def test_fourteen_first_conversion_test_identities_are_present() -> None:
 
 def test_census_records_supported_inventory_and_conversion_floor() -> None:
     expected = json.loads(EXPECTED_CENSUS.read_text(encoding="utf-8"))
-    assert expected["mcpTools"] == 88
+    assert expected["mcpTools"] == 89
     assert expected["mcpResources"] == 4
     assert expected["mcpPrompts"] == 2
     assert expected["pythonToolModuleCount"] == 44
-    assert expected["nativeRoutineCount"] == 76
-    assert expected["nativeCommandHandlerCount"] == 77
-    assert expected["commandSchemaCount"] == 77
-    assert expected["responseSchemaCount"] == len(expected["responseSchemas"]) == 26
+    assert expected["nativeRoutineCount"] == 77
+    assert expected["nativeCommandHandlerCount"] == 78
+    assert expected["commandSchemaCount"] == 78
+    assert expected["responseSchemaCount"] == len(expected["responseSchemas"]) == 27
     assert expected["baselineTestCount"] == 14

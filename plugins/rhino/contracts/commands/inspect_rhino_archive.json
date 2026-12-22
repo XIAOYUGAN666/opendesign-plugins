@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inspect_rhino_archive.json",
+  "title": "inspect_rhino_archive",
+  "type": "object",
+  "properties": {
+    "file_path": { "type": "string", "minLength": 1, "maxLength": 4096 }
+  },
+  "required": ["file_path"],
+  "additionalProperties": false
+}

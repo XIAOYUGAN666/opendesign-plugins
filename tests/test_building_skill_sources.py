@@ -56,6 +56,27 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(categories), 79)
         self.assertTrue(leaves)
 
+    def test_existing_buildings_route_to_geometry_evidence_and_function(self):
+        root = ROOT / "rhino/skills/parametric-modeling"
+        entry = (root/"SKILL.md").read_text("utf8")
+        refs = root/"references"
+        workflow = (refs/"classification-workflow.md").read_text("utf8")
+        for topic in ("native-recovery", "modern-timber"):
+            self.assertIn(f"references/{topic}.md", entry)
+            self.assertIn(f"({topic}.md)", workflow)
+        recovery = (refs/"native-recovery.md").read_text("utf8")
+        for name in ("profiles.Objects()", "profiles.Measure(", "profiles.Round(",
+                     "inspect_rhino_archive", "save_small", "RenderMaterialIndex"):
+            self.assertIn(name, recovery)
+        paths = set()
+        for file in (refs/"catalog").glob("[0-9]*.md"):
+            paths.update(re.findall(r"^\| (\w+::\w+) \|", file.read_text("utf8"), re.M))
+        for name in ("WallFrame::Stud", "FloorMember::Joist", "TrussMember::Web",
+                     "FloorSlab::Panel", "BearingWall::Panel", "Dowel::General",
+                     "Anchor::HoldDown", "Nail::General", "RoofMember::Joist",
+                     "Brace::SquareSection", "ConnectionPlate::MultiHole"):
+            self.assertIn(name, paths)
+
     def test_native_guides(self):
         folder = ROOT / "rhino/connector/src/rhino_mcp/guides"
         self.assertEqual({f.stem for f in folder.glob("*.md")}, {

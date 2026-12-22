@@ -180,6 +180,15 @@ async def test_declared_targets_match_the_complete_runtime_catalog():
             } <= inner.keys()
             # Top-level GH instance IDs identify components, never the application.
             assert indexed[name]["instance"] == "rhino_target.instance_id"
+            if name == "inspect_rhino_archive":
+                # The instance locates the binary reader. A disk read cannot
+                # validate an unrelated unsaved change in that active document.
+                assert indexed[name]["targets"] == []
+                assert indexed[name]["files"] == [
+                    {"parameter": "file_path", "access": "read", "suffixes": [".3dm"]}
+                ]
+                assert tool.annotations.read_only_hint is True
+                continue
             direct = {"rhino_document_id", "gh_document_id"} & props.keys()
             assert set(indexed[name]["targets"]) == {
                 "rhino_target.rhino_document_id",
@@ -201,6 +210,9 @@ async def test_declared_targets_match_the_complete_runtime_catalog():
     }.items():
         assert "result" in tools[name].output_schema["properties"]
         assert indexed[name]["resultTargets"] == ["result." + field]
+    assert indexed["save_rhino_document"]["related"] == ["inspect_rhino_archive"]
+    for name in ("open_rhino_document", "gh_open_document"):
+        assert indexed[name]["readbackField"] == "opened_from_disk"
     for name in ("open_rhino_document", "save_rhino_document"):
         assert indexed[name]["resultTargets"] == ["rhino_document_id"]
     for name in ("gh_open_document", "gh_save_document"):

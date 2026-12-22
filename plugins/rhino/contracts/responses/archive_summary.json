@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "archive_summary.json",
+  "type": "object",
+  "properties": {
+    "file_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "object_ids_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "units": {
+      "type": "string"
+    },
+    "tolerance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "by_layer": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "objects": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "definition_pieces": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "layers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nonempty_layers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "materials": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "omitted_layers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hidden": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "locked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unnamed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tagged": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "solid_breps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "open_breps": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "brep_faces": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "planar_faces": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cylinder_faces": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "breps_with_cylinders": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "file_name",
+    "bytes",
+    "sha256",
+    "object_ids_sha256",
+    "units",
+    "tolerance",
+    "by_layer",
+    "geometry",
+    "objects",
+    "definition_pieces",
+    "layers",
+    "nonempty_layers",
+    "materials",
+    "omitted_layers",
+    "hidden",
+    "locked",
+    "unnamed",
+    "tagged",
+    "invalid",
+    "solid_breps",
+    "open_breps",
+    "brep_faces",
+    "planar_faces",
+    "cylinder_faces",
+    "breps_with_cylinders"
+  ],
+  "additionalProperties": false
+}
