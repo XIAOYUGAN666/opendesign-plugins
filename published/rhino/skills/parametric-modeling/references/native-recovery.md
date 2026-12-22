@@ -6,21 +6,11 @@ Use this when the requested result is a clean, editable building. Respect explic
 
 Keep the requested original untouched. Confirm the active working document after Save As. Use `inspect_rhino_archive` on the approved source and final files. It reads disk, independent of open windows. Capture units, tolerance, object-ID set digest, object and layer counts, open and invalid objects, names, hidden objects, planar and cylindrical faces. Compare definition pieces separately. Inspect a sample and counterexample of each family in the active document. List the intended gains, protected features and checks before edits.
 
-Use the admitted C# tool with `doc`, `output` and `profiles`. For thousands of objects, return grouped counts, ranges and a few exception IDs. Store only repeatable facts in the working model. Separate inspection, an isolated trial, controlled changes and fresh readback. Example survey for valid Breps on top-level layers:
+### Read a first inventory
 
-~~~csharp
-var all = profiles.Objects();
-var rows = all.Where(o => o.Geometry is Brep b && b.IsValid)
-    .Select(o => new { o.Id, L = doc.Layers[o.Attributes.LayerIndex].FullPath,
-        M = profiles.Measure((Brep)o.Geometry) }).ToList();
-foreach (var g in rows.GroupBy(r => new { r.L, r.M.IsSolid, r.M.FaceCount, r.M.InnerLoops }))
-    output.AppendLine($"{g.Key} n={g.Count()} first={g.First().Id} " +
-        $"span={g.Min(r=>r.M.Length):F2}..{g.Max(r=>r.M.Length):F2} " +
-        $"vertical={g.Min(r=>r.M.ZRatio):F3}..{g.Max(r=>r.M.ZRatio):F3}");
-output.AppendLine($"top={all.Length} validBreps={rows.Count}");
-~~~
+With a verified `rhino_target`, execute [survey.cs](../scripts/survey.cs) via the current skill's absolute `@/skills/…/scripts/survey.cs` path. This is a diagnostic. The number of candidates says nothing about how many replacements are justified. Compare layer samples, open parts, geometry counts and potential gains before and after. Use the project language and units. If there are many groups, page the report in a project copy of the script. If discovery fails, read the script and use the same API inline or in a project file.
 
-`Objects()` includes hidden and locked active objects. Respect locks. Enumerate worksession references, linked files, definitions and nested occurrences separately. `Measure` gives an approximate oriented box. Length ≥ Width ≥ Thickness. Axis, Start, End, Center, WidthAxis, ThicknessAxis and ZRatio describe that box. Check actual section cuts, host contacts, clearances and shape before assigning function. InnerLoops counts face loops. A through-bore often contributes two. Include extrusions, curves, meshes, invalid and open objects in the remaining inventory.
+Use `profiles.Objects()` for top-level inventory and `profiles.Measure(brep)` on a valid body to investigate unlike pieces or compare repeat sections. The inventory includes hidden and locked active objects. Respect locks. Enumerate worksession references, linked files, definitions and nested occurrences separately. The measure gives an approximate oriented box. Length ≥ Width ≥ Thickness. Axis, Start, End, Center, WidthAxis, ThicknessAxis and ZRatio describe that box. Check actual section cuts, host contacts, clearances and shape before assigning function. InnerLoops counts face loops. A through-bore often contributes two. Include extrusions, curves, meshes, invalid and open objects in the remaining inventory.
 
 ## Select by evidence
 
@@ -49,7 +39,32 @@ else output.AppendLine($"outer={proposal.OuterRounds} bores={proposal.Bores} " +
 
 A fitted circle departs from the old chords even when the vertices fit tightly. Compare that departure with the imported chord sag, mating clearances and intended circular section. Check bore centers, radii, remaining wall, open space, bounding envelope and unaffected details. Reject interference, unintended rounding, material or subobject loss. A small number of polygons by itself proves no roundness. If the proposal is unavailable, try a locally fitted analytic section or another supported reconstruction based on the actual features. Keep an accurate original when ambiguity remains.
 
-After a verified trial apply the supported rule to all matching IDs. For each confirmed ID recompute from the unchanged current object, call `doc.Objects.Replace(id, shape)`, check its Boolean result, dispose detached geometry, then find the object again. Check attributes and groups, solid validity, local section and protected neighbors. Preserve unrelated openings and face overrides. Split failures from successful work. Do not repeatedly replace the same shape or duplicate a whole family. Recheck a fresh group summary including outliers.
+### Apply a justified decision
+
+Use the measured envelope, neighbors and actual losses to decide. A request to preserve the input file leaves the independent working file available for evidence-backed changes. A user's geometry freeze applies to the working file too. Compare detached proposals for a typical member and a near miss. For ambiguous flats or cells, test a section or sibling before retaining them.
+
+For a confirmed family, use a project script. This fragment assumes a verified set of current, editable IDs, with `before` holding their approved geometry CRC values. Confirm the live working document, each owner's identity, attributes, groups and subobject dependencies first. Adapt the shape operation to the feature you proved.
+
+~~~csharp
+foreach (var id in before.Keys) {
+    var obj = doc.Objects.FindId(id);
+    if (obj == null || obj.IsLocked || !(obj.Geometry is Brep b) || b.DataCRC(0) != before[id]) {
+        output.AppendLine($"recheck {id}");
+        continue;
+    }
+    var proposal = profiles.Round(b);
+    using var shape = proposal.Shape;
+    if (shape == null || !doc.Objects.Replace(id, shape)) {
+        output.AppendLine($"held {id} {proposal.Reason}");
+        continue;
+    }
+    var saved = doc.Objects.FindId(id);
+    if (saved == null || !(saved.Geometry is Brep r) || !r.IsValid || !r.IsSolid)
+        throw new InvalidOperationException($"Inspect the partial edit at {id}");
+}
+~~~
+
+Run in recoverable groups. Read back affected IDs independently, compare actual surfaces, bores, protected edges and fits. If interrupted, reconcile before resuming. Keep each exception local. When simple recovery misses a family, test whether coplanar splits, triangulated end caps, skew cuts or another topology hide the feature. Try cleaning a duplicate before fitting or derive the shape from sections. Document the measured reason for remaining polygonal or open parts.
 
 ## Finish at the file
 

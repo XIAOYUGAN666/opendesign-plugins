@@ -1,53 +1,44 @@
 ---
 name: parametric-modeling
-description: Use when a building needs to be organized, reconstructed or made adjustable in Rhino, a Grasshopper definition needs work, or building components are missing from published geometry, hard to classify or failing to move together.
+description: Use when a building in Rhino needs cleanup, classification, native reconstruction or parametric editing, when an import looks correct but is hard to edit or isolate, or when Grasshopper geometry, controls or publication need work.
 metadata:
   display-name: Parametric Modeling
 ---
 
 # Parametric Modeling
 
-Infer the outcome from the user's words. Separate inspection, edits, preview, publication and file delivery. Read relevant local references relative to their linking file. Inspect before retrying an uncertain change.
+Read the task branch before committing to a method. If a plan already exists, reconcile its checks with the requested deliverable. Bind `get_context` to the actual instance and document. Check units, tolerance, visibility, locks and unsaved work. Rebind after a document switch.
 
-For a clean editable or standardized import, read [Recovery](references/native-recovery.md) before choosing methods. Check geometry quality as well as functional organization. If timber or a hybrid is present read [Timber](references/modern-timber.md). Preserve geometry on explicit attribute-only work.
+## Standardize an existing building
 
-## Start with the task
+A standardized, editable building has independently selectable functions **and** usable native shapes. Preserve the original file. Improve the working model. An explicit request for inspection, unchanged geometry or attributes only sets a narrower scope.
 
-Track each deliverable separately. For organization followed by a definition, save and verify classified edits first. Pass those records to GH. A saved copy proves only source protection. Apply a successful trial to all supported groups. Record blocked IDs and reasons, then continue independent work.
+| What the saved working file must demonstrate | Method |
+| --- | --- |
+| Source and identity | Keep the input intact. Account for original objects, definition members and placed occurrences separately. Check effective materials, groups, visibility and placement before and after. |
+| Editable parts | Run the [survey](scripts/survey.cs) and inspect exceptions. A valid closed solid can still consist of hundreds of faceted faces. Use [native recovery](references/native-recovery.md) to test, apply and measure supported reconstructions across each family. Keep designed details. |
+| Functional selection | Use the [workflow](references/classification-workflow.md) and [dictionary](references/building-classification.md). Partition **within** each source layer by geometry, placement, host and role. Separate independent functions into `NN_System::Category::Type::Subtype`. Check the most dissimilar members of each destination together. |
+| Usable result | Save, independently inspect the actual archive and repeat the survey. Compare supported candidates, changed features, remaining exceptions and separate visibility. Resolve unexplained gaps before delivery. |
 
-| Intent or symptom | First useful action | Read when needed |
-| --- | --- | --- |
-| Something is missing, duplicated, mixed up or hard to select | Trace visibility, parent layers, blocks, object identities, previews and prior publication before rebuilding anything | [Existing model](references/rebuild-existing-model.md) and [Classification](references/building-classification.md) |
-| Organize or standardize an existing building, including before GH or exchange | Verify a working copy, inventory once, trial a supported group, read it back and finish the proven scope independently | [Workflow](references/classification-workflow.md), [Classification](references/building-classification.md) and [Register](references/parametric-model-standard.md) |
-| Create from a brief, make an existing design adjustable, or recover missing logic | Find datums, intended constraints and what must stay fixed. Reuse valid parts of an existing definition | [Architecture](references/architectural-modeling.md) and [Register](references/parametric-model-standard.md) |
-| A value needs changing or an edit has no effect | Find the affected records, effective input, overrides, downstream users and actual output | [Binding](references/parameter-binding.md) and [Fields](references/catalog/fields.md) |
-| Build or improve the definition, layout or local construction | Read its graph and dependencies. Pick the smallest rule that preserves the design | [Canvas](references/grasshopper-layout.md) and [Generators](references/project-generators.md) |
-| Show a result, update Rhino, save or resume interrupted work | Separate the current solution, visible preview, actual objects and saved revisions | [Publication](references/rhino-publication.md) and [Readback](references/verify-model.md) |
+For timber, light frame, mass timber or hybrid construction, use [modern timber](references/modern-timber.md) during grouping. For missing pieces, mixed assemblies and duplicates, trace [occurrences](references/rebuild-existing-model.md). A layer label or material alone does not identify a function.
 
-For isolated Rhino operations consult RhinoMCP and `get_modeling_guidance`. Use Rhino structural-exchange for readiness, handoff and incoming changes. Follow current tool declarations and approvals.
+**Run the survey.** In OpenDesign, use `execute_rhinocommon_csharp_code` on the bound document. Pass `code` as `@` followed by this skill's full virtual directory and `/scripts/survey.cs`. Replace only the trailing `SKILL.md` in its listed path with `scripts/survey.cs`. The program reads top-level objects and reports detached proposals. Read its code to adapt it for definitions, samples or large batches. Use an editable project program via `@/workspace/...` for repeated changes. Use the native API directly for other shapes.
 
-## Keep the work grounded
+A trial tests a rule. Extend it to every matching part, recheck exceptions and retain measured reasons for intentional shapes or held IDs. If results show the same faceting or mixed roles, inspect the missed families and continue. Report a partial delivery when a concrete limit remains.
 
-1. Reuse the authorized target. Read `get_context` before editing and after large changes. Check units, tolerance, frame, document, visibility and selection. For GH read `gh_get_document_info` and the current canvas or graph. Rebind after switching targets. If only an image is available, describe visible evidence and keep unmeasured facts open.
-2. Read just the relevant branch, IDs, counts and exceptions. Follow actual host, family, dependency and output relationships. Use native operations or an admitted scoped program for enumeration and comparisons. Check complete coverage in bounded groups. Preserve unrelated edits and unresolved originals.
-3. Both starting points use one register. Resolve each record to four functional layer levels, an identity, measured or specified inputs, a rule or retained shape, and explicit relationships. Source is provenance. Select from the system sheets below and add a supported local rule when needed. Never fill gaps with a placeholder layer, guessed dimensions, silent removals or a scaled approximation.
-4. Prefer verified existing controls. For an edit, determine the effective scope and held references before solving. If the task needs a missing generator, build it in the project using admitted operations. Ask the user only about consequential decisions the evidence cannot settle. Continue independent preparation.
-5. Inspect the actual result against the requested change and held conditions. Stop after preview if that is the goal. For publication, give one writer the current IDs, solution, ordered geometry and piece addresses. Confirm native objects before saving. Respect a specified in-place destination. Keep an original safe when rebuilding into a working pair.
+## Create, parameterize or revise
 
-## Decide what must remain editable
+| Task | Read and act |
+| --- | --- |
+| Start from a brief or an existing building | Derive datums, constraints and held features using [architecture](references/architectural-modeling.md). Both routes use the same [register](references/parametric-model-standard.md). Carry the verified working identities forward. |
+| Construct or repair a definition | Inspect `gh_get_document_info` and actual connections. Use [canvas](references/grasshopper-layout.md) and [generators](references/project-generators.md). Infer a local rule for new construction. Measure its domain and preserve exceptions. |
+| Adjust a parameter | Trace owner, units, editable range, overrides, dependents and output using [binding](references/parameter-binding.md) and [fields](references/catalog/fields.md). Test a driver in isolation, measure the effect and an unaffected neighbor, restore and recheck. |
+| Preview, publish or resume | Follow [publication](references/rhino-publication.md) and [readback](references/verify-model.md). Check the last write before retrying. Distinguish graph, preview, native objects and saved files. |
 
-Start from the next change the design must survive. For a new floor layout derive the grid, levels, host boundaries and openings before repeated geometry. For an import use repeated placement, profiles and joints to infer the same relationships. Preserve measured exceptions. A pattern observed once is a hypothesis. Compare a contrasting bay before promoting it to a family rule.
+Use RhinoMCP's `get_modeling_guidance` for general operations and structural-exchange for a requested structural handoff. Ask only for decisions the evidence cannot settle. Give the actual target, changes, checks, limits and remaining work.
 
-Trace each request from effective input through constraints and dependents to published pieces. For each proposed structural variable report its writable owner, unit, legal values, held edge or axis, shared consumers, local exceptions and a measurement. Mark it as driven, rebuildable with a named missing rule, or retained geometry only. For an authorized trial change one driver on an isolated state, solve, measure the intended and protected outputs, restore and recheck. A panel echo proves only a value changed.
-
-For a window resize, check the requested width, held jamb, host cut and an unaffected neighbor. Preserve local overrides.
-
-## Lookup and return
+## Reference by function
 
 [00 Spatial](references/catalog/00-spatial.md) · [01 Structural](references/catalog/01-structural.md) · [02 Envelope](references/catalog/02-envelope.md) · [03 Interior](references/catalog/03-interior.md) · [04 Circulation](references/catalog/04-circulation.md) · [05 Connection](references/catalog/05-connection.md) · [06 MEP](references/catalog/06-mep.md) · [07 Site](references/catalog/07-site.md) · [08 Assembly](references/catalog/08-assembly.md) · [09 Infrastructure](references/catalog/09-infrastructure.md) · [90 Reference](references/catalog/90-reference.md)
 
 Use [IFC products](references/ifc/products.md) only when semantics matter. Look up the indicated enumeration in [A–D](references/ifc/values-a-d.md), [E–H](references/ifc/values-e-h.md), [I–P](references/ifc/values-i-p.md) or [Q–Z](references/ifc/values-q-z.md). Use the first letter after Ifc in the enumeration name.
-
-Return the actual target and scope, counts by disposition, measured changes and kept conditions, editable controls and limits, unresolved IDs, and separate evidence for the definition, preview, publication and requested files. If a write response is missing, inspect the same target and resume only the missing stage.
-
-If no existing rule fits, infer a local construction from measured invariants, explicitly track its valid domain and keep unmatched details safe. State which future edits it supports.
