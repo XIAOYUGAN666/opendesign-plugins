@@ -8,7 +8,7 @@ Keep the requested original untouched. Confirm the active working document after
 
 ### Read a first inventory
 
-With a verified `rhino_target`, execute [survey.cs](../scripts/survey.cs) via the current skill's absolute `@/skills/…/scripts/survey.cs` path. This is a diagnostic. The number of candidates says nothing about how many replacements are justified. Compare layer samples, open parts, geometry counts and potential gains before and after. Use the project language and units. If there are many groups, page the report in a project copy of the script. If discovery fails, read the script and use the same API inline or in a project file.
+With a verified `rhino_target`, execute [survey.cs](../scripts/survey.cs) via the current skill's absolute `@/skills/…/scripts/survey.cs` path. This is a diagnostic. The number of candidates says nothing about how many replacements are justified. Compare layer samples, open parts, geometry counts and potential gains before and after. Use the project language and units. For the next 40 layers pass `argv=["40"]`. Continue until the remaining count is zero. If discovery fails, read the script and use the same API inline or in a project file.
 
 Use `profiles.Objects()` for top-level inventory and `profiles.Measure(brep)` on a valid body to investigate unlike pieces or compare repeat sections. The inventory includes hidden and locked active objects. Respect locks. Enumerate worksession references, linked files, definitions and nested occurrences separately. The measure gives an approximate oriented box. Length ≥ Width ≥ Thickness. Axis, Start, End, Center, WidthAxis, ThicknessAxis and ZRatio describe that box. Check actual section cuts, host contacts, clearances and shape before assigning function. InnerLoops counts inner face loops. A through-bore often contributes two. Tunnels estimates independent passages on a connected closed shell from its Euler characteristic and can be null. A pierced plate and a tube may give the same count. Verify actual hole axes, bores and mates before assigning a type. Include extrusions, curves, meshes, invalid and open objects in the remaining inventory.
 
@@ -39,7 +39,17 @@ else output.AppendLine($"outer={proposal.OuterRounds} bores={proposal.Bores} " +
 
 Distinguish radial fit at original vertices from departure between them. Even an exact fit departs from the chords. Compare measured departure with the expected sag of the actual angular steps, mating clearances and intended section. Use separate evidence per family. A single distance cutoff across all sizes can reject well-supported large circles or erase detailed small profiles. Respect any explicit deviation limit. Check bore centers, radii, remaining wall, open space, bounding envelope and unaffected details. Reject interference, unintended rounding, material or subobject loss. A small number of polygons by itself proves no roundness. If the proposal is unavailable, try a locally fitted analytic section or another supported reconstruction based on the actual features. Keep an accurate original when ambiguity remains.
 
-### Apply a justified decision
+### Run a reversible trial in the working copy
+
+Use the [recovery program](../scripts/recover.cs) with the C# tool. Do this while the working file is still easy to restore. There is no requirement to wait for a new user decision when the requested scope covers recovery and the evidence supports the change.
+
+1. With no arguments the program only builds detached proposals. Use `argv=["preview","32"]` for the next page. Check eligible, protected and error counts. Keys identify sets of current members by source path and outer or bore features. Inspect the reported high-departure example, other extremes and mating surfaces. A group key carries no judgment on intent.
+2. For a supported group pass `argv=["apply","<key from the current preview>"]`. Multiple keys are separate strings. Start with one confirmed family. To separate mixed uses, adapt `Eligible` or `Family` in a working program and preview again. For exact individual selection see the loop below. The program checks every requested key before writing. Keys detect changes in membership and geometry in that document. Remeasure if the host, clearance, attributes or project constraints change.
+3. Replace keeps the original object identity. Verify the actual resulting sections, analytic faces, bores and relevant attributes independently. Extend a proven method to remaining families. An interrupted operation can leave partial changes. Inspect the current file, then rerun preview. A stale key or zero replacements is not a completed repair.
+
+The program excludes locks, history dependencies, geometry user data and per-face overrides. Check other dependencies separately. Use a suitable separate procedure for protected details, worksession references, definition contents or blocks. See [native plane cuts](https://developer.rhino3d.com/api/rhinocommon/rhino.geometry.intersect.intersection/brepplane) and [object replacement](https://developer.rhino3d.com/api/rhinocommon/rhino.docobjects.tables.objecttable/replace).
+
+### Adapt the operation to a custom selection
 
 Use the measured envelope, neighbors and actual losses to decide. A request to preserve the input file leaves the independent working file available for evidence-backed changes. A user's geometry freeze applies to the working file too. Compare detached proposals for a typical member and a near miss. For ambiguous flats or cells, test a section or sibling before retaining them.
 
