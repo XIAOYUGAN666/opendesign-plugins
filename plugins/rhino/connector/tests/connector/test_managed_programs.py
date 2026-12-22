@@ -210,6 +210,8 @@ async def test_declared_targets_match_the_complete_runtime_catalog():
     }.items():
         assert "result" in tools[name].output_schema["properties"]
         assert indexed[name]["resultTargets"] == ["result." + field]
+    for name in PROGRAMS:
+        assert {"open_rhino_document", "save_rhino_document"} <= set(indexed[name]["related"])
     assert indexed["save_rhino_document"]["related"] == ["inspect_rhino_archive"]
     for name in ("open_rhino_document", "gh_open_document"):
         assert indexed[name]["readbackField"] == "opened_from_disk"
@@ -266,8 +268,6 @@ def test_manifest_reports_only_confirmed_preflight_failures_as_not_dispatched(na
     assert receipt["states"]["cancelled"] == "cancelled"
     for code in (
         "resultUnknown",
-        "rollbackFailed",
-        "undoRecordFailed",
         "nativeCommandFailed",
         "rhino_error",
         "rhinoCommandError",
@@ -326,6 +326,29 @@ async def test_real_native_rejections_match_the_signed_declaration(
             )
         assert result.is_error and result.structured_content["category"] == category
         assert declared_receipt(name)["states"][category] == "rejected"
+        if category == "documentReadOnly":
+            hint = result.structured_content["guidance"]
+            assert "save_rhino_document" in hint and "save_as" in hint
+            assert "get_context" in hint
+
+
+@pytest.mark.parametrize("name", PROGRAMS)
+@pytest.mark.parametrize("category", ["undoRecordFailed", "rollbackFailed"])
+async def test_closed_callback_still_requires_inspection_of_partial_changes(
+    monkeypatch, name, category
+):
+    with _peer({"status": "error", "category": category, "message": "Undo failed"}) as peer:
+        async with connected_client(_server(monkeypatch, peer)) as client:
+            result = await client.call_tool(
+                name, {**PROGRAMS[name][1], "rhino_target": TARGET}
+            )
+        assert result.is_error and result.structured_content["category"] == category
+        receipt = declared_receipt(name)
+        assert receipt["states"][category] == "failed"
+        assert receipt["phases"][category] == "partial"
+        assert "get_context" in result.structured_content["guidance"]
+        assert "do not replay" in result.structured_content["guidance"].lower()
+        assert len(peer.command_frames) == 2
 
 
 async def test_stdio_invalid_peer_does_not_send_a_program_or_echo_internal_details(

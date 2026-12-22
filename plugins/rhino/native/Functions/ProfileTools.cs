@@ -8,12 +8,15 @@ namespace RhinoMcpBridge.Functions;
 public sealed class ProfileTools(RhinoDoc document)
 {
     /// <summary>Top-level document objects. Hidden and locked are included, definition pieces and reference worksessions are not.</summary>
-    public RhinoObject[] Objects() =>
-        document.Objects.GetObjectList(new ObjectEnumeratorSettings
-        {
-            NormalObjects = true, HiddenObjects = true, LockedObjects = true, ActiveObjects = true,
-            ReferenceObjects = false, IdefObjects = false, DeletedObjects = false, VisibleFilter = false
-        }).ToArray();
+    public RhinoObject[] Objects() => document.Objects.GetObjectList(InventorySettings()).ToArray();
+
+    // The default ObjectTable iterator omits hidden items. Keep inventory and
+    // observation separate from the scope of an edit or selection.
+    internal static ObjectEnumeratorSettings InventorySettings() => new()
+    {
+        NormalObjects = true, HiddenObjects = true, LockedObjects = true, ActiveObjects = true,
+        ReferenceObjects = false, IdefObjects = false, DeletedObjects = false, VisibleFilter = false
+    };
 
     /// <summary>Resolve display and material bindings on a live object without relying on material table positions.</summary>
     public AppearanceMeasure Appearance(RhinoObject obj, bool front = true)

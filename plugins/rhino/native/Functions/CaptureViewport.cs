@@ -85,7 +85,7 @@ internal static class CaptureViewport
             using var output = new MemoryStream();
             bitmap.Save(output, request.Jpeg ? ImageFormat.Jpeg : ImageFormat.Png);
 
-            var objects = NativeFunctions.Objects(context).ToArray();
+            var objects = new ProfileTools(context.RhinoDocument).Objects();
             var scene = BoundingBox.Empty;
             foreach (var obj in objects)
                 scene.Union(obj.Geometry.GetBoundingBox(true));

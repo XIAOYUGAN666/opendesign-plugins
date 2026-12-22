@@ -635,7 +635,7 @@ internal sealed class NativeBridgeCommandExecutor
     }
 
     private static HashSet<Guid> SnapshotIds(RequestContext context) =>
-        NativeFunctions.Objects(context).Select(item => item.Id).ToHashSet();
+        context.RhinoDocument.Objects.GetObjectList(ProfileTools.InventorySettings()).Select(item => item.Id).ToHashSet();
 
     private static async Task<byte[]> AwaitAndDisposeAsync(
         Task<byte[]> task,

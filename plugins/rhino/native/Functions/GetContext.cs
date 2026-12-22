@@ -17,7 +17,7 @@ internal static class GetContext
         var document = context.RhinoDocument;
         var viewport = document.Views.ActiveView?.ActiveViewport
             ?? throw new NativeCommandException("not_found", "No active viewport. Open a model view in Rhino, then retry.");
-        var objects = NativeFunctions.Objects(context).ToArray();
+        var objects = new ProfileTools(context.RhinoDocument).Objects();
         var bounds = BoundingBox.Empty;
         foreach (var obj in objects)
         {

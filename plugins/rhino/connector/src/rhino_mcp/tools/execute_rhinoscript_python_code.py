@@ -9,6 +9,8 @@ from rhino_mcp.server import get_rhino_connection
 def execute_rhinoscript_python_code(ctx: Context, code: str) -> dict[str, Any]:
     """Run Python inside Rhino on the working document selected by rhino_target.
 
+    Keep the bound document active during the undo event. Switch files separately
+    with open_rhino_document or save_rhino_document.
     Supply code and the instance_id and rhino_document_id verified with get_context.
     Bind gh_document_id for the verified GH_Document variable gh. Use this for custom inspection,
     grouped edits or Grasshopper automation. Check uncertain rhinoscriptsyntax

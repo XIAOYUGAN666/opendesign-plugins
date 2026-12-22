@@ -11,7 +11,8 @@ def get_document_summary(ctx: Context) -> str:
 
     This returns aggregated statistics about the model without individual object details:
     - Document metadata (name, units, tolerance, dates)
-    - Total object count
+    - Top-level object count including hidden and locked items, excluding
+      definition contents and reference worksessions
     - Object counts grouped by type (e.g., 50 curves, 30 surfaces)
     - Object counts grouped by layer
     - Model-wide bounding box encompassing all objects

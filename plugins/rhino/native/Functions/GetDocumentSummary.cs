@@ -9,7 +9,7 @@ internal static class GetDocumentSummary
     [McpCommand("get_document_summary", ReadOnly = true, SupportsDryRun = false, CompletesWithinCallback = true)]
     internal static object Get(RequestContext context, JsonElement parameters)
     {
-        var objects = NativeFunctions.Objects(context).ToArray();
+        var objects = new ProfileTools(context.RhinoDocument).Objects();
         var byType = objects.GroupBy(obj => NormalizedType(obj), StringComparer.Ordinal)
             .OrderByDescending(group => group.Count())
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);

@@ -8,6 +8,22 @@ namespace RhinoMcpBridge.Tests;
 
 public sealed class BridgePerceptionTests
 {
+    [Fact]
+    public void Model_inventory_includes_hidden_and_locked_but_not_definitions_or_references()
+    {
+        using var native = NativeTestAssembly.Load();
+        var type = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.Functions.ProfileTools");
+        var factory = type.GetMethod("InventorySettings", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(factory);
+        var options = factory.Invoke(null, null);
+        Assert.NotNull(options);
+        bool Enabled(string key) => (bool)options.GetType().GetProperty(key)!.GetValue(options)!;
+        foreach (var key in new[] { "NormalObjects", "HiddenObjects", "LockedObjects", "ActiveObjects" })
+            Assert.True(Enabled(key), key);
+        foreach (var key in new[] { "VisibleFilter", "ReferenceObjects", "IdefObjects", "DeletedObjects" })
+            Assert.False(Enabled(key), key);
+    }
+
     [Theory]
     [InlineData(PixelFormat.Format24bppRgb)]
     [InlineData(PixelFormat.Format32bppArgb)]

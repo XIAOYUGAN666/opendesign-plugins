@@ -56,7 +56,9 @@ def save_rhino_document(
 ) -> dict[str, Any]:
     """Save the current Rhino document identified by get_context.
 
-    Specify a /workspace/ target and create, update or save_as.
+    Specify a /workspace/ target. Use create for an untitled model, update
+    for the writable current file, or save_as to make a new working file
+    even from a read-only source. Verify get_context after saving.
     Set save_small=true to omit regenerable render meshes, keeping actual mesh
     objects, attributes and materials. Verify disk contents with inspect_rhino_archive.
     """
@@ -73,6 +75,7 @@ def open_rhino_document(
     """Activate a /workspace/ .3dm file in Rhino.
 
     Pass the current document identity from get_context before switching.
+    Only the file tool resolves a /workspace/ path into a Rhino path.
     Unsaved changes stop the switch. opened_from_disk indicates whether
     there was a new read rather than activation of an already loaded file.
     """

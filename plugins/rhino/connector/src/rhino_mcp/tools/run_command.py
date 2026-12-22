@@ -14,6 +14,8 @@ def run_command(ctx: Context, command: str, echo: bool = False) -> dict[str, Any
     command to 2048 characters without newlines or NUL. Set echo to show it
     in Rhino's command window. Read success and output, then verify effects.
 
+    Rhino cannot resolve /workspace/ inside a macro. Use open_rhino_document
+    and save_rhino_document for file operations outside the active undo event.
     Macros can edit documents and trigger external actions with Rhino's
     privileges. Permission is separate from Python and C# execution.
     No rollback guarantee. Check the target before retrying a failed command.

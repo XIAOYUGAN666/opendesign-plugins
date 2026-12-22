@@ -33,7 +33,7 @@ internal static class GetObjects
         }
 
         var candidates = includeHidden
-            ? context.RhinoDocument.Objects.GetObjectList(new ObjectEnumeratorSettings { HiddenObjects = true })
+            ? context.RhinoDocument.Objects.GetObjectList(ProfileTools.InventorySettings())
             : NativeFunctions.Objects(context);
         var matches = candidates.Where(obj =>
         {

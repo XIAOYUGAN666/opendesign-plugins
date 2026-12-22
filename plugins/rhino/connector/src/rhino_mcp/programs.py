@@ -70,6 +70,20 @@ def run_program(fn, target: DocumentTarget, arguments: dict[str, Any]) -> CallTo
             payload["guidance"] = (
                 "Correct the reported source and compile again on the verified target."
             )
+        elif category == "documentReadOnly":
+            payload["guidance"] = (
+                "The program did not run. For authorized edits, use save_rhino_document "
+                "with action=save_as at a new /workspace/ file, or open an existing "
+                "working copy with open_rhino_document. Rebind with get_context and "
+                "verify the file and writable state before editing."
+            )
+        elif category in {"rollbackFailed", "undoRecordFailed"}:
+            payload["guidance"] = (
+                "The callback ended, but partial changes may remain. Do not replay "
+                "the program. Read get_context on the instance, verify document identities "
+                "and inspect affected objects or files before further changes. Use "
+                "open_rhino_document and save_rhino_document for document switches."
+            )
         elif category == "resultUnknown":
             payload["guidance"] = (
                 "Do not repeat the write. Reconcile the previous result and read the target before resuming."

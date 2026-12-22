@@ -9,6 +9,8 @@ from rhino_mcp.server import get_rhino_connection
 def execute_rhinocommon_csharp_code(ctx: Context, code: str) -> dict[str, Any]:
     """Compile and run C# via Roslyn inside Rhino for RhinoCommon and batch operations.
 
+    Keep the bound document active during the undo event. Switch files separately
+    with open_rhino_document or save_rhino_document.
     Supply code and the instance_id and rhino_document_id verified with get_context
     in rhino_target. Globals include doc (RhinoDoc), output (StringBuilder) and gh
     (GH_Document when gh_document_id is also bound, otherwise null). Imports include System,
