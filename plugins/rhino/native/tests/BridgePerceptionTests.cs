@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Reflection;
 using Xunit;
 
@@ -6,6 +8,27 @@ namespace RhinoMcpBridge.Tests;
 
 public sealed class BridgePerceptionTests
 {
+    [Theory]
+    [InlineData(PixelFormat.Format24bppRgb)]
+    [InlineData(PixelFormat.Format32bppArgb)]
+    public void Detects_uniform_capture_even_if_many_bounds_are_in_frame(PixelFormat format)
+    {
+        using var native = NativeTestAssembly.Load();
+        var type = BridgeTestSupport.RequireType(native, "RhinoMcpBridge.Functions.CaptureViewport");
+        var check = type.GetMethod("UniformPixels", BindingFlags.NonPublic | BindingFlags.Static);
+        Assert.NotNull(check);
+        using var image = new Bitmap(103, 101, format);
+        using (var painter = Graphics.FromImage(image))
+            painter.Clear(Color.SlateGray);
+        Assert.True(Assert.IsType<bool>(check.Invoke(null, [image])));
+        image.SetPixel(image.Width - 1, image.Height - 1, Color.Gold);
+        Assert.False(Assert.IsType<bool>(check.Invoke(null, [image])));
+        // Detection must release the bitmap lock even on an early return.
+        image.SetPixel(1, 0, Color.Gold);
+        Assert.False(Assert.IsType<bool>(check.Invoke(null, [image])));
+        image.SetPixel(1, 0, Color.Black);
+    }
+
     [Fact]
     public void Change_delta_reports_sorted_exact_counts_and_small_id_sets()
     {

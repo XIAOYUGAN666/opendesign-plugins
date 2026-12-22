@@ -23,11 +23,12 @@ Use screenshots to inspect appearance and clearly label the view. Read the
 capture_viewport metadata before trusting a picture. The text block after the
 image reports viewport_name, display_mode, projection, camera_location,
 camera_target, camera_up, lens_length, scene_bounding_box, visible_object_count
-and total_object_count. Compare visible_object_count and the bounding box against
-what you expect to see; zero visible objects, or a box far from the work, means
-the picture shows something else. Pass frame_object_ids to inspect one part
-without computing a camera. A capture never moves the user's view: display mode,
-camera and framing are restored afterwards. Auto-fitted views can hide a wrong
+and total_object_count. visible_object_count tests bounding boxes in the view.
+Check uniform_pixels and the actual target. A single-color capture provides
+no visible detail even with a positive count. A varied picture can still show a
+different part. Try Wireframe, a different angle or inspect the geometry itself.
+Pass frame_object_ids to frame a part. Other objects can still obscure it.
+Display mode, camera and framing are restored afterwards. Auto-fitted views can hide a wrong
 translation or scale. Pictures do not replace numeric world-pose checks, topology
 or a saved-file audit. Preserve the user's camera and display setup when changing
 views with set_camera or zoom_to for inspection.

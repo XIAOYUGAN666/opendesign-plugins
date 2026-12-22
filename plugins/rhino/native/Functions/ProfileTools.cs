@@ -15,6 +15,20 @@ public sealed class ProfileTools(RhinoDoc document)
             ReferenceObjects = false, IdefObjects = false, DeletedObjects = false, VisibleFilter = false
         }).ToArray();
 
+    /// <summary>Resolve display and material bindings on a live object without relying on material table positions.</summary>
+    public AppearanceMeasure Appearance(RhinoObject obj, bool front = true)
+    {
+        if (obj is null || obj.IsDeleted || obj.Document?.RuntimeSerialNumber != document.RuntimeSerialNumber)
+            throw new ArgumentException("Use a current object from the bound document.", nameof(obj));
+        var material = obj.GetMaterial(front);
+        var render = obj.GetRenderMaterial(front);
+        var attributes = obj.Attributes;
+        return new AppearanceMeasure(attributes.DrawColor(document).ToArgb(),
+            attributes.ColorSource.ToString(), attributes.MaterialSource.ToString(),
+            material?.Name, material?.DiffuseColor.ToArgb(), material?.Transparency,
+            render?.Id, render?.RenderHash);
+    }
+
     /// <summary>Propose analytic faces for complete matching polygonal rings. Does not edit the source.</summary>
     public RoundProposal Round(Brep shape) => RoundFeatures.Propose(shape, document.ModelAbsoluteTolerance);
 
@@ -69,6 +83,9 @@ public sealed class ProfileTools(RhinoDoc document)
             shape.Faces.Count, planar, cylinder, holes);
     }
 }
+
+public sealed record AppearanceMeasure(int DrawArgb, string ColorSource, string MaterialSource,
+    string? MaterialName, int? DiffuseArgb, double? Transparency, Guid? RenderId, uint? RenderHash);
 
 public sealed record ProfileMeasure(Point3d Center, Vector3d Axis, Vector3d WidthAxis,
     Vector3d ThicknessAxis, double Length, double Width, double Thickness, bool IsSolid,

@@ -16,6 +16,9 @@ def execute_rhinocommon_csharp_code(ctx: Context, code: str) -> dict[str, Any]:
 
     The profiles global supplies geometry evidence without document changes.
     profiles.Objects() includes hidden and locked top-level active objects.
+    profiles.Appearance(obj) resolves DrawArgb, MaterialName, DiffuseArgb,
+    Transparency, RenderId and RenderHash on a live object. Re-fetch by ID
+    after changes. Material table indices alone can be misleading.
     profiles.Measure(brep) reports local box Length, Width, Thickness, Axis, ZRatio,
     Center, Start, End, InnerLoops and FaceCount. Check actual sections and neighbors.
     profiles.Round(brep) proposes a detached analytic replacement for matching faceted

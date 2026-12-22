@@ -102,7 +102,11 @@
     "visible_object_count": {
       "type": "integer",
       "minimum": 0,
-      "description": "Objects visible in the captured viewport"
+      "description": "Drawable object bounds intersecting the viewport frustum. Does not account for occlusion or pixel coverage."
+    },
+    "uniform_pixels": {
+      "type": "boolean",
+      "description": "Every pixel in the capture has the same ARGB value before encoding. A varying image alone does not identify a particular object."
     },
     "total_object_count": {
       "type": "integer",

@@ -15,6 +15,7 @@ internal static class ObjectAttributesCommands
         {
             throw new NativeCommandException("layerNotFound", "The Rhino object's layer was not found.");
         }
+        var appearance = new ProfileTools(context.RhinoDocument).Appearance(obj);
         return new Dictionary<string, object?>
         {
             ["id"] = obj.Id.ToString("D"),
@@ -31,6 +32,15 @@ internal static class ObjectAttributesCommands
             ["color_source"] = attributes.ColorSource.ToString(),
             ["material_index"] = attributes.MaterialIndex,
             ["material_source"] = attributes.MaterialSource.ToString(),
+            ["appearance"] = new
+            {
+                draw_argb = appearance.DrawArgb,
+                material_name = appearance.MaterialName,
+                diffuse_argb = appearance.DiffuseArgb,
+                transparency = appearance.Transparency,
+                render_id = appearance.RenderId,
+                render_hash = appearance.RenderHash,
+            },
             ["visible"] = attributes.Visible,
             ["locked"] = obj.IsLocked,
             ["hidden"] = obj.IsHidden,

@@ -20,6 +20,7 @@ METADATA_FIELDS = (
     "lens_length",
     "scene_bounding_box",
     "visible_object_count",
+    "uniform_pixels",
     "total_object_count",
 )
 
@@ -80,8 +81,9 @@ def capture_viewport(
     display_mode, projection ("perspective" or "parallel"), width, height,
     camera_location, camera_target, camera_up, lens_length,
     scene_bounding_box ({min, max}, null for an empty document),
-    visible_object_count and total_object_count. Read it to confirm the
-    picture shows what you meant to look at.
+    visible_object_count (bounds in frame), total_object_count, uniform_pixels.
+    A uniform picture cannot verify a target. Change the view or inspect geometry.
+    A count alone cannot establish whether objects are obscured.
 
     Example workflow:
     1. capture_viewport(viewport="perspective") - overall 3D view
@@ -124,6 +126,12 @@ def capture_viewport(
         )
 
         metadata = {key: result.get(key) for key in METADATA_FIELDS}
+        if metadata["uniform_pixels"] is True:
+            metadata["observation_warning"] = (
+                "Single-color capture. The count only tests bounding boxes. "
+                "Check camera, visibility and occlusion. Change angle or display mode, "
+                "or inspect object geometry before using this as evidence."
+            )
         return [
             # The plugin's mime_type says what it actually encoded.
             Image(

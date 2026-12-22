@@ -21,7 +21,9 @@ def get_object_attributes(
     Returns:
     A dictionary containing object name, layer, color/material sources,
     visibility/lock state, and user_strings. If both id and name are provided,
-    id is used.
+    id is used. The appearance field resolves the actual top-level draw color and
+    front material, with render ID and render hash when available. Compare after
+    layer moves. Equal material table positions alone cannot verify appearance.
     """
     rhino = get_rhino_connection(ctx)
 

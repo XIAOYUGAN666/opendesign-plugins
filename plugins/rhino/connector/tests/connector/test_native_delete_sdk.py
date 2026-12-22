@@ -7,6 +7,7 @@ import importlib
 import os
 from pathlib import Path
 import subprocess
+import re
 
 import pytest
 
@@ -46,8 +47,19 @@ def native_delete_receipts(tmp_path_factory):
         check=False,
     )
     assert built.returncode == 0, built.stdout + built.stderr
+    skill = Path(__file__).resolve().parents[3] / "skills/parametric-modeling"
+    guide = (skill / "references/native-recovery.md").read_text(encoding="utf-8")
+    examples = re.findall(r"~~~csharp\n(.+?)\n~~~", guide, re.S)
+    sample = next(code for code in examples if "doc.Objects.Replace(" in code)
+    example = output.with_name("working-example.cs")
+    example.write_text(sample, encoding="utf-8")
     probe = subprocess.run(
         [str(output), str(sdk_root), str(native_root)],
+        env={
+            **os.environ,
+            "RHINO_TEST_SURVEY_PATH": str(skill / "scripts/survey.cs"),
+            "RHINO_TEST_EXAMPLE_PATH": str(example),
+        },
         capture_output=True,
         text=True,
         errors="replace",
@@ -145,7 +157,37 @@ def test_real_sdk_script_measures_the_rotated_hidden_box(native_delete_receipts)
     assert script["output"] == "3 True 93 11 7 True"
 
 
+def test_real_sdk_resolves_layer_object_and_default_appearance(native_delete_receipts):
+    script = native_delete_receipts["appearance"]["check"]
+    assert script["success"], script.get("message")
+    assert script["output"] == "layer, object, default"
+    receipt = native_delete_receipts["appearance"]["receipt"]
+    for command in ("get_object_attributes", "update_object_attributes"):
+        validate_response(command, receipt, raise_on_error=True)
+    assert receipt["appearance"]["material_name"] == "Sample A"
+    assert receipt["appearance"]["draw_argb"] == -16744320
+    assert receipt["appearance"]["diffuse_argb"] == -32944
+
+
 def test_real_sdk_round_proposals_keep_nonround_features_and_original(native_delete_receipts):
     result = native_delete_receipts["round"]["trial"]
     assert result["success"], (result.get("message"), result.get("output"))
     assert result["output"] == "1/0 1/1 0/2 ok"
+
+
+def test_reusable_skill_survey_measures_without_editing(native_delete_receipts):
+    record = native_delete_receipts["skill_survey"]
+    response = record["survey"]
+    assert response["success"], (response.get("message"), response.get("output"))
+    assert record["unchanged"]
+    report = response["output"]
+    assert "roundCandidates=3" in report and "outside=2" in report
+    assert "bores=2" in report and "errors=0" in report
+    assert "cylinders=" in report and "layers=" in report
+
+
+def test_skill_sample_replaces_only_approved_ids_in_synthetic_doc(native_delete_receipts):
+    case = native_delete_receipts["skill_sample"]
+    assert case["edit"]["success"], case["edit"]
+    assert case["identitiesKept"] and case["changed"] == 3
+    assert "roundCandidates=0" in case["check"]["output"]

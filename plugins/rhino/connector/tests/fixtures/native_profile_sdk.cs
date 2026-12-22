@@ -105,8 +105,71 @@ CheckShape(Prism(plate,Polygon(32,8,15),Polygon(24,6,-20),Polygon(6,4)),2,
 var neg=new[]{Prism(Polygon(6,15)),Prism(Polygon(16,15,0,true)),Prism(plate)};
 foreach (var n in neg) if(profiles.Round(n).Shape!=null)throw new Exception(""Designed feature lost"");
 output.Append(""ok"");
+doc.Objects.AddBrep(Prism(Polygon(20,20)));
+doc.Objects.AddBrep(Prism(Polygon(28,13),Polygon(28,8)));
+doc.Objects.AddBrep(Prism(plate,Polygon(20,4)));
+doc.Objects.AddBrep(Prism(Polygon(6,15)));
 ");
             cases.Add(new {kind="round", trial});
+            var before = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
+            var survey = RunProbeScript(doc, File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_SURVEY_PATH")));
+            var after = doc.Objects.GetObjectList(ObjectType.AnyObject).Select(o => o.RuntimeSerialNumber).ToArray();
+            cases.Add(new {kind="skill_survey", survey, unchanged = before.SequenceEqual(after)});
+            var objects = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
+            var sample = File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_EXAMPLE_PATH"));
+            var edit = RunProbeScript(doc, @"
+var before = profiles.Objects().Where(o => o.Geometry is Brep b && b.Faces.Count > 12)
+    .ToDictionary(o => o.Id, o => o.Geometry.DataCRC(0));
+" + sample);
+            var current = doc.Objects.GetObjectList(ObjectType.AnyObject).ToDictionary(o=>o.Id,o=>o.RuntimeSerialNumber);
+            var check = RunProbeScript(doc, File.ReadAllText(System.Environment.GetEnvironmentVariable("RHINO_TEST_SURVEY_PATH")));
+            cases.Add(new {kind="skill_sample",edit,check,
+                identitiesKept = objects.Count == current.Count && objects.Keys.All(current.ContainsKey),
+                changed = current.Count(o => !objects.ContainsKey(o.Key) || objects[o.Key] != o.Value)});
+        }
+        using (var doc = RhinoDoc.CreateHeadless(null))
+        {
+            var check = RunProbeScript(doc, @"
+var m = doc.Materials.Add();
+var material = doc.Materials[m];
+material.Name = ""Sample A"";
+material.DiffuseColor = System.Drawing.Color.Coral;
+if (!material.CommitChanges()) throw new Exception(""Could not prepare test material"");
+var a = new Layer { Name=""Source"", Color=System.Drawing.Color.Teal, RenderMaterialIndex=m };
+var first = doc.Layers.Add(a);
+var second = doc.Layers.Add(new Layer { Name=""Target"", Color=System.Drawing.Color.DarkRed });
+var attrs = doc.CreateDefaultAttributes();
+attrs.LayerIndex = first;
+var id = doc.Objects.AddPoint(Point3d.Origin,attrs);
+var obj = doc.Objects.FindId(id);
+var beforeCount = doc.Materials.Count;
+var before = profiles.Appearance(obj);
+if (before.DrawArgb != a.Color.ToArgb() || before.MaterialName!=""Sample A"" ||
+    before.DiffuseArgb!=System.Drawing.Color.Coral.ToArgb() || beforeCount!=doc.Materials.Count)
+    throw new Exception(""Unresolved layer defaults ""+before);
+var explicitAttrs = obj.Attributes.Duplicate();
+explicitAttrs.ColorSource = ObjectColorSource.ColorFromObject;
+explicitAttrs.ObjectColor = System.Drawing.Color.Teal;
+explicitAttrs.MaterialSource = ObjectMaterialSource.MaterialFromObject;
+explicitAttrs.MaterialIndex = m;
+explicitAttrs.LayerIndex = second;
+if (!doc.Objects.ModifyAttributes(id,explicitAttrs,true)) throw new Exception(""Could not edit"");
+var moved = profiles.Appearance(doc.Objects.FindId(id));
+if (moved.DrawArgb!=before.DrawArgb || moved.MaterialName!=before.MaterialName ||
+    moved.DiffuseArgb!=before.DiffuseArgb) throw new Exception(""Unresolved explicit material ""+moved);
+var plain = doc.Objects.AddPoint(new Point3d(9,8,7));
+var reference = profiles.Appearance(doc.Objects.FindId(plain));
+if(reference.DrawArgb!=doc.Layers[doc.Layers.CurrentLayerIndex].Color.ToArgb())
+    throw new Exception(""Unresolved default"");
+output.Append(""layer, object, default"");
+");
+            var context = contextConstructor.Invoke(new object[] { doc, null, null, .001, .017,
+                doc.ModelUnitSystem, "sdk-material", CancellationToken.None });
+            var visible = doc.Objects.GetObjectList(ObjectType.Point)
+                .FirstOrDefault(o => o.Attributes.MaterialSource == ObjectMaterialSource.MaterialFromObject);
+            var receipt = visible == null ? null : InvokeCommand(context, "ObjectAttributesCommands",
+                "Get", Json(new {id=visible.Id.ToString("D")}));
+            cases.Add(new {kind="appearance", check, receipt});
         }
     }
 }

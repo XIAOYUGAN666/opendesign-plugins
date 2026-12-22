@@ -37,6 +37,20 @@
     "material_source": {
       "type": "string"
     },
+    "appearance": {
+      "type": "object",
+      "description": "Effective top-level object display color and front material. Includes inherited values. Material table indices may change during assignment.",
+      "properties": {
+        "draw_argb": { "type": "integer" },
+        "material_name": { "type": ["string", "null"] },
+        "diffuse_argb": { "type": ["integer", "null"] },
+        "transparency": { "type": ["number", "null"] },
+        "render_id": { "type": ["string", "null"] },
+        "render_hash": { "type": ["integer", "null"] }
+      },
+      "required": ["draw_argb", "material_name", "diffuse_argb", "transparency", "render_id", "render_hash"],
+      "additionalProperties": false
+    },
     "visible": {
       "type": "boolean"
     },

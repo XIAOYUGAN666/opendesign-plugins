@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 #if NET8_0_OR_GREATER
 using System.Runtime.Versioning;
@@ -101,6 +102,7 @@ internal static class CaptureViewport
             result["object_count"] = objects.Length;
             result["scene_bounding_box"] = GetContext.SerializeMinMax(scene);
             result["total_object_count"] = objects.Length;
+            result["uniform_pixels"] = UniformPixels(bitmap);
             result["visible_object_count"] = VisibleObjects(document, viewport)
                 .Count(obj => viewport.IsVisible(obj.Geometry.GetBoundingBox(true)));
             return result;
@@ -120,6 +122,34 @@ internal static class CaptureViewport
                         viewport.DisplayMode = saved.DisplayMode;
                 }
             }
+        }
+    }
+
+    // Bounding boxes can intersect the frustum even when the picture is one solid color.
+    // Check the original raster before encoding, ignoring padding at the end of a row.
+#if NET8_0_OR_GREATER
+    [SupportedOSPlatform("windows6.1")]
+#endif
+    internal static bool UniformPixels(Bitmap image)
+    {
+        var region = new Rectangle(0, 0, image.Width, image.Height);
+        var data = image.LockBits(region, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        try
+        {
+            var first = Marshal.ReadInt32(data.Scan0);
+            var row = new int[region.Width];
+            for (var y = 0; y < region.Height; ++y)
+            {
+                Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), row, 0, row.Length);
+                foreach (var pixel in row)
+                    if (pixel != first)
+                        return false;
+            }
+            return true;
+        }
+        finally
+        {
+            image.UnlockBits(data);
         }
     }
 

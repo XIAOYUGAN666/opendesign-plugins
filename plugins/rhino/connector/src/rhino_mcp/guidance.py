@@ -19,8 +19,9 @@ SERVER_INSTRUCTIONS = (
     "organization, verification or recovery when relevant. Consult transforms "
     "before composing world poses. Inspect existing user work before edits, and "
     "verify geometry against the request instead of treating tool success as acceptance. "
-    "When checking a picture, read the capture_viewport metadata (visible_object_count, "
-    "scene_bounding_box, camera) before trusting it. "
+    "When checking a picture, read the capture_viewport metadata (visible_object_count "
+    "counts bounds in frame, scene_bounding_box, camera, uniform_pixels). A single-color image "
+    "cannot verify geometry. Check another view or inspect the actual objects. "
     "Errors read code: message plus a guidance line; act on the guidance "
     "instead of retrying blindly."
 )
