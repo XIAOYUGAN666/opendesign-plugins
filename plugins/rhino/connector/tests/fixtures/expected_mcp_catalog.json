@@ -50,7 +50,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -58,9 +58,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -69,18 +69,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -93,13 +86,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -135,7 +130,7 @@
             "title": "Idle Timeout Seconds"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -144,9 +139,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -155,18 +150,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -179,13 +167,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -238,7 +228,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -248,9 +238,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -259,18 +249,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -283,13 +266,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -338,7 +323,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -347,9 +332,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -358,18 +343,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -382,13 +360,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -437,7 +417,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -446,9 +426,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -457,18 +437,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -481,13 +454,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -638,7 +613,7 @@
             "title": "Frame Bbox"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -646,9 +621,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -657,18 +632,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -681,13 +649,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -725,7 +695,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -733,9 +703,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -744,18 +714,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -768,13 +731,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -884,7 +849,7 @@
             "title": "Scale"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -892,9 +857,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -903,18 +868,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -927,13 +885,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -961,7 +921,7 @@
             "type": "array"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -970,9 +930,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -981,18 +941,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1005,13 +958,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1062,7 +1017,7 @@
             "title": "Name"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1071,9 +1026,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1082,18 +1037,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1106,13 +1054,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1142,7 +1092,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1150,9 +1100,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1161,18 +1111,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1185,13 +1128,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1226,7 +1171,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1234,9 +1179,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1245,18 +1190,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1269,13 +1207,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1325,7 +1265,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1338,7 +1279,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -1369,7 +1311,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1377,9 +1319,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1388,18 +1330,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1412,13 +1347,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1442,7 +1379,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/ProgramTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1451,9 +1388,9 @@
         ],
         "type": "object",
         "$defs": {
-          "ProgramTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and the active working document from get_context.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1462,6 +1399,7 @@
                 "type": "string"
               },
               "rhino_document_id": {
+                "description": "Current Rhino document ID from get_context on this instance.",
                 "exclusiveMinimum": 0,
                 "maximum": 4294967295,
                 "title": "Rhino Document Id",
@@ -1478,6 +1416,7 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
@@ -1485,7 +1424,7 @@
               "instance_id",
               "rhino_document_id"
             ],
-            "title": "ProgramTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1509,7 +1448,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/ProgramTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1518,9 +1457,9 @@
         ],
         "type": "object",
         "$defs": {
-          "ProgramTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and the active working document from get_context.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1529,6 +1468,7 @@
                 "type": "string"
               },
               "rhino_document_id": {
+                "description": "Current Rhino document ID from get_context on this instance.",
                 "exclusiveMinimum": 0,
                 "maximum": 4294967295,
                 "title": "Rhino Document Id",
@@ -1545,6 +1485,7 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
@@ -1552,7 +1493,7 @@
               "instance_id",
               "rhino_document_id"
             ],
-            "title": "ProgramTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1600,7 +1541,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1610,9 +1551,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1621,18 +1562,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1645,13 +1579,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1681,7 +1617,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1689,9 +1625,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1700,18 +1636,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1724,13 +1653,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -1780,7 +1711,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1793,7 +1725,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -1868,7 +1801,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1881,7 +1815,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -1907,7 +1842,7 @@
       "inputSchema": {
         "properties": {
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -1915,9 +1850,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -1926,18 +1861,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -1950,13 +1878,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2054,7 +1984,7 @@
             "title": "Name"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -2062,9 +1992,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -2073,18 +2003,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2097,13 +2020,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2133,7 +2058,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -2141,9 +2066,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -2152,18 +2077,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2176,13 +2094,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2284,7 +2204,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -2292,9 +2212,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -2303,18 +2223,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2327,13 +2240,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2363,7 +2278,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -2371,9 +2286,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -2382,18 +2297,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2406,13 +2314,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2521,7 +2431,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -2529,9 +2439,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -2540,18 +2450,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2564,13 +2467,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2730,7 +2635,7 @@
             "title": "Text"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -2738,9 +2643,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -2749,18 +2654,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2773,13 +2671,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -2865,7 +2765,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -2878,7 +2779,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -3017,7 +2919,7 @@
             "type": "array"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3026,9 +2928,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3037,18 +2939,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3061,13 +2956,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3099,7 +2996,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3108,9 +3005,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3119,18 +3016,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3143,13 +3033,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3314,7 +3206,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3323,9 +3215,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3334,18 +3226,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3358,13 +3243,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3461,7 +3348,7 @@
             "type": "number"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3469,9 +3356,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3480,18 +3367,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3504,13 +3384,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3540,7 +3422,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3548,9 +3430,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3559,18 +3441,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3583,13 +3458,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3623,7 +3500,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3632,9 +3509,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3643,18 +3520,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3667,13 +3537,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3789,7 +3661,7 @@
             "title": "Target Input Name"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3797,9 +3669,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3808,18 +3680,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3832,13 +3697,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3878,7 +3745,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3886,9 +3753,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3897,18 +3764,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -3921,13 +3781,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -3971,7 +3833,7 @@
             "title": "Nickname"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -3979,9 +3841,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -3990,18 +3852,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4014,13 +3869,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4141,7 +3998,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4149,9 +4006,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4160,18 +4017,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4184,13 +4034,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4259,7 +4111,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4267,9 +4119,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4278,18 +4130,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4302,13 +4147,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4350,7 +4197,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4358,9 +4205,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4369,18 +4216,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4393,13 +4233,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4434,7 +4276,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4442,9 +4284,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4453,18 +4295,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4477,13 +4312,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4527,7 +4364,7 @@
             "title": "Nickname"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4535,9 +4372,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4546,18 +4383,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4570,13 +4400,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4620,7 +4452,7 @@
             "title": "Guid"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4628,9 +4460,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4639,18 +4471,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4663,13 +4488,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4689,7 +4516,7 @@
       "inputSchema": {
         "properties": {
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4697,9 +4524,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4708,18 +4535,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4732,13 +4552,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4772,7 +4594,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4781,9 +4603,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4792,18 +4614,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4816,13 +4631,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -4888,7 +4705,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -4896,9 +4713,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -4907,18 +4724,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -4931,13 +4741,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5007,7 +4819,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5015,9 +4827,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5026,18 +4838,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5050,13 +4855,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5076,7 +4883,7 @@
       "inputSchema": {
         "properties": {
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5084,9 +4891,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5095,18 +4902,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5119,13 +4919,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5174,7 +4976,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5182,9 +4984,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5193,18 +4995,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5217,13 +5012,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5338,7 +5135,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5347,9 +5144,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5358,18 +5155,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5382,13 +5172,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5448,7 +5240,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5461,7 +5254,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -5492,7 +5286,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5500,9 +5294,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5511,18 +5305,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5535,13 +5322,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5578,7 +5367,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5589,9 +5378,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5600,18 +5389,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5624,13 +5406,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5679,7 +5463,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5687,9 +5471,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5698,18 +5482,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5722,13 +5499,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5850,7 +5629,7 @@
             "title": "Decimals"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -5859,9 +5638,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -5870,18 +5649,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -5894,13 +5666,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -5995,7 +5769,7 @@
             "title": "Preview"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6003,9 +5777,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6014,18 +5788,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6038,13 +5805,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6096,7 +5865,7 @@
             "title": "Name"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6106,9 +5875,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6117,18 +5886,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6141,13 +5903,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6228,7 +5992,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6237,9 +6001,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6248,18 +6012,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6272,13 +6029,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6305,7 +6064,7 @@
             "type": "array"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6314,9 +6073,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6325,18 +6084,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6349,13 +6101,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6483,7 +6237,7 @@
             "title": "Visible"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6491,9 +6245,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6502,18 +6256,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6526,13 +6273,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6572,7 +6321,7 @@
             "title": "All"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6581,9 +6330,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6592,18 +6341,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6616,13 +6358,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6682,7 +6426,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6692,9 +6436,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6703,18 +6447,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6727,13 +6464,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6793,7 +6532,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6806,7 +6546,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -6862,7 +6603,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6872,9 +6613,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6883,18 +6624,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -6907,13 +6641,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -6963,7 +6699,7 @@
             "title": "Name"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -6974,9 +6710,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -6985,18 +6721,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7009,13 +6738,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7040,7 +6771,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7048,9 +6779,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7059,18 +6790,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7083,13 +6807,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7118,7 +6844,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/ProgramTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7127,9 +6853,9 @@
         ],
         "type": "object",
         "$defs": {
-          "ProgramTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "The selected instance and the active working document from get_context.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7138,6 +6864,7 @@
                 "type": "string"
               },
               "rhino_document_id": {
+                "description": "Current Rhino document ID from get_context on this instance.",
                 "exclusiveMinimum": 0,
                 "maximum": 4294967295,
                 "title": "Rhino Document Id",
@@ -7154,6 +6881,7 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
@@ -7161,7 +6889,7 @@
               "instance_id",
               "rhino_document_id"
             ],
-            "title": "ProgramTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7231,7 +6959,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7244,7 +6973,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -7369,7 +7099,7 @@
             "title": "Profile"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7377,9 +7107,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7388,18 +7118,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7412,13 +7135,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7456,7 +7181,7 @@
             "type": "string"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7464,9 +7189,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7475,18 +7200,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7499,13 +7217,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7610,7 +7330,7 @@
             "title": "Projection"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7618,9 +7338,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7629,18 +7349,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7653,13 +7366,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7733,7 +7448,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Rhino Document Id"
+                "title": "Rhino Document Id",
+                "description": "Use the current ID from get_context. If also given outside rhino_target the IDs must match."
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7746,7 +7462,8 @@
                   }
                 ],
                 "default": null,
-                "title": "Gh Document Id"
+                "title": "Gh Document Id",
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph."
               }
             },
             "required": [
@@ -7823,7 +7540,7 @@
             "title": "Name"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7832,9 +7549,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -7843,18 +7560,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -7867,13 +7577,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -7983,7 +7695,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -7993,9 +7705,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -8004,18 +7716,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -8028,13 +7733,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -8101,7 +7808,7 @@
             "type": "integer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -8109,9 +7816,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -8120,18 +7827,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -8144,13 +7844,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -8320,7 +8022,7 @@
             "type": "boolean"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -8328,9 +8030,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -8339,18 +8041,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -8363,13 +8058,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },
@@ -8438,7 +8135,7 @@
             "title": "Layer"
           },
           "rhino_target": {
-            "$ref": "#/$defs/EngineeringTarget"
+            "$ref": "#/$defs/DocumentTarget"
           }
         },
         "required": [
@@ -8447,9 +8144,9 @@
         ],
         "type": "object",
         "$defs": {
-          "EngineeringTarget": {
+          "DocumentTarget": {
             "additionalProperties": false,
-            "description": "Identity of the Rhino instance and the documents observed for a tool call.",
+            "description": "The selected instance and current document, refreshed after opening or switching.",
             "properties": {
               "instance_id": {
                 "description": "Select this ID from list_rhino_instances.",
@@ -8458,18 +8155,11 @@
                 "type": "string"
               },
               "rhino_document_id": {
-                "anyOf": [
-                  {
-                    "exclusiveMinimum": 0,
-                    "maximum": 4294967295,
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "title": "Rhino Document Id"
+                "description": "Current Rhino document ID from get_context on this instance.",
+                "exclusiveMinimum": 0,
+                "maximum": 4294967295,
+                "title": "Rhino Document Id",
+                "type": "integer"
               },
               "gh_document_id": {
                 "anyOf": [
@@ -8482,13 +8172,15 @@
                   }
                 ],
                 "default": null,
+                "description": "Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
                 "title": "Gh Document Id"
               }
             },
             "required": [
-              "instance_id"
+              "instance_id",
+              "rhino_document_id"
             ],
-            "title": "EngineeringTarget",
+            "title": "DocumentTarget",
             "type": "object"
           }
         },

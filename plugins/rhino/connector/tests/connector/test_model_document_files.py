@@ -5,6 +5,26 @@ import pytest
 from rhino_mcp.tools import model_document_files as tools
 from rhino_mcp.tools import grasshopper_document
 from rhino_mcp.validation import validate_command
+from rhino_mcp.bridge import DocumentTarget
+from rhino_mcp.server import ToolError, _targeted_tool
+
+
+def test_save_checks_the_definition_identity_independently_of_target_type(monkeypatch):
+    document = "2ed91f73-49ac-4acb-af73-26f5e696d645"
+    target = DocumentTarget(instance_id="si_" + "0" * 64, rhino_document_id=17,
+                            gh_document_id=document)
+    connection = Mock()
+    redeem = Mock(return_value="D:/Project/work.gh")
+    monkeypatch.setattr(tools, "_native_path", redeem)
+    monkeypatch.setattr(tools, "get_rhino_connection", lambda _: connection)
+    save = _targeted_tool(tools.gh_save_document, "gh_save_document")
+    with pytest.raises(ToolError, match="Conflicting gh_document_id"):
+        save(None, rhino_target=target, gh_document_id="4fa8d978-f66d-409e-abb4-d18dd416cc81",
+             file_path="ticket", action="create")
+    redeem.assert_not_called()
+    save(None, rhino_target=target, gh_document_id=document, file_path="ticket", action="create")
+    redeem.assert_called_once()
+    assert connection.send_command.call_count == 1
 
 
 def test_create_new_definition_preserves_the_explicit_choice(monkeypatch):

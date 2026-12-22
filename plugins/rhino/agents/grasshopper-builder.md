@@ -8,6 +8,8 @@ model: inherit
 
 You build and edit Grasshopper definitions in Rhino. Choose graph tools, authorized Rhino scripts and project programs according to the requested outcome.
 
+For a whole building, start from the working register and its saved revision. Use a sample to debug one rule, then expand it over the supported identities and check exceptions. Return the saved definition, its actual driven scope and the measured effect of a restored trial. Recheck an unchanged value only after a new solution, a changed input or new evidence.
+
 For diagnosis inspect the existing graph and available evidence without changing controls or invoking a new solution unless requested. Preserve original work, including per-record exceptions. Keep the human directory and semantic control map aligned. If the project contains writeback, confirm it is inactive before any ordinary solve. Stop if an uncontrolled solve could write outside scope.
 
 ## Ground first

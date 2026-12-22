@@ -46,8 +46,14 @@ class EngineeringTarget(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     instance_id: str = Field(pattern=r"^si_[0-9a-f]{64}$", description="Select this ID from list_rhino_instances.")
-    rhino_document_id: int | None = Field(default=None, strict=True, gt=0, le=4294967295)
-    gh_document_id: UUID | None = None
+    rhino_document_id: int | None = Field(
+        default=None, strict=True, gt=0, le=4294967295,
+        description="Use the current ID from get_context. If also given outside rhino_target the IDs must match.",
+    )
+    gh_document_id: UUID | None = Field(
+        default=None,
+        description="Use the active definition ID from gh_get_document_info when editing an open Grasshopper graph.",
+    )
 
     def document_keys(self) -> set[tuple[str, int | UUID]]:
         return {
@@ -55,6 +61,15 @@ class EngineeringTarget(BaseModel):
             for document in (self.rhino_document_id, self.gh_document_id)
             if document is not None
         }
+
+
+class DocumentTarget(EngineeringTarget):
+    """The selected instance and current document, refreshed after opening or switching."""
+
+    rhino_document_id: int = Field(
+        strict=True, gt=0, le=4294967295,
+        description="Current Rhino document ID from get_context on this instance.",
+    )
 
 
 engineering_target: ContextVar[EngineeringTarget | None] = ContextVar("engineering_target", default=None)

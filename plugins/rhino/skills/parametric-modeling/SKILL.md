@@ -7,11 +7,13 @@ metadata:
 
 # Parametric Modeling
 
-Start from the outcome in this conversation. A user may describe a symptom without naming software, layers, rules or parameters. Use the current building context. A question may end with an explanation. Inspection, model organization, definition editing, preview, publication and file delivery have different effects. Honor the requested extent. Read the essential reference before its step. Do not read the entire catalog.
+Infer the requested outcome from the user’s words and the building context. A question may need only an explanation. Distinguish inspection, editing, preview, publication and file delivery. Read only the reference needed for the current step.
 
 Resolve each reference from the file containing its link. Normalize the mounted path inside this skill before using `read_file`. Use the direct entry links if a nested link is unavailable. Read the current tool declarations and respect approvals. A missing result calls for inspection before retrying a write.
 
 ## Start with the task
+
+Track each deliverable separately. For organization followed by a definition, save and verify classified edits first. Pass those records to GH. A saved copy proves only source protection. Apply a successful trial to all supported groups. Record blocked IDs and reasons, then continue independent work.
 
 | Intent or symptom | First useful action | Read when needed |
 | --- | --- | --- |
@@ -38,7 +40,7 @@ Start from the next change the design must survive. For a new floor layout deriv
 
 Trace each request from effective input through constraints and dependents to published pieces. For each proposed structural variable report its writable owner, unit, legal values, held edge or axis, shared consumers, local exceptions and a measurement. Mark it as driven, rebuildable with a named missing rule, or retained geometry only. For an authorized trial change one driver on an isolated state, solve, measure the intended and protected outputs, restore and recheck. A panel echo proves only a value changed.
 
-**Example.** Widen second-floor windows while keeping the left jamb. Resolve left in the elevation frame. Separate other floors sharing the type. Preserve hand-edited exceptions and update the opening from the same driver. If the frame moves but the hole stays put, inspect host references and the cut result before editing more widths. Check clear width, jamb, opening and an adjacent unselected window.
+**Example.** Widen second-floor windows holding the left jamb in the elevation frame. Protect other floors and local overrides. Drive frame and opening together. Check clear width, jamb, cut and an unselected neighbor. If the cut stays fixed, inspect host references before extending the change.
 
 ## Lookup and return
 

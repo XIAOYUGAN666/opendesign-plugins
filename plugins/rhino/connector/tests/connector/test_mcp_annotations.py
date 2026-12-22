@@ -122,6 +122,16 @@ async def test_every_discovered_tool_has_complete_boolean_annotations() -> None:
     assert LOCAL_HELPER_TOOLS <= READ_ONLY_TOOLS
     for name, tool in by_name.items():
         assert ("rhino_target" in tool.input_schema.get("required", [])) == (name in command_schema_names), name
+        if name in command_schema_names:
+            target = tool.input_schema["properties"]["rhino_target"]
+            if "$ref" in target:
+                target = tool.input_schema["$defs"][target["$ref"].split("/")[-1]]
+            assert "instance_id" in target["required"]
+            # The native bridge requires a document for every non-bootstrap operation.
+            required = tool.input_schema.get("required", []) + target["required"]
+            assert ("rhino_document_id" in required) == (name not in {
+                "get_context", "describe_capabilities",
+            }), name
         annotations = tool.annotations
         assert annotations.read_only_hint is (name in READ_ONLY_TOOLS), name
         assert annotations.destructive_hint is (name in DESTRUCTIVE_TOOLS), name

@@ -42,12 +42,13 @@ from rhino_mcp.bridge import (
     BridgeResultUnknown,
     logical_command_session,
     BridgeUnavailable,
+    DocumentTarget,
     EngineeringTarget,
     RhinoCommandError,
     engineering_target,
 )
 from rhino_mcp.guidance import SERVER_INSTRUCTIONS
-from rhino_mcp.programs import PROGRAM_SWITCHES, ProgramTarget, disabled_reason, disabled_result, feedback, run_program
+from rhino_mcp.programs import PROGRAM_SWITCHES, disabled_reason, disabled_result, feedback, run_program
 from rhino_mcp.static.rhinoscriptsyntax import rhinoscriptsyntax_json
 
 # Opt-in perception: when enabled, every mutating command carries an
@@ -468,13 +469,14 @@ def _targeted_tool(fn, name: str):
         for field in ("rhino_document_id", "gh_document_id"):
             if field not in kwargs:
                 continue
-            requested = EngineeringTarget.model_validate({**rhino_target.model_dump(), field: kwargs[field]})
-            if getattr(rhino_target, field) is not None and requested != rhino_target:
+            requested = type(rhino_target).model_validate({**rhino_target.model_dump(), field: kwargs[field]})
+            current_id = getattr(rhino_target, field)
+            if current_id is not None and current_id != getattr(requested, field):
                 raise ToolError(f"Conflicting {field}. Verify the active document before continuing.")
             rhino_target = requested
         token = engineering_target.set(rhino_target)
         try:
-            if isinstance(rhino_target, ProgramTarget):
+            if program and isinstance(rhino_target, DocumentTarget):
                 return run_program(fn, rhino_target, kwargs)
             result = fn(*args, **kwargs)
             if isinstance(result, dict) and result.get("success") is False:
@@ -484,10 +486,18 @@ def _targeted_tool(fn, name: str):
             engineering_target.reset(token)
 
     program = name in PROGRAM_SWITCHES
+    # Only bootstrap calls run without a current document. Tools already
+    # requiring the ID at the top level use it to populate the same target.
+    document = signature.parameters.get("rhino_document_id")
+    supplied = document is not None and document.default is inspect.Parameter.empty
+    target_type = (
+        EngineeringTarget if name in {"get_context", CAPABILITIES_COMMAND} or supplied
+        else DocumentTarget
+    )
     tool.__signature__ = signature.replace(parameters=[  # type: ignore[attr-defined]
         *signature.parameters.values(),
         inspect.Parameter("rhino_target", inspect.Parameter.KEYWORD_ONLY,
-                          annotation=ProgramTarget if program else EngineeringTarget),
+                          annotation=target_type),
     ], return_annotation=CallToolResult if program else signature.return_annotation)
     return tool
 

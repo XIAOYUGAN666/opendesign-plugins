@@ -6,9 +6,8 @@ import os
 from typing import Any
 
 from mcp.types import CallToolResult, TextContent
-from pydantic import Field
 
-from rhino_mcp.bridge import BridgeError, EngineeringTarget
+from rhino_mcp.bridge import BridgeError, DocumentTarget
 
 
 PROGRAM_SWITCHES = {
@@ -16,12 +15,6 @@ PROGRAM_SWITCHES = {
     "execute_rhinocommon_csharp_code": "RHINO_MCP_ENABLE_CSHARP",
     "run_command": "RHINO_MCP_ENABLE_RUN_COMMAND",
 }
-
-
-class ProgramTarget(EngineeringTarget):
-    """The selected instance and the active working document from get_context."""
-
-    rhino_document_id: int = Field(strict=True, gt=0, le=4294967295)
 
 
 def disabled_reason(name: str) -> str | None:
@@ -50,7 +43,7 @@ def disabled_result(reason: str) -> CallToolResult:
     return feedback({"success": False, "category": "disabled", "message": reason})
 
 
-def run_program(fn, target: ProgramTarget, arguments: dict[str, Any]) -> CallToolResult:
+def run_program(fn, target: DocumentTarget, arguments: dict[str, Any]) -> CallToolResult:
     source = arguments.get("code", arguments.get("command"))
     if not isinstance(source, str) or not source.strip():
         return feedback(
