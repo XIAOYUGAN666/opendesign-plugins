@@ -11,20 +11,20 @@ Read the task branch before committing to a method. If a plan already exists, re
 
 ## Standardize an existing building
 
-A standardized, editable building has independently selectable functions **and** usable native shapes. Preserve the original file. Improve the working model. An explicit request for inspection, unchanged geometry or attributes only sets a narrower scope.
+Protect the input. Deliver one usable working model. The user must be able to select a real function by itself **and** edit its native shapes. For an explicit inspection or attributes-only request, preserve geometry.
 
-| What the saved working file must demonstrate | Method |
+### Discover the building before deciding the groups
+
+Use [contrast.cs](scripts/contrast.cs) to find different uses hidden together, and [survey.cs](scripts/survey.cs) to find avoidable faceting. Both read the bound document. In OpenDesign, pass `code` to `execute_rhinocommon_csharp_code` as `@` plus the listed skill path with the trailing `SKILL.md` replaced by `scripts/contrast.cs` or `scripts/survey.cs`. Inspect the source and adapt it in `@/workspace/...` for definitions, batches, other forms or a different coordinate frame.
+
+| Deliverable | How to decide and verify |
 | --- | --- |
-| Source and identity | Keep the input intact. Account for original objects, definition members and placed occurrences separately. Check effective materials, groups, visibility and placement before and after. |
-| Editable parts | Run the [survey](scripts/survey.cs) and inspect exceptions. A valid closed solid can still consist of hundreds of faceted faces. Use [native recovery](references/native-recovery.md) to test, apply and measure supported reconstructions across each family. Keep designed details. |
-| Functional selection | Use the [workflow](references/classification-workflow.md) and [dictionary](references/building-classification.md). Partition **within** each source layer by geometry, placement, host and role. Separate independent functions into `NN_System::Category::Type::Subtype`. Check the most dissimilar members of each destination together. |
-| Usable result | Save, independently inspect the actual archive and repeat the survey. Compare supported candidates, changed features, remaining exceptions and separate visibility. Resolve unexplained gaps before delivery. |
+| Functional selection | Follow the [workflow](references/classification-workflow.md) and [dictionary](references/building-classification.md). Trace the ends, supports, mating parts and repeated assemblies of unlike examples in each source layer, including hidden members. Test competing roles. Use [modern timber](references/modern-timber.md) for timber or hybrid construction. |
+| Independently useful controls | Assign `NN_System::Category::Type::Subtype` by demonstrated use. Keep old codes, material, import state and geometry type in attributes. Repeat the contrast check on **destinations**. Verify each claim in a name against its members. A rare conflicting member matters even when all paths have four levels. |
+| Editable native parts | Use [native recovery](references/native-recovery.md). A valid closed solid may still have hundreds of faceted faces. Recover supported features across each family. Investigate open fragments, meshes and guides against their physical siblings. Preserve intentional differences. |
+| Saved result | Read back the archive independently. Reconcile [occurrences](references/rebuild-existing-model.md), identity, effective appearance, grouping, visibility and placement. Measure native features. Isolate each use and look for both unrelated inclusions and missing members. |
 
-For timber, light frame, mass timber or hybrid construction, use [modern timber](references/modern-timber.md) during grouping. For missing pieces, mixed assemblies and duplicates, trace [occurrences](references/rebuild-existing-model.md). A layer label or material alone does not identify a function.
-
-**Run the survey.** In OpenDesign, use `execute_rhinocommon_csharp_code` on the bound document. Pass `code` as `@` followed by this skill's full virtual directory and `/scripts/survey.cs`. Replace only the trailing `SKILL.md` in its listed path with `scripts/survey.cs`. The program reads top-level objects and reports detached proposals. Read its code to adapt it for definitions, samples or large batches. Use an editable project program via `@/workspace/...` for repeated changes. Use the native API directly for other shapes.
-
-A trial tests a rule. Extend it to every matching part, recheck exceptions and retain measured reasons for intentional shapes or held IDs. If results show the same faceting or mixed roles, inspect the missed families and continue. Report a partial delivery when a concrete limit remains.
+If a check fails, repair the affected set and recheck it. Give a concrete reason and the affected identities for any residual limitation. A list of renamed objects or a successful geometry pass alone leaves the job incomplete.
 
 ## Create, parameterize or revise
 
