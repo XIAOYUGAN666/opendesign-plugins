@@ -21,9 +21,18 @@ class PackageFolderTests(unittest.TestCase):
                 root = Path(folder)
                 expected = {}
                 for group in ("skills", "agents"):
-                    for path in (source / group).rglob("*.md"):
+                    for path in (source / group).rglob("*"):
+                        if not path.is_file():
+                            continue
+                        relative = path.relative_to(source)
+                        if path.suffix != ".md":
+                            # Programs are signed resources, just like the workflow that uses them.
+                            self.assertEqual(group, "skills", relative)
+                            self.assertGreaterEqual(len(relative.parts), 4, relative)
+                            self.assertEqual(relative.parts[2], "scripts", relative)
+                            self.assertTrue((source / group / relative.parts[1] / "SKILL.md").is_file())
                         self.assertFalse(path.name.endswith(".zh.md"))
-                        expected[path.relative_to(source)] = hashlib.sha256(path.read_bytes()).digest()
+                        expected[relative] = hashlib.sha256(path.read_bytes()).digest()
                     shutil.copytree(source / group, root / group)
                 staged = {file.relative_to(root): hashlib.sha256(file.read_bytes()).digest()
                           for file in build_artifact._staged_files(root)}
